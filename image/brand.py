@@ -42,13 +42,18 @@ ROW = [
     ["#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.vending;end",
      CATEGORY.format("APP_CONTACTS")],
 ]
+# Five columns have room for one more app.
+CLOCK = ["#Intent;action=android.intent.action.SHOW_ALARMS;end"]
 # Icons are cut along this path in a square of 100.
 SHAPE = "M50,0C84,0 100,16 100,50C100,84 84,100 50,100C16,100 0,84 0,50C0,16 16,0 50,0Z"
 FONT = "centum-onest"
 FONT_NAMES = ["config_bodyFontFamily", "config_bodyFontFamilyMedium", "config_headlineFontFamily", "config_headlineFontFamilyMedium"]
+LOCK_FONT = "centum-time"
+# Some apps keep a name of their own for the font of their headings.
+HEADINGS = "settingslib_config_headlineFontFamily"
 COLORS = {"themed_icon_background_color": "#00000000", "themed_icon_color": "#FFE6E8EC"}
 # Takes the place of an app that is missing.
-SPARE = "#Intent;action=android.intent.action.SHOW_ALARMS;end"
+SPARE = CLOCK[0]
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.centumos.brand.{id}">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28"/>
     <application android:hasCode="false"/>
@@ -67,13 +72,14 @@ def home(columns, top):
     top is the first row that may hold something.
     """
     dock = DOCK if columns >= 5 else [DOCK[0], DOCK[1], DOCK[3], DOCK[4]][:columns]
+    row = ROW[:2] + [CLOCK] + ROW[2:] if columns >= 5 else ROW[:columns]
     items = [
         f'<resolve l:container="-101" l:screen="{i}" l:x="{i}" l:y="0"><favorite l:uri="{uri}"/><favorite l:uri="{SPARE}"/></resolve>'
         for i, uri in enumerate(dock)
     ]
     items += [
         f'<resolve l:screen="0" l:x="{i}" l:y="-1">' + "".join(f'<favorite l:uri="{uri}"/>' for uri in uris) + "</resolve>"
-        for i, uris in enumerate(ROW[:columns])
+        for i, uris in enumerate(row)
     ]
     items.append(
         '<appwidget l:packageName="org.centumos.centum" l:className="org.centumos.centum.ClockWidget" '
@@ -117,6 +123,9 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
     for kind, name, values in read(run(aapt2, "dump", "resources", apk)):
         if kind == "string" and name in FIXED:
             texts.setdefault("", {})[name] = FIXED[name]
+        elif kind == "string" and name == HEADINGS:
+            for config in values:
+                texts.setdefault(config, {})[name] = "@*android:string/config_headlineFontFamily"
         elif kind == "string" and not KEEP.search(name):
             for config, text in values.items():
                 if text and FOREIGN.search(text) and "<" not in text:
@@ -137,7 +146,7 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
                 files[f"drawable-{config}/default_wallpaper.png"] = wallpaper
     if target == "android":
         texts.setdefault("", {})["config_icon_mask"] = SHAPE
-        texts[""] |= {name: FONT for name in FONT_NAMES}
+        texts[""] |= {name: FONT for name in FONT_NAMES} | {"config_clockFontFamily": LOCK_FONT}
     # The launcher of LineageOS has a grid of 4x5. The one of the emulator does not, and keeps its first row for a search bar.
     top = 0 if "default_workspace_4x5" in screens else 1
     for name, columns in screens.items():
@@ -151,7 +160,7 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
     if texts:
         texts.setdefault("", {})
     for config, strings in texts.items():
-        lines = [f'<string name="{n}" formatted="false">{quote(t)}</string>' for n, t in sorted(strings.items())]
+        lines = [f'<string name="{n}" formatted="false">{t if t.startswith("@") else quote(t)}</string>' for n, t in sorted(strings.items())]
         folder = "values" + (f"-{config}" if config else "")
         files[f"{folder}/strings.xml"] = "<resources>" + "".join(lines) + "</resources>"
         count += len(lines)

@@ -110,12 +110,9 @@ sleep 20
 
 failed=0
 adb shell dumpsys package org.centumos.bar | grep -m1 'systemui.permission.PLUGIN: granted=true' || { echo "FAILED: no plugin permission"; failed=1; }
-for name in config_bodyFontFamily config_headlineFontFamily; do
+for name in config_bodyFontFamily config_headlineFontFamily config_clockFontFamily; do
     echo "$name: $(adb shell cmd overlay lookup android "android:string/$name")"
 done
-echo "headings of the settings: $(adb shell cmd overlay lookup com.android.settings com.android.settings:string/settingslib_config_headlineFontFamily)"
-"$tools/aapt2" dump resources Settings.apk | grep -A3 'string/settingslib_config_headlineFontFamily' || true
-"$tools/aapt2" dump resources framework-res.apk | grep -A3 'string/config_headlineFontFamily' || true
 adb shell cmd overlay list android | grep -m1 'x.*brand' || { echo "FAILED: the brand overlay is off"; failed=1; }
 adb shell cmd uimode night yes
 adb shell settings put secure centum_mark 1
@@ -169,6 +166,12 @@ sleep 3
 adb shell 'input swipe 360 1200 360 500 900; input swipe 360 500 360 1200 900; screencap -p /data/local/tmp/info.png'
 adb pull -q /data/local/tmp/info.png "$shots/system-readings.png"
 adb shell 'CLASSPATH=$(pm path org.centumos.centum | cut -d: -f2) app_process /system/bin org.centumos.centum.core.SimTool show' || { echo "FAILED: SIM tool"; failed=1; }
+echo "== Lock screen"
+adb shell locksettings set-disabled false
+adb shell input keyevent POWER
+sleep 2
+adb shell input keyevent WAKEUP
+shot system-lock 4
 adb logcat -d -s CentumBar:V PluginManager:V PluginInstance:V AndroidRuntime:E | tail -n 40
 adb logcat -d | grep -E 'CentumBar.*Skipped' && failed=1
 exit "$failed"
