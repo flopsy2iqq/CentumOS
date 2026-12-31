@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws everything that carries the CentumOS mark: boot animation, wallpaper and the vector files.
+"""Draws everything that carries the CentumOS mark: boot animation and the vector files.
 
 The mark is a ring of one hundred ticks. Eighty are lit and form the letter C, the Roman numeral for one hundred.
 Small sizes use a solid C with the same proportions.
@@ -11,7 +11,6 @@ import math
 import sys
 import zipfile
 from pathlib import Path
-from random import Random
 
 from PIL import Image, ImageDraw
 
@@ -101,22 +100,6 @@ def boot_animation(path, size=480, fps=30):
                 archive.writestr(f"{name}/{n:04d}.png", data.getvalue())
 
 
-def wallpaper(path, width=1080, height=2400):
-    """Plain graphite, a little lighter at the top. The clock and the icons are the only things to look at."""
-    top, bottom = (27, 29, 33), (13, 14, 16)
-    random = Random(100)
-    image = Image.new("RGB", (width, height))
-    pixels = image.load()
-    for y in range(height):
-        share = y / (height - 1)
-        exact = [a + (b - a) * share for a, b in zip(top, bottom)]
-        for x in range(width):
-            # Rounding with a little chance hides the steps between neighbouring shades.
-            chance = random.random()
-            pixels[x, y] = tuple(int(value + chance) for value in exact)
-    image.save(path, "PNG", optimize=True)
-
-
 def solid_c(size=24.0, outer=9.5, inner=6.6):
     """Path of the small mark: a ring with an opening of 20%, cut along the radii."""
     c = size / 2
@@ -146,7 +129,6 @@ def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     boot_animation(out / "bootanimation.zip")
-    wallpaper(out / "wallpaper.png")
     (out / "mark.svg").write_text(mark_svg(), encoding="utf-8", newline="\n")
     print("small mark:", solid_c())
 

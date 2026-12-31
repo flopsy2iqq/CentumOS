@@ -51,7 +51,7 @@ class BarPlugin : OverlayPlugin {
     private var known = -1
     private var drawn = -1
 
-    /** Tells the ring on the home screen about a new level, but only while somebody can see it. */
+    /** Tells the clock on the home screen about a new level, but only while somebody can see it. */
     private fun ring(intent: Intent?) {
         if (intent != null) {
             val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
@@ -59,7 +59,7 @@ class BarPlugin : OverlayPlugin {
         }
         if (known == drawn || !context.getSystemService(PowerManager::class.java).isInteractive) return
         drawn = known
-        context.sendBroadcast(Intent().setClassName("org.centumos.centum", "org.centumos.centum.RingLevel"))
+        context.sendBroadcast(Intent().setClassName("org.centumos.centum", "org.centumos.centum.BatteryLevel"))
     }
 
     override fun onCreate(sysuiContext: Context, pluginContext: Context) {

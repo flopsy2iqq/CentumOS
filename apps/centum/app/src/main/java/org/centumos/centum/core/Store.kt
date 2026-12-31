@@ -157,6 +157,13 @@ data class LauncherSetting(val path: String, val column: String, val type: Strin
     }
 }
 
+/** A look that a few commands produce. [commands] holds them for every value. It cannot be read back. */
+data class Look(val id: String, val commands: Map<String, List<String>>, val normal: String) : Store {
+    override val sources = listOf(Source.Own(id))
+    override fun write(value: String, raw: List<String?>) = commands.getValue(value)
+    override fun restore(original: List<String?>, raw: List<String?>) = commands.getValue(normal)
+}
+
 /** Private DNS: "off", "opportunistic" or the name of a server. */
 data object PrivateDns : Store {
     private const val MODE = "private_dns_mode"

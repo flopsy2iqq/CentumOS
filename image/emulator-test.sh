@@ -32,8 +32,8 @@ adb pull -q /system/framework/framework-res.apk framework-res.apk
 python3 "$here/allow_plugin.py" SystemUI.apk SystemUI-new.apk
 cmp SystemUI.apk SystemUI-new.apk | head -n 1 || true
 echo "bytes changed: $(cmp -l SystemUI.apk SystemUI-new.apk | wc -l)"
-python3 "$here/../brand/make.py" brand
-python3 "$here/brand.py" "$tools/aapt2" framework-res.apk brand/wallpaper.png overlays framework-res.apk Settings.apk
+python3 "$here/../brand/wallpaper.py" brand/walls brand/wallpaper.png
+python3 "$here/../brand/icons.py" icons
 
 # The system partitions of the emulator stay as they are. Folders in memory lie over them until the next start.
 over() {
@@ -42,7 +42,7 @@ over() {
 }
 launcher=$(adb shell pm path com.android.launcher3 | sed 's/package://' | tr -d '\r' | head -n 1)
 adb pull -q "$launcher" Launcher.apk
-python3 "$here/brand.py" "$tools/aapt2" framework-res.apk brand/wallpaper.png overlays Launcher.apk
+python3 "$here/brand.py" "$tools/aapt2" framework-res.apk brand/wallpaper.png icons overlays framework-res.apk Settings.apk Launcher.apk
 adb shell 'mkdir -p /mnt/centum && mount -t tmpfs tmpfs /mnt/centum'
 over "$(dirname "$(dirname "$ui")")"
 over /product/overlay
@@ -87,18 +87,42 @@ adb shell cmd uimode night yes
 adb shell settings put secure centum_mark 1
 adb shell settings put secure centum_battery_bar 1
 adb shell settings put secure centum_battery_bar_size 3
-adb shell dumpsys battery set level 80
+adb shell dumpsys battery set level 72
 adb shell dumpsys battery set ac 0
 adb shell wm dismiss-keyguard
+shot() { sleep "${2:-6}"; adb exec-out screencap -p > "$shots/$1.png"; }
+adb push -q "$here/first.sh" /data/local/tmp/first.sh
+adb shell sh /data/local/tmp/first.sh
 adb shell input keyevent HOME
-sleep 8
-adb exec-out screencap -p > "$shots/system-home.png"
-adb shell content update --uri content://com.android.launcher3.grid_control/icon_themed --bind boolean_value:b:true
-sleep 5
-adb exec-out screencap -p > "$shots/system-home-mono.png"
-adb shell dumpsys battery set level 12
-sleep 4
-adb exec-out screencap -p > "$shots/system-home-low.png"
+shot home-scale 8
+
+# The other looks, set the way the app does it.
+prefs=/data/user/0/org.centumos.centum/shared_prefs
+owner=$(adb shell stat -c %u:%g /data/user/0/org.centumos.centum | tr -d '\r')
+clock() {
+    adb shell am force-stop org.centumos.centum
+    adb shell "mkdir -p $prefs; echo '<map><string name=\"value.clock_look\">$1</string></map>' > $prefs/centum.xml; chown -R $owner $prefs; restorecon -R $prefs"
+    adb shell am broadcast -n org.centumos.centum/.BatteryLevel > /dev/null
+}
+overlay() { adb shell "CLASSPATH=\$(pm path org.centumos.centum | cut -d: -f2) app_process /system/bin org.centumos.centum.core.OverlayTool $1"; }
+icons() { overlay "centum_icons com.android.launcher3 com.android.launcher3:color/themed_icon_background_color 0x1c 0x$1 com.android.launcher3:color/themed_icon_color 0x1c 0x$2"; }
+wall() { # number of the picture in the row
+    adb shell am start -W -S -n org.centumos.centum/.ui.SectionActivity --es section home > /dev/null
+    sleep 3
+    adb shell input tap $((120 + ($1 - 1) * 202)) 380
+    sleep 3
+    adb shell input keyevent HOME
+}
+clock stack; icons 24ffffff ffe6e8ec; wall 2; shot home-stack
+adb shell am start -W -S -n org.centumos.centum/.ui.SectionActivity --es section home > /dev/null
+shot page-home 4
+overlay "centum_shape android android:string/config_icon_mask 0x03 'M20,0L50,0A50,50 0 0 1 100,50L100,80A20,20 0 0 1 80,100L50,100A50,50 0 0 1 0,50L0,20A20,20 0 0 1 20,0Z'"
+adb shell am force-stop com.android.launcher3
+clock dial; icons e00c0d10 ffe6e8ec; wall 3; shot home-dial
+clock quiet; icons ffdfe2e7 ff121317; adb shell cmd overlay disable --user 0 com.android.shell:centum_shape; adb shell am force-stop com.android.launcher3
+wall 1; shot home-quiet
+adb shell input swipe 360 1300 360 400 200
+shot all-apps 3
 adb shell am start -W -a android.settings.SETTINGS > /dev/null
 sleep 4
 adb exec-out screencap -p > "$shots/system-settings.png"

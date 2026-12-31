@@ -95,8 +95,6 @@ class EdgePlugin : NotificationListenerController {
     }
 
     private companion object {
-        /** A hidden constant of WindowManager. SystemUI may use this window type. */
-        const val TYPE_SECURE_SYSTEM_OVERLAY = 2015
         const val OPAQUE = 0xFF shl 24
         const val STILL = 1500L
     }

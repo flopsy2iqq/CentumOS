@@ -50,12 +50,6 @@ object Catalog {
                 "EXPRESSIVE" to R.string.o_style_expressive, "MONOCHROMATIC" to R.string.o_style_mono,
             )),
         )),
-        Group(R.string.g_home, listOf(
-            Choice("grid", R.string.t_grid, LauncherSetting("default_grid", "name", "s"), "4_by_5",
-                options("4_by_5" to R.string.o_g45, "5_by_5" to R.string.o_g55, "5_by_6" to R.string.o_g56), R.string.d_grid),
-            Toggle("mono_icons", R.string.t_mono_icons, LauncherSetting("icon_themed", "boolean_value", "b"), false,
-                R.string.d_mono_icons, on = "true", off = "false"),
-        )),
         Group(R.string.g_shape, listOf(
             Slider("radius_tiles", R.string.t_radius_tiles, size("radius_tiles", ResourceUnit.DP, "qs_corner_radius"), 28, 0..40, R.string.u_dp, 2),
             Slider("radius_notes", R.string.t_radius_notes, size("radius_notes", ResourceUnit.DP, "notification_corner_radius"), 28, 0..40, R.string.u_dp, 2),
@@ -71,6 +65,64 @@ object Catalog {
                 GLOBAL, listOf("window_animation_scale", "transition_animation_scale", "animator_duration_scale"),
             ), 100, 0..150, R.string.u_percent, 10, 100, R.string.d_motion),
             Toggle("no_blur", R.string.t_no_blur, global("disable_window_blurs"), false, R.string.d_no_blur),
+        )),
+    ))
+
+    private const val LAUNCHER = "com.android.launcher3"
+
+    private fun icons(background: String, drawing: String) = RootShell.tool(
+        "OverlayTool", "centum_icons $LAUNCHER $LAUNCHER:color/themed_icon_background_color 0x1c 0x$background " +
+            "$LAUNCHER:color/themed_icon_color 0x1c 0x$drawing",
+    ) + themed(true)
+
+    private fun themed(on: Boolean) =
+        "content update --uri content://${LauncherSetting.LAUNCHER}/icon_themed --bind boolean_value:b:$on"
+
+    /** Android cuts icons along this path in a square of 100. Running launchers keep the old one, so they start again. */
+    private fun mask(path: String) =
+        RootShell.tool("OverlayTool", "centum_shape android android:string/config_icon_mask 0x03 ${quote(path)}") +
+            "am force-stop $LAUNCHER"
+
+    private fun labels(on: Boolean): List<String> {
+        val file = "/data/user/0/$LAUNCHER/shared_prefs/$LAUNCHER.prefs.xml"
+        val entry = "<boolean name=\"pref_desktop_show_labels\" value=\"$on\" />"
+        return listOf(
+            "am force-stop $LAUNCHER",
+            "changed=\$(sed -e '/pref_desktop_show_labels/d' -e 's#<map />#<map></map>#' -e 's#</map>#$entry</map>#' $file)",
+            "printf '%s\\n' \"\$changed\" > $file",
+        )
+    }
+
+    private val home = Section("home", R.string.s_home, R.string.s_home_sum, listOf(
+        Group(R.string.g_clock_look, listOf(
+            Choice("clock_look", R.string.t_clock_look, AppValue("clock_look"), "scale", options(
+                "scale" to R.string.o_scale, "stack" to R.string.o_stack, "dial" to R.string.o_dial, "quiet" to R.string.o_quiet,
+            )),
+        )),
+        Group(R.string.g_home_icons, listOf(
+            Choice("icon_look", R.string.t_icon_look, Look("icon_look", mapOf(
+                "line" to icons("00000000", "ffe6e8ec"),
+                "glass" to icons("24ffffff", "ffe6e8ec"),
+                "dark" to icons("e00c0d10", "ffe6e8ec"),
+                "silver" to icons("ffdfe2e7", "ff121317"),
+                "colour" to listOf(themed(false)),
+            ), "line"), "line", options(
+                "line" to R.string.o_line, "glass" to R.string.o_glass, "dark" to R.string.o_graphite,
+                "silver" to R.string.o_silver, "colour" to R.string.o_colour,
+            ), R.string.d_icon_look),
+            Choice("shape", R.string.t_shape, Look("shape", mapOf(
+                "pearl" to mask("M50,0C84,0 100,16 100,50C100,84 84,100 50,100C16,100 0,84 0,50C0,16 16,0 50,0Z"),
+                "circle" to mask("M50,0A50,50 0 0 1 100,50A50,50 0 0 1 50,100A50,50 0 0 1 0,50A50,50 0 0 1 50,0Z"),
+                "leaf" to mask("M20,0L50,0A50,50 0 0 1 100,50L100,80A20,20 0 0 1 80,100L50,100A50,50 0 0 1 0,50L0,20A20,20 0 0 1 20,0Z"),
+                "drop" to mask("M50,0A50,50 0 0 1 100,50L100,86A14,14 0 0 1 86,100L50,100A50,50 0 0 1 0,50A50,50 0 0 1 50,0Z"),
+                "hexagon" to mask("M43,3Q50,-1 57,3L89,21Q96,25 96,33L96,67Q96,75 89,79L57,97Q50,101 43,97L11,79Q4,75 4,67L4,33Q4,25 11,21Z"),
+            ), "pearl"), "pearl", options(
+                "pearl" to R.string.o_pearl, "circle" to R.string.o_circle, "leaf" to R.string.o_leaf,
+                "drop" to R.string.o_drop, "hexagon" to R.string.o_hexagon,
+            )),
+            Choice("grid", R.string.t_grid, LauncherSetting("default_grid", "name", "s"), "4_by_5",
+                options("4_by_5" to R.string.o_g45, "5_by_5" to R.string.o_g55, "5_by_6" to R.string.o_g56), R.string.d_grid),
+            Toggle("labels", R.string.t_labels, Look("labels", mapOf("1" to labels(true), "0" to labels(false)), "0"), false),
         )),
     ))
 
@@ -203,8 +255,7 @@ object Catalog {
                 "navigation_mode", mapOf("0" to "threebutton", "1" to "twobutton", "2" to "gestural"), fallback = "threebutton",
                 command = "cmd overlay enable-exclusive --user 0 --category com.android.internal.systemui.navbar.%s",
             ), "threebutton", options("gestural" to R.string.o_gestures, "threebutton" to R.string.o_buttons)),
-            Slider("nav_line", R.string.t_nav_line, size("nav_line", ResourceUnit.DP, "navigation_home_handle_width"), 108, 0..200, R.string.u_dp, 4,
-                summary = R.string.d_nav_line),
+            Toggle("nav_hint", R.string.t_nav_hint, lineage(SYSTEM, "navigation_bar_hint"), true),
             Slider("back_left", R.string.t_back_left, secure("back_gesture_inset_scale_left"), 100, 50..150, R.string.u_percent, 10, 100),
             Slider("back_right", R.string.t_back_right, secure("back_gesture_inset_scale_right"), 100, 50..150, R.string.u_percent, 10, 100),
             Toggle("one_hand", R.string.t_one_hand, secure("one_handed_mode_enabled"), false),
@@ -326,7 +377,7 @@ object Catalog {
         )),
     ))
 
-    val sections = listOf(look, bar, shade, screen, touch, sound, power, speed, net, life)
+    val sections = listOf(home, look, bar, shade, screen, touch, sound, power, speed, net, life)
     val items = sections.flatMap { it.items }
 
     fun item(id: String): Item = items.first { it.id == id }

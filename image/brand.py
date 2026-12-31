@@ -4,7 +4,9 @@
 For every app it reads all texts that name LineageOS, in every language, and replaces the name. Legal pages keep the
 original name, because the licenses require it.
 
-Usage: brand.py <aapt2> <framework-res.apk> <wallpaper.png> <output dir> <apk>...
+The launcher also gets its first home screen, the line icons and their colours.
+
+Usage: brand.py <aapt2> <framework-res.apk> <wallpaper.png> <icons res dir> <output dir> <apk>...
 """
 import re
 import subprocess
@@ -32,6 +34,17 @@ DOCK = [
     "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_BROWSER;end",
     "#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end",
 ]
+CATEGORY = "#Intent;action=android.intent.action.MAIN;category=android.intent.category.{};end"
+ROW = [
+    [CATEGORY.format("APP_GALLERY")],
+    [CATEGORY.format("APP_CALENDAR")],
+    ["#Intent;action=android.settings.SETTINGS;end"],
+    ["#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.vending;end",
+     CATEGORY.format("APP_CONTACTS")],
+]
+# Icons are cut along this path in a square of 100.
+SHAPE = "M50,0C84,0 100,16 100,50C100,84 84,100 50,100C16,100 0,84 0,50C0,16 16,0 50,0Z"
+COLORS = {"themed_icon_background_color": "#00000000", "themed_icon_color": "#FFE6E8EC"}
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.centumos.brand.{id}">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28"/>
     <application android:hasCode="false"/>
@@ -45,16 +58,19 @@ def run(*command):
 
 
 def home(columns, rows):
-    """The first home screen: the ring with the clock in the middle and the dock below. Nothing else."""
+    """The first home screen: the clock, one row of apps and the dock. The rest belongs to the wallpaper."""
     dock = DOCK if columns >= 5 else [DOCK[0], DOCK[1], DOCK[3], DOCK[4]][:columns]
     items = [
         f'<resolve l:container="-101" l:screen="{i}" l:x="{i}" l:y="0"><favorite l:uri="{uri}"/></resolve>'
         for i, uri in enumerate(dock)
     ]
-    height = 3 if rows >= 5 else rows - 1
+    items += [
+        f'<resolve l:screen="0" l:x="{i}" l:y="-1">' + "".join(f'<favorite l:uri="{uri}"/>' for uri in uris) + "</resolve>"
+        for i, uris in enumerate(ROW[:columns])
+    ]
     items.append(
-        '<appwidget l:packageName="org.centumos.centum" l:className="org.centumos.centum.RingWidget" '
-        f'l:screen="0" l:x="0" l:y="1" l:spanX="{columns}" l:spanY="{height}"/>'
+        '<appwidget l:packageName="org.centumos.centum" l:className="org.centumos.centum.ClockWidget" '
+        f'l:screen="0" l:x="0" l:y="0" l:spanX="{columns}" l:spanY="2"/>'
     )
     return f'<favorites xmlns:l="{LAUNCHER}">' + "".join(items) + "</favorites>"
 
@@ -82,7 +98,7 @@ def read(dump):
         yield kind, name, values
 
 
-def build(aapt2, framework, apk, out, wallpaper):
+def build(aapt2, framework, apk, out, wallpaper, icons):
     target = re.search(r"package: name='([^']+)'", run(aapt2, "dump", "badging", apk))[1]
     ident = re.sub(r"[^a-z0-9]", "", Path(apk).stem.lower())
     ident = ident if ident[0].isalpha() else "a" + ident
@@ -105,6 +121,13 @@ def build(aapt2, framework, apk, out, wallpaper):
         elif kind == "drawable" and name == "default_wallpaper" and target == "android":
             for config in values:
                 files[f"drawable-{config}/default_wallpaper.png"] = wallpaper
+    if target == "android":
+        texts.setdefault("", {})["config_icon_mask"] = SHAPE
+    if target == "com.android.launcher3":
+        for file in sorted(icons.glob("*/*.xml")):
+            files[f"{file.parent.name}/{file.name}"] = file.read_text(encoding="utf-8")
+        colors = "".join(f'<color name="{name}">{value}</color>' for name, value in COLORS.items())
+        files["values/colors.xml"] = f"<resources>{colors}</resources>"
     # A text without a default language would be missing in the other languages.
     if texts:
         texts.setdefault("", {})
@@ -127,17 +150,17 @@ def build(aapt2, framework, apk, out, wallpaper):
     run(aapt2, "compile", "--dir", str(work / "res"), "-o", str(work / "res.zip"))
     run(aapt2, "link", "--auto-add-overlay", "--no-resource-deduping", "-I", framework, "--manifest",
         str(work / "AndroidManifest.xml"), "-o", str(out / f"CentumBrand-{ident}.apk"), str(work / "res.zip"))
-    others = sorted(p for p in files if not p.startswith("values"))
+    others = sorted(p for p in files if not p.startswith("values") and "/line_" not in p)
     print(f"{target}: {count} texts in {len(texts)} languages, files: {', '.join(others) or 'none'}")
 
 
 def main():
-    aapt2, framework, wallpaper, out, *apks = sys.argv[1:]
+    aapt2, framework, wallpaper, icons, out, *apks = sys.argv[1:]
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     picture = Path(wallpaper).read_bytes()
     for apk in apks:
-        build(aapt2, framework, apk, out, picture)
+        build(aapt2, framework, apk, out, picture, Path(icons))
 
 
 if __name__ == "__main__":

@@ -3,9 +3,10 @@ package org.centumos.centum.core
 import android.annotation.SuppressLint
 import android.content.om.FabricatedOverlay
 import android.os.IBinder
+import android.util.TypedValue
 
 /**
- * Replaces sizes in system apps. Android 15 refuses sizes in "cmd overlay fabricate", although the overlay service
+ * Replaces sizes, colours and texts in system apps. Android 15 refuses sizes in "cmd overlay fabricate", although the overlay service
  * itself accepts them, so this talks to the service directly.
  *
  * It is not part of the app process. The root shell starts it with app_process:
@@ -21,6 +22,10 @@ object OverlayTool {
         val type = FabricatedOverlay::class.java
         type.getDeclaredMethod("setOwningPackage", String::class.java).apply { isAccessible = true }.invoke(overlay, "com.android.shell")
         args.drop(2).chunked(3).forEach { (resource, kind, data) ->
+            if (Integer.decode(kind) == TypedValue.TYPE_STRING) {
+                overlay.setResourceValue(resource, TypedValue.TYPE_STRING, data, null)
+                return@forEach
+            }
             // The public method only takes whole numbers, so the entry gets its real type afterwards.
             overlay.setResourceValue(resource, INTEGER, java.lang.Long.decode(data).toInt(), null)
             val inner = type.getDeclaredField("mOverlay").apply { isAccessible = true }.get(overlay)!!

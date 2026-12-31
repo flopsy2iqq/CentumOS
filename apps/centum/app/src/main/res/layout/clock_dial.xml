@@ -5,12 +5,11 @@
     android:layout_height="match_parent">
 
     <ImageView
-        android:id="@+id/ring"
+        android:id="@+id/lines"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_ring" />
+        android:scaleType="fitCenter" />
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -20,31 +19,26 @@
         android:orientation="vertical">
 
         <TextClock
-            android:id="@+id/date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
-            android:textColor="#B4E4E6E9"
-            android:textSize="13sp" />
-
-        <TextClock
             android:id="@+id/time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-light"
+            android:fontFamily="@font/centum_time"
             android:format12Hour="h:mm"
             android:format24Hour="HH:mm"
             android:includeFontPadding="false"
-            android:textColor="#E4E6E9"
-            android:textSize="48sp" />
+            android:singleLine="true"
+            android:textColor="#E6E8EC"
+            android:textSize="40dp" />
 
-        <TextView
-            android:id="@+id/level"
+        <TextClock
+            android:id="@+id/date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="sans-serif"
-            android:textColor="#B4E4E6E9"
-            android:textSize="13sp" />
+            android:layout_marginTop="8dp"
+            android:fontFamily="@font/centum_text"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="#B8E6E8EC"
+            android:textSize="14dp" />
     </LinearLayout>
 </FrameLayout>

@@ -4,15 +4,19 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.media.audiofx.Visualizer
 import android.os.Handler
 import android.os.PowerManager
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.inspector.WindowInspector
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.widget.FrameLayout
 import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.max
@@ -24,6 +28,8 @@ class Pulse(private val context: Context, private val options: Options, private 
     private val views = ArrayList<PulseView>()
     private var visualizer: Visualizer? = null
     private var registered = false
+    private var strip: FrameLayout? = null
+    private var shown = Pair(false, false)
     private val settle = Runnable { safely(::look) }
 
     private val playback = object : AudioManager.AudioPlaybackCallback() {
@@ -55,21 +61,37 @@ class Pulse(private val context: Context, private val options: Options, private 
         hide()
     }
 
-    /** The navigation bar is built again after a change of theme, so it has to be looked up every time. */
-    private fun navigation(): ViewGroup? = WindowInspector.getGlobalWindowViews()
-        .firstOrNull { "NavigationBarFrame" in it.javaClass.name } as? ViewGroup
+    /** Since Android 15 the navigation bar can belong to the launcher, so the bars get a window of their own there. */
+    private fun navigation(): ViewGroup {
+        strip?.let { return it }
+        val windows = context.getSystemService(WindowManager::class.java)
+        val inset = windows.currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.navigationBars()).bottom
+        val params = WindowManager.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, max(inset, context.dp(24f).toInt()), TYPE_SECURE_SYSTEM_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        )
+        params.gravity = Gravity.BOTTOM
+        params.fitInsetsTypes = 0
+        params.title = "CentumPulse"
+        return FrameLayout(context).also {
+            windows.addView(it, params)
+            strip = it
+        }
+    }
 
     private fun look() {
         val mode = options[Options.PULSE]
         val locked = context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
         val on = context.getSystemService(PowerManager::class.java).isInteractive
-        val targets = if (!registered || !on || !audio.isMusicActive) emptyList() else listOfNotNull(
-            lock.takeIf { mode and 1 != 0 && locked },
-            if (mode and 2 != 0 && !locked) navigation() else null,
-        )
-        if (targets == views.map { it.parent }) return
+        val playing = registered && on && audio.isMusicActive
+        val wanted = Pair(playing && mode and 1 != 0 && locked, playing && mode and 2 != 0 && !locked)
+        if (wanted == shown) return
         hide()
+        val targets = listOfNotNull(lock.takeIf { wanted.first }, if (wanted.second) navigation() else null)
         if (targets.isEmpty()) return
+        shown = wanted
         targets.forEach { host ->
             val view = PulseView(context).apply { id = View.generateViewId() }
             val height = if (host === lock) context.dp(96f).toInt() else ViewGroup.LayoutParams.MATCH_PARENT
@@ -97,6 +119,9 @@ class Pulse(private val context: Context, private val options: Options, private 
         visualizer = null
         views.forEach { (it.parent as? ViewGroup)?.removeView(it) }
         views.clear()
+        strip?.let { context.getSystemService(WindowManager::class.java).removeViewImmediate(it) }
+        strip = null
+        shown = Pair(false, false)
     }
 }
 

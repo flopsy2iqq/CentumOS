@@ -33,6 +33,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "8.11.1"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-pil python3-fonttools
+        working-directory: .
+      - run: bash brand/prepare.sh
+        working-directory: .
       - name: Test and build
         run: >
           gradle --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleDebug :app:assembleRelease
@@ -81,7 +85,7 @@ jobs:
         with:
           name: centum-apks
           path: apks
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-pil
         if: matrix.test == 'system'
       - name: Allow hardware acceleration for the emulator
         run: |
@@ -115,5 +119,5 @@ jobs:
         with:
           name: centum-apks
           path: apks
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends p7zip-full android-sdk-libsparse-utils attr python3-pil
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends p7zip-full android-sdk-libsparse-utils attr python3-numpy python3-pil
       - run: bash image/build.sh "$RUNNER_TEMP/image" apks/app-release-unsigned.apk apks/bar-release-unsigned.apk

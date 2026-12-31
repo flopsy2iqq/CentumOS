@@ -1,0 +1,275 @@
+# Apps that get a line icon on the home screen, one package per line. "package name" uses a certain drawing.
+# System
+org.centumos.centum -
+com.android.dialer phone
+com.android.contacts contacts
+com.android.messaging messages
+com.android.settings settings
+com.android.deskclock clock
+com.android.calculator2 calculator
+com.android.calendar google_calendar
+com.android.camera2 camera
+com.android.gallery3d gallery
+com.android.documentsui files
+com.android.vending google_play_store
+com.android.chrome google_chrome
+com.android.stk sim_toolkit
+com.android.soundrecorder recorder
+com.android.music music
+com.android.email email
+com.android.browser browser
+org.chromium.webview_shell browser
+org.lineageos.aperture camera
+org.lineageos.jelly browser
+org.lineageos.glimpse gallery
+org.lineageos.twelve music
+org.lineageos.eleven music
+org.lineageos.recorder recorder
+org.lineageos.etar google_calendar
+org.lineageos.audiofx equalizer
+org.lineageos.camelot adobe_acrobat
+com.topjohnwu.magisk
+me.weishu.kernelsu
+# Google
+com.google.android.googlequicksearchbox google
+com.google.android.gm gmail
+com.google.android.youtube youtube
+com.google.android.apps.youtube.music
+com.google.android.apps.maps google_maps
+com.google.android.apps.photos google_photos
+com.google.android.apps.docs
+com.google.android.apps.docs.editors.docs
+com.google.android.apps.docs.editors.sheets
+com.google.android.apps.docs.editors.slides
+com.google.android.apps.translate
+com.google.android.apps.messaging google_messages
+com.google.android.dialer google_phone
+com.google.android.contacts
+com.google.android.calendar google_calendar
+com.google.android.deskclock
+com.google.android.calculator
+com.google.android.keep
+com.google.android.apps.nbu.files
+com.google.android.apps.tachyon
+com.google.android.apps.walletnfcrel
+com.google.android.apps.authenticator2
+com.google.android.apps.lens
+com.google.android.apps.bard
+com.google.android.apps.chromecast.app
+com.google.android.apps.fitness
+com.google.android.apps.recorder
+com.google.android.apps.subscriptions.red
+com.google.android.videos
+com.google.earth
+com.google.ar.lens
+# Messages and people
+org.telegram.messenger telegram
+org.telegram.messenger.web telegram
+org.thunderdog.challegram
+tw.nekomimi.nekogram telegram
+nekox.messenger telegram
+com.exteragram.messenger telegram
+org.telegram.plus
+uz.unnarsx.cherrygram telegram
+com.whatsapp whatsapp
+com.whatsapp.w4b
+com.viber.voip
+com.discord discord
+com.skype.raider
+org.thoughtcrime.securesms
+com.facebook.orca
+com.facebook.katana
+com.facebook.lite
+com.instagram.android instagram
+com.instagram.barcelona
+com.twitter.android
+com.snapchat.android
+com.reddit.frontpage
+com.pinterest
+com.linkedin.android
+com.tumblr
+com.vkontakte.android vk
+com.vk.im
+com.vk.vkvideo
+ru.ok.android
+ru.oneme.app
+com.zhiliaoapp.musically tiktok
+com.ss.android.ugc.trill tiktok
+com.zhiliaoapp.musically.go tiktok
+com.tencent.mm
+jp.naver.line.android
+com.kakao.talk
+us.zoom.videomeetings
+com.microsoft.teams
+com.Slack
+com.bereal.ft
+# Browsers
+org.mozilla.firefox
+org.mozilla.focus
+org.mozilla.fenix
+com.brave.browser
+com.opera.browser
+com.opera.mini.native
+com.opera.gx
+com.microsoft.emmx
+com.yandex.browser
+com.duckduckgo.mobile.android
+org.torproject.torbrowser
+com.vivaldi.browser
+com.sec.android.app.sbrowser
+# Music and video
+com.spotify.music spotify
+com.soundcloud.android soundcloud
+ru.yandex.music
+com.uma.musicvk
+com.zvooq.openplay
+deezer.android.app
+com.apple.android.music
+com.shazam.android
+com.netflix.mediaclient
+com.amazon.avod.thirdpartyclient
+com.disney.disneyplus
+tv.twitch.android.app twitch
+ru.kinopoisk
+ru.rutube.app
+org.videolan.vlc
+com.mxtech.videoplayer.ad
+app.revanced.android.youtube youtube
+app.revanced.android.apps.youtube.music
+com.maxmpp.audioplayer
+com.aimp.player
+org.schabi.newpipe
+com.valvesoftware.android.steam.community steam
+com.epicgames.fortnite
+com.mojang.minecraftpe
+com.roblox.client
+com.supercell.clashofclans
+com.supercell.brawlstars
+com.supercell.clashroyale
+com.miHoYo.GenshinImpact
+com.tencent.ig
+com.innersloth.spacemafia
+com.kiloo.subwaysurf
+com.playstation.remoteplay
+com.xbox.gamepass
+com.widgetable.theme.android
+# Shops, transport, food
+com.wildberries.ru
+ru.ozon.app.android
+com.avito.android
+ru.beru.android
+com.alibaba.aliexpresshd
+com.amazon.mShop.android.shopping
+com.ebay.mobile
+com.shein
+com.einnovation.temu
+com.ubercab
+ru.yandex.taxi
+com.booking
+com.airbnb.android
+ru.yandex.yandexmaps
+ru.yandex.yandexnavi
+ru.dublgis.dgismobile
+com.waze
+com.citymapper.app.release
+ru.foodfox.client
+com.deliveryclub
+ru.instamart
+com.mcdonalds.app
+ru.aviasales
+com.taxsee.taxsee
+# Money
+com.paypal.android.p2pmobile
+com.revolut.revolut
+com.wise.android
+com.binance.dev
+com.bybit.app
+com.idamob.tinkoff.android
+ru.sberbankmobile
+ru.alfabank.mobile.android
+ru.vtb24.mobilebanking.android
+ru.nspk.mirpay
+com.monobank
+ua.privatbank.ap24
+ua.com.uklontaxi
+ua.gov.diia.app
+ua.slando
+com.novaposhta
+kz.kaspi.mobile
+# Work and tools
+com.microsoft.office.outlook
+com.microsoft.office.word
+com.microsoft.office.excel
+com.microsoft.office.powerpoint
+com.microsoft.office.officehubrow
+com.microsoft.skydrive
+com.dropbox.android
+com.adobe.reader
+com.notion.id notion
+md.obsidian
+com.openai.chatgpt
+com.anthropic.claude
+ai.perplexity.app.android
+com.deepseek.chat
+com.github.android
+com.termux
+com.x8bit.bitwarden
+com.azure.authenticator
+com.authy.authy
+com.ghisler.android.TotalCommander
+pl.solidexplorer2
+me.zhanghai.android.files
+bin.mt.plus
+ru.zdevs.zarchiver
+com.rarlab.rar
+com.speedtest.androidspeedtest
+org.zwanoo.android.speedtest
+com.cpuid.cpu_z
+com.finalwire.aida64
+moe.shizuku.privileged.api
+org.fdroid.fdroid
+com.aurora.store
+com.adguard.android
+org.adaway
+com.wireguard.android
+org.amnezia.vpn
+com.v2ray.ang
+app.hiddify.com
+com.nordvpn.android
+com.canva.editor
+com.adobe.lrmobile
+com.lemon.lvoverseas
+com.vsco.cam
+com.niksoftware.snapseed
+com.picsart.studio
+com.camerasideas.instashot
+com.duolingo
+org.wikipedia
+com.quizlet.quizletandroid
+com.photomath.photomath
+com.samsung.android.app.shealth
+com.strava
+com.accuweather.android
+ru.yandex.weatherplugin
+ru.yandex.searchplugin
+ru.yandex.disk
+ru.yandex.mail
+ru.mail.mailapp
+ru.mail.cloud
+ru.gosuslugi.pos
+ru.rostel
+ru.mts.mymts
+ru.tele2.mytele2
+ru.megafon.mlk
+ru.beeline.services
+com.kaspersky.security.cloud
+com.drweb
+com.shazam.encore.android
+com.sygic.aura
+com.zepp.zeppapp
+com.xiaomi.hm.health
+com.xiaomi.smarthome
+com.mi.global.bbs
+com.tplink.kasa_android
+com.philips.lighting.hue2
+com.google.android.apps.adm

@@ -1,0 +1,9 @@
+service centum_first /system/bin/sh /system_ext/etc/centum/first.sh
+    user root
+    group root
+    seclabel u:r:su:s0
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1 && property:persist.centum.first=
+    start centum_first

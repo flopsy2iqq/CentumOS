@@ -1,11 +1,14 @@
 package org.centumos.centum.ui
 
 import android.app.Activity
+import android.app.WallpaperManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,6 +32,10 @@ class SectionActivity : Activity() {
             minHeight = dp(64)
             isAccessibilityHeading = true
         }, wide())
+        if (section.id == "home") {
+            page.addView(heading(R.string.g_walls))
+            page.addView(walls(), wide())
+        }
         section.groups.forEach { group ->
             page.addView(heading(group.title))
             page.addView(rows.card(group.items), wide())
@@ -68,6 +75,34 @@ class SectionActivity : Activity() {
         rows.bind()
     }
 
+    /** Small pictures of all wallpapers in one row. A tap sets the picture for the home and the lock screen. */
+    private fun walls(): View {
+        val row = line()
+        WALLS.forEachIndexed { index, (small, full) ->
+            val picture = ImageView(this).apply {
+                setImageResource(small)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                contentDescription = getString(R.string.wall, index + 1)
+                background = shape(getColor(R.color.card), 20)
+                clipToOutline = true
+                accessibilityDelegate = ButtonRole
+                setOnClickListener {
+                    centum.background({ setWallpaper(full) }) {
+                        Toast.makeText(this@SectionActivity, R.string.wall_done, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            row.addView(picture, LinearLayout.LayoutParams(dp(96), dp(200)).apply { marginStart = if (index == 0) 0 else dp(12) })
+        }
+        return HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(row)
+        }
+    }
+
+    private fun setWallpaper(picture: Int) =
+        resources.openRawResource(picture).use { getSystemService(WallpaperManager::class.java).setStream(it) }
+
     private fun wear(): View {
         val card = column().apply { background = shape(getColor(R.color.card), 20) }
         fun line(title: Int): TextView {
@@ -99,6 +134,12 @@ class SectionActivity : Activity() {
 
     companion object {
         private const val SECTION = "section"
+        private val WALLS = listOf(
+            R.drawable.pearl_1_small to R.drawable.pearl_1, R.drawable.pearl_2_small to R.drawable.pearl_2,
+            R.drawable.pearl_3_small to R.drawable.pearl_3, R.drawable.pearl_4_small to R.drawable.pearl_4,
+            R.drawable.pearl_5_small to R.drawable.pearl_5, R.drawable.pearl_6_small to R.drawable.pearl_6,
+            R.drawable.pearl_7_small to R.drawable.pearl_7, R.drawable.pearl_8_small to R.drawable.pearl_8,
+        )
 
         fun intent(context: Context, id: String): Intent =
             Intent(context, SectionActivity::class.java).putExtra(SECTION, id)

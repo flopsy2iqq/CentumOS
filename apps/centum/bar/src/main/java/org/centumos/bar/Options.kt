@@ -38,6 +38,9 @@ class Options(private val context: Context, handler: Handler, private val change
     }
 }
 
+/** A hidden constant of WindowManager. SystemUI may use this window type. */
+const val TYPE_SECURE_SYSTEM_OVERLAY = 2015
+
 fun Context.dp(value: Float) = value * resources.displayMetrics.density
 
 fun Context.accent() = getColor(android.R.color.system_accent1_300)

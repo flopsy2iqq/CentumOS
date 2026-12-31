@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Turns the base image into CentumOS. Usage: bash image/build.sh <work dir> <Centum.apk> <CentumBar.apk>
-# Needs Linux, sudo, 7z, Python with Pillow and the Android build tools.
+# Needs Linux, sudo, 7z, Python with NumPy and Pillow, and the Android build tools.
 #
 # CENTUM_KEY and CENTUM_CERT point to the signing key (PK8 and PEM). Without them a new key is made for this build only.
 # That is enough for a test, but Android refuses to update apps when their key changes.
@@ -54,12 +54,14 @@ put_dir() { # directory pattern
 
 echo "== Name, mark, boot animation, wallpaper"
 python3 "$here/../brand/make.py" brand
+python3 "$here/../brand/wallpaper.py" brand/walls brand/wallpaper.png
+python3 "$here/../brand/icons.py" icons
 for name in bootanimation.zip bootanimation-dark.zip; do
     put brand/bootanimation.zip "$s/product/media/$name" "$s/product/media/bootanimation.zip"
 done
 mapfile -t branded < <(for name in framework-res org.lineageos.platform-res Settings LineageParts LineageSetupWizard \
     LineageSettingsProvider TrebuchetQuickStep; do find_apk "$name.apk"; done)
-python3 "$here/brand.py" "$tools/aapt2" "$(find_apk framework-res.apk)" brand/wallpaper.png overlays "${branded[@]}"
+python3 "$here/brand.py" "$tools/aapt2" "$(find_apk framework-res.apk)" brand/wallpaper.png icons overlays "${branded[@]}"
 for overlay in overlays/*.apk; do
     sign "$overlay" signed.apk
     put signed.apk "$s/product/overlay/$(basename "$overlay")" "$(sudo find "$s/product/overlay" -maxdepth 1 -name '*__*.apk' -print -quit)"
@@ -77,6 +79,10 @@ for pair in "Centum:$app" "CentumBar:$bar"; do
 done
 permissions=$(sudo find "$s/system_ext/etc/permissions" -maxdepth 1 -name 'privapp*.xml' -print -quit)
 put "$here/privapp-centum.xml" "$s/system_ext/etc/permissions/privapp-centum.xml" "$permissions"
+rc=$(sudo find "$s/system_ext/etc/init" -maxdepth 1 -name '*.rc' -print -quit)
+put "$here/centum.rc" "$s/system_ext/etc/init/centum.rc" "$rc"
+put_dir "$s/system_ext/etc/centum" "$(dirname "$rc")"
+put "$here/first.sh" "$s/system_ext/etc/centum/first.sh" "$rc"
 sudo cp "$pattern" SystemUI.apk
 sudo chown "$(id -u)" SystemUI.apk
 python3 "$here/allow_plugin.py" SystemUI.apk SystemUI-new.apk

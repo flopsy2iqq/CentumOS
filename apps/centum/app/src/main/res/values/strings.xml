@@ -329,20 +329,40 @@
     <string name="info_free">%1$s GB</string>
     <string name="info_heat" translatable="false">%1$d °C</string>
     <string name="tile_sim">SIM for data</string>
-    <string name="g_home">Home screen</string>
     <string name="t_grid">Icon grid</string>
     <string name="d_grid">Columns and rows. Icons may move</string>
-    <string name="t_mono_icons">Icons in one colour</string>
-    <string name="d_mono_icons">Only for apps that have such an icon</string>
     <string name="o_g45" translatable="false">4 × 5</string>
     <string name="o_g55" translatable="false">5 × 5</string>
     <string name="o_g56" translatable="false">5 × 6</string>
-    <string name="ring_name">Ring</string>
-    <string name="ring_about">Clock and battery in one hundred ticks</string>
-    <string name="ring_level">%1$d%%</string>
-    <string name="ring_charging">Charging, %1$d%%</string>
-    <string name="t_nav_line">Length of the line at the bottom</string>
-    <string name="d_nav_line">0 hides it</string>
     <string name="d_lock_art">Behind the clock while music plays</string>
     <string name="t_lock_art">Album cover</string>
+    <string name="t_nav_hint">Line at the bottom</string>
+    <string name="s_home">Home screen</string>
+    <string name="s_home_sum">Clock, icons, wallpaper</string>
+    <string name="g_walls">Wallpaper</string>
+    <string name="g_clock_look">Clock</string>
+    <string name="g_home_icons">Icons</string>
+    <string name="t_clock_look">Look of the clock</string>
+    <string name="o_scale">Scale</string>
+    <string name="o_stack">Column</string>
+    <string name="o_dial">Dial</string>
+    <string name="o_quiet">Quiet</string>
+    <string name="t_icon_look">Look of the icons</string>
+    <string name="d_icon_look">Lines are drawn for about 250 apps</string>
+    <string name="o_line">Lines</string>
+    <string name="o_glass">Glass</string>
+    <string name="o_graphite">Graphite</string>
+    <string name="o_silver">Silver</string>
+    <string name="o_colour">In colour</string>
+    <string name="t_shape">Shape</string>
+    <string name="o_pearl">Pearl</string>
+    <string name="o_circle">Circle</string>
+    <string name="o_leaf">Leaf</string>
+    <string name="o_drop">Drop</string>
+    <string name="o_hexagon">Hexagon</string>
+    <string name="t_labels">Names under the icons</string>
+    <string name="wall">Wallpaper %1$d</string>
+    <string name="wall_done">Wallpaper changed</string>
+    <string name="clock_name">Centum clock</string>
+    <string name="clock_about">Time, date and battery in one hundred lines</string>
 </resources>

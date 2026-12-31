@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="6dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextClock
+            android:id="@+id/time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/centum_pearl"
+            android:format12Hour="h"
+            android:format24Hour="HH"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="#E6E8EC"
+            android:textSize="84dp" />
+
+        <TextClock
+            android:id="@+id/minutes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/centum_pearl"
+            android:format12Hour="mm"
+            android:format24Hour="mm"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="#E6E8EC"
+            android:textSize="84dp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/lines"
+        android:layout_width="2dp"
+        android:layout_height="match_parent"
+        android:layout_marginVertical="16dp"
+        android:layout_marginStart="18dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <TextClock
+        android:id="@+id/date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:fontFamily="@font/centum_text"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:textColor="#B8E6E8EC"
+        android:textSize="14dp" />
+</LinearLayout>

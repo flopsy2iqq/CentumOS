@@ -22,6 +22,7 @@ class CentumApp : Application() {
     // SharedPreferences keeps only a weak reference, so the listener has to live here.
     private val chargeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key != null && "charge_" in key) ChargeGuard.start(this)
+        if (key != null && "clock_look" in key) ClockWidget.drawAll(this)
     }
 
     override fun onCreate() {
