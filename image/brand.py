@@ -24,6 +24,14 @@ MARK = (
     'android:pathData="M19.69,17.58A9.5,9.5 0 1,1 19.69,6.42L17.34,8.12A6.6,6.6 0 1,0 17.34,15.88Z"/></vector>'
 )
 EMPTY = '<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/></shape>'
+LAUNCHER = "http://schemas.android.com/apk/res-auto/com.android.launcher3"
+DOCK = [
+    "#Intent;action=android.intent.action.DIAL;end",
+    "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MESSAGING;end",
+    "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CONTACTS;end",
+    "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_BROWSER;end",
+    "#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end",
+]
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.centumos.brand.{id}">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28"/>
     <application android:hasCode="false"/>
@@ -34,6 +42,21 @@ MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/androi
 
 def run(*command):
     return subprocess.run(command, check=True, capture_output=True, text=True, encoding="utf-8").stdout
+
+
+def home(columns, rows):
+    """The first home screen: the ring with the clock in the middle and the dock below. Nothing else."""
+    dock = DOCK if columns >= 5 else [DOCK[0], DOCK[1], DOCK[3], DOCK[4]][:columns]
+    items = [
+        f'<resolve l:container="-101" l:screen="{i}" l:x="{i}" l:y="0"><favorite l:uri="{uri}"/></resolve>'
+        for i, uri in enumerate(dock)
+    ]
+    height = 3 if rows >= 5 else rows - 1
+    items.append(
+        '<appwidget l:packageName="org.centumos.centum" l:className="org.centumos.centum.RingWidget" '
+        f'l:screen="0" l:x="0" l:y="1" l:spanX="{columns}" l:spanY="{height}"/>'
+    )
+    return f'<favorites xmlns:l="{LAUNCHER}">' + "".join(items) + "</favorites>"
 
 
 def quote(text):
@@ -77,6 +100,8 @@ def build(aapt2, framework, apk, out, wallpaper):
             files[f"{kind}/{name}.xml"] = MARK
         elif kind == "drawable" and name in EMPTY_NAMES:
             files[f"{kind}/{name}.xml"] = EMPTY
+        elif kind == "xml" and (size := re.fullmatch(r"default_workspace_(\d)x(\d)", name)):
+            files[f"xml/{name}.xml"] = home(int(size[1]), int(size[2]))
         elif kind == "drawable" and name == "default_wallpaper" and target == "android":
             for config in values:
                 files[f"drawable-{config}/default_wallpaper.png"] = wallpaper
@@ -102,8 +127,8 @@ def build(aapt2, framework, apk, out, wallpaper):
     run(aapt2, "compile", "--dir", str(work / "res"), "-o", str(work / "res.zip"))
     run(aapt2, "link", "--auto-add-overlay", "--no-resource-deduping", "-I", framework, "--manifest",
         str(work / "AndroidManifest.xml"), "-o", str(out / f"CentumBrand-{ident}.apk"), str(work / "res.zip"))
-    pictures = sorted(p for p in files if not p.startswith("values"))
-    print(f"{target}: {count} texts in {len(texts)} languages, pictures: {', '.join(pictures) or 'none'}")
+    others = sorted(p for p in files if not p.startswith("values"))
+    print(f"{target}: {count} texts in {len(texts)} languages, files: {', '.join(others) or 'none'}")
 
 
 def main():

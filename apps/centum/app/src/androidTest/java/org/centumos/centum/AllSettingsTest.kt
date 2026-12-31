@@ -37,11 +37,7 @@ class AllSettingsTest {
             val problem = engine.apply(item, value)
                 ?: overlayProblem(item, value)
                 ?: engine.reset(item)
-                ?: engine.snapshot().let { after ->
-                    val now = item.store.original(after.raw(item.store))
-                    // "cmd uimode night" writes the default instead of clearing the setting, which means the same.
-                    if (now == original || engine.state(item, after).value == shown) null else "left $now instead of $original"
-                }
+                ?: leftover(item, original, shown)
             if (problem == null) passed++ else {
                 failures += "${item.id}=$value: $problem"
                 Log.e("CentumTest", failures.last())
@@ -49,6 +45,18 @@ class AllSettingsTest {
         }
         Log.i("CentumTest", "passed $passed, not on this system ${missing.size}: $missing")
         assertEquals(failures.joinToString("\n"), 0, failures.size)
+    }
+
+    /** Some changes reach the setting a moment later. "cmd uimode night" writes the default instead of clearing it. */
+    private fun leftover(item: Item, original: List<String?>, shown: String): String? {
+        var now: List<String?> = emptyList()
+        repeat(12) {
+            val after = engine.snapshot()
+            now = item.store.original(after.raw(item.store))
+            if (now == original || engine.state(item, after).value == shown) return null
+            Thread.sleep(250)
+        }
+        return "left $now instead of $original"
     }
 
     private fun other(item: Item, now: String): String = when (item) {

@@ -10,6 +10,8 @@ adb shell setenforce 0
 adb shell wm size 720x1600
 adb shell wm density 300
 adb shell settings put global hidden_api_policy 1
+# The emulator starts with animations off, but the light along the edges is one.
+for scale in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $scale 1; done
 # A root shell on a local port of the emulator, because its su does not serve apps.
 adb shell "nohup toybox nc -s 127.0.0.1 -p 8765 -L sh > /dev/null 2>&1 &"
 adb install -r -g "$APKS/app-debug.apk"

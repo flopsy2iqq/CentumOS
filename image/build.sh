@@ -36,7 +36,7 @@ mkdir -p root
 sudo mount -o loop,rw "$image" root
 trap 'mountpoint -q root && sudo umount root' EXIT
 s=root/system
-find_apk() { sudo find "$s" -name "$1" | head -n 1; }
+find_apk() { sudo find "$s" -name "$1" -print -quit; }
 # The new file takes the owner, the mode and the SELinux label of a file that is already there.
 put() { # source target pattern
     sudo mkdir -p "$(dirname "$2")"
@@ -62,7 +62,7 @@ mapfile -t branded < <(for name in framework-res org.lineageos.platform-res Sett
 python3 "$here/brand.py" "$tools/aapt2" "$(find_apk framework-res.apk)" brand/wallpaper.png overlays "${branded[@]}"
 for overlay in overlays/*.apk; do
     sign "$overlay" signed.apk
-    put signed.apk "$s/product/overlay/$(basename "$overlay")" "$(sudo find "$s/product/overlay" -maxdepth 1 -name '*.apk' | head -n 1)"
+    put signed.apk "$s/product/overlay/$(basename "$overlay")" "$(sudo find "$s/product/overlay" -maxdepth 1 -name '*__*.apk' -print -quit)"
 done
 prop=$(sudo grep -lE '^ro.lineage.display.version=' "$s/build.prop" "$s/product/etc/build.prop" "$s/system_ext/etc/build.prop" 2> /dev/null | head -n 1)
 sudo sed -i -E "s/^ro.lineage.display.version=.*/ro.lineage.display.version=CentumOS $version/; s/^ro.build.display.id=.*/ro.build.display.id=CentumOS $version/" "$prop"
@@ -75,7 +75,7 @@ for pair in "Centum:$app" "CentumBar:$bar"; do
     put_dir "$s/system_ext/priv-app/$name" "$(dirname "$pattern")"
     put signed.apk "$s/system_ext/priv-app/$name/$name.apk" "$pattern"
 done
-permissions=$(sudo find "$s/system_ext/etc/permissions" -maxdepth 1 -name 'privapp*.xml' | head -n 1)
+permissions=$(sudo find "$s/system_ext/etc/permissions" -maxdepth 1 -name 'privapp*.xml' -print -quit)
 put "$here/privapp-centum.xml" "$s/system_ext/etc/permissions/privapp-centum.xml" "$permissions"
 sudo cp "$pattern" SystemUI.apk
 sudo chown "$(id -u)" SystemUI.apk

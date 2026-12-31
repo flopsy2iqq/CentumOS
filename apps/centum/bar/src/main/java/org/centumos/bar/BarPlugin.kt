@@ -4,8 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -31,15 +33,31 @@ class BarPlugin : OverlayPlugin {
                 Intent.ACTION_BATTERY_CHANGED -> {
                     statusBar.battery(intent)
                     charge.battery(intent)
+                    ring(intent)
                 }
                 Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
                 Intent.ACTION_LOCALE_CHANGED -> statusBar.date()
                 else -> {
+                    if (intent.action == Intent.ACTION_SCREEN_ON) ring(null)
                     pulse.update()
                     charge.update()
                 }
             }
         }
+    }
+
+    private var known = -1
+    private var drawn = -1
+
+    /** Tells the ring on the home screen about a new level, but only while somebody can see it. */
+    private fun ring(intent: Intent?) {
+        if (intent != null) {
+            val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            known = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 2 + if (plugged) 1 else 0
+        }
+        if (known == drawn || !context.getSystemService(PowerManager::class.java).isInteractive) return
+        drawn = known
+        context.sendBroadcast(Intent().setClassName("org.centumos.centum", "org.centumos.centum.RingLevel"))
     }
 
     override fun onCreate(sysuiContext: Context, pluginContext: Context) {

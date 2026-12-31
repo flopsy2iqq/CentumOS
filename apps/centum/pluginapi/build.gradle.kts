@@ -1,4 +1,4 @@
-// Declarations of the SystemUI plugin interfaces that the add-on uses. SystemUI brings the real classes,
+// Declarations of system classes that are missing in the public SDK. The system brings the real classes,
 // so this module is only for the compiler and never ends up in an APK.
 plugins {
     id("com.android.library")

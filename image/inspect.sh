@@ -41,20 +41,26 @@ sudo find "$s" -name '*.apk' | while read -r apk; do
 done
 
 echo "== Who reads the settings of the Centum app"
-# The compiler copies the name of a setting into every class that uses it, so a name that is only in the class with the
-# list of names and in the settings storage is dead.
+# Every class with the name inside its code counts, except the lists of names that LineageOS and Android compile into
+# many apps. A setting that only shows up there is dead.
 catalog="$here/../apps/centum/app/src/main/java/org/centumos/centum/core/Catalog.kt"
-keys=$(grep -oE '(system|secure|global)\("[a-z_]+"\)|lineage\([A-Z]+, "[a-z_]+"|(SECURE|GLOBAL|SYSTEM), (listOf\()?"[a-z_]+"' "$catalog" | grep -oE '"[a-z_]+"' | tr -d '"' | sort -u)
-mkdir -p dex
+grep -oE '(system|secure|global)\("[a-z_]+"\)|lineage\([A-Z]+, "[a-z_]+"|(SECURE|GLOBAL|SYSTEM), (listOf\()?"[a-z_]+"' "$catalog" |
+    grep -oE '"[a-z_]+"' | tr -d '"' | sort -u > keys.txt
 while read -r file; do
     name=$(basename "$file")
-    mkdir -p "dex/$name"
-    (cd "dex/$name" && unzip -qo "$OLDPWD/$file" 'classes*.dex' 2> /dev/null) || true
+    sudo cat "$file" > "code-$name"
+    # dexdump fails on files without code, which is fine here.
+    { "$tools/dexdump" -d "code-$name" 2> /dev/null || true; } | awk -v file="$name" '
+        FNR == NR { wanted[$1]; next }
+        /Class descriptor/ { split($0, part, "\047"); class = part[2]; next }
+        /const-string/ && match($0, /"[a-z:_]+"/) {
+            key = substr($0, RSTART + 1, RLENGTH - 2); sub(/^[a-z]+:/, "", key)
+            if (key in wanted && class !~ /^L(lineageos\/providers|android\/provider)\//) print key, file, class
+        }' keys.txt - >> readers.txt
+    rm "code-$name"
 done < <(sudo find "$s" \( -name 'SystemUI.apk' -o -name 'services.jar' -o -name 'framework.jar' -o -name 'TrebuchetQuickStep.apk' \
-    -o -name 'org.lineageos.platform.jar' -o -name 'telephony-common.jar' -o -name 'TeleService.apk' -o -name 'service-wifi.jar' \
-    -o -name 'ext.jar' -o -name 'LineageParts.apk' -o -name 'Settings.apk' \))
-ls dex
-for key in $keys; do
-    found=$(for d in dex/*; do grep -qaE "(^|[^a-z_])$key([^a-z_]|$)" "$d"/*.dex 2> /dev/null && basename "$d"; done | paste -sd' ' || true)
+    -o -name 'org.lineageos.platform.jar' -o -name 'TeleService.apk' -o -name 'Telecom.apk' -o -name 'LineageParts.apk' -o -name 'Settings.apk' \))
+while read -r key; do
+    found=$(awk -v key="$key" '$1 == key { sub(/.*\//, "", $3); print $2 ":" $3 }' readers.txt | sort -u | head -n 5 | paste -sd' ')
     echo "key $key: ${found:-NOBODY}"
-done
+done < keys.txt

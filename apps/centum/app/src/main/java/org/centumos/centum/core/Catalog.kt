@@ -8,6 +8,7 @@ import org.centumos.centum.core.Table.SYSTEM
 /** Every setting of the app. The screens, the backup file and the tests are built from this list. */
 object Catalog {
     const val WOUND_SERVICE = "org.centumos.centum/org.centumos.centum.WoundService"
+    const val INFO_SERVICE = "org.centumos.centum/org.centumos.centum.InfoService"
     private const val SYSTEM_UI = "com.android.systemui"
 
     private fun system(key: String) = AndroidSetting(SYSTEM, key)
@@ -48,6 +49,12 @@ object Catalog {
                 "TONAL_SPOT" to R.string.o_style_tonal, "SPRITZ" to R.string.o_style_spritz, "VIBRANT" to R.string.o_style_vibrant,
                 "EXPRESSIVE" to R.string.o_style_expressive, "MONOCHROMATIC" to R.string.o_style_mono,
             )),
+        )),
+        Group(R.string.g_home, listOf(
+            Choice("grid", R.string.t_grid, LauncherSetting("default_grid", "name", "s"), "4_by_5",
+                options("4_by_5" to R.string.o_g45, "5_by_5" to R.string.o_g55, "5_by_6" to R.string.o_g56), R.string.d_grid),
+            Toggle("mono_icons", R.string.t_mono_icons, LauncherSetting("icon_themed", "boolean_value", "b"), false,
+                R.string.d_mono_icons, on = "true", off = "false"),
         )),
         Group(R.string.g_shape, listOf(
             Slider("radius_tiles", R.string.t_radius_tiles, size("radius_tiles", ResourceUnit.DP, "qs_corner_radius"), 28, 0..40, R.string.u_dp, 2),
@@ -280,6 +287,13 @@ object Catalog {
             Choice("freeze", R.string.t_freeze, global("cached_apps_freezer"), "device_default", options(
                 "device_default" to R.string.o_auto, "enabled" to R.string.o_on, "disabled" to R.string.o_off,
             ), R.string.d_freeze),
+        )),
+        Group(R.string.g_info, listOf(
+            Toggle("info", R.string.t_info, ListMember(
+                SECURE, "enabled_accessibility_services", INFO_SERVICE, ":", mapOf("accessibility_enabled" to "1"),
+            ), false, R.string.d_info, cost = Cost.SMALL),
+            Choice("info_place", R.string.t_info_place, AppValue("info_place"), "top",
+                options("top" to R.string.o_top, "bottom" to R.string.o_bottom)),
         )),
     ))
 

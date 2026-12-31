@@ -39,7 +39,7 @@ put edge 1
 adb shell cmd uimode night yes
 adb shell input keyevent HOME
 sleep 5
-adb shell "cmd notification post -t Centum note 'The edges light up' > /dev/null; sleep 0.6; screencap -p /data/local/tmp/e1.png; dumpsys window windows | grep -c CentumEdge"
+adb shell "cmd notification post -t Centum note 'The edges light up' > /dev/null; sleep 0.6; screencap -p /data/local/tmp/e1.png; dumpsys window windows | grep -c CentumEdge" || fail "no light for a notification"
 adb pull -q /data/local/tmp/e1.png "$shots/bar-edge.png"
 sleep 3
 left=$(adb shell dumpsys window windows | grep -c CentumEdge || true)

@@ -10,6 +10,9 @@ sealed interface Source {
     data class Lineage(val table: Table, val key: String) : Source
     data class Node(val path: String) : Source
 
+    /** A table of the launcher, as its settings provider names it. */
+    data class Launcher(val path: String) : Source
+
     /** The value this app applied last, for places that cannot be read back. */
     data class Own(val id: String) : Source
 }
@@ -142,6 +145,18 @@ data class CommandSetting(val key: String, val words: Map<String, String>, val f
     override fun restore(original: List<String?>, raw: List<String?>) = write(value(original) ?: fallback, raw)
 }
 
+/** A setting of the home screen. The launcher takes it through its provider. */
+data class LauncherSetting(val path: String, val column: String, val type: String) : Store {
+    override val sources = listOf(Source.Launcher(path))
+    override fun write(value: String, raw: List<String?>) =
+        listOf("content update --uri content://$LAUNCHER/$path --bind $column:$type:${quote(value)}")
+    override fun restore(original: List<String?>, raw: List<String?>) = original.first()?.let { write(it, raw) }.orEmpty()
+
+    companion object {
+        const val LAUNCHER = "com.android.launcher3.grid_control"
+    }
+}
+
 /** Private DNS: "off", "opportunistic" or the name of a server. */
 data object PrivateDns : Store {
     private const val MODE = "private_dns_mode"
@@ -178,10 +193,7 @@ data class Overlay(val id: String, val target: String, val unit: ResourceUnit, v
 
     override fun write(value: String, raw: List<String?>): List<String> {
         val entries = resources.joinToString(" ") { "$target:${unit.kind}/$it ${unit.encode(value.toInt())}" }
-        return listOf(
-            "export CLASSPATH=\$(pm path org.centumos.centum | head -n 1 | cut -d: -f2)",
-            "app_process /system/bin org.centumos.centum.core.OverlayTool $name $target $entries",
-        )
+        return RootShell.tool("OverlayTool", "$name $target $entries")
     }
 
     override fun restore(original: List<String?>, raw: List<String?>) =

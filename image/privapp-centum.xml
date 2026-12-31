@@ -3,5 +3,9 @@
     <privapp-permissions package="org.centumos.bar">
         <permission name="com.android.systemui.permission.PLUGIN" />
     </privapp-permissions>
-    <privapp-permissions package="org.centumos.centum" />
+    <privapp-permissions package="org.centumos.centum">
+        <permission name="android.permission.ACCESS_FPS_COUNTER" />
+        <permission name="android.permission.REAL_GET_TASKS" />
+        <permission name="com.android.launcher3.permission.READ_SETTINGS" />
+    </privapp-permissions>
 </permissions>

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts the changes of the image into the system partition of an emulator and checks that Android starts with them.
-# The emulator must run with -writable-system. Usage: APKS=<folder with the APKs> bash image/emulator-test.sh <screenshots>
+# Usage: APKS=<folder with the APKs> bash image/emulator-test.sh <screenshots>
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
@@ -22,11 +22,7 @@ sign() {
 }
 
 adb root && adb wait-for-device
-adb remount -R || true
-sleep 5
-started
-adb root && adb wait-for-device
-adb remount
+adb shell setenforce 0
 
 ui=$(adb shell pm path com.android.systemui | sed 's/package://' | tr -d '\r' | head -n 1)
 settings=$(adb shell pm path com.android.settings | sed 's/package://' | tr -d '\r' | head -n 1)
@@ -39,6 +35,20 @@ echo "bytes changed: $(cmp -l SystemUI.apk SystemUI-new.apk | wc -l)"
 python3 "$here/../brand/make.py" brand
 python3 "$here/brand.py" "$tools/aapt2" framework-res.apk brand/wallpaper.png overlays framework-res.apk Settings.apk
 
+# The system partitions of the emulator stay as they are. Folders in memory lie over them until the next start.
+over() {
+    adb shell "mkdir -p /mnt/centum$1/up /mnt/centum$1/work && chcon --reference=$1 /mnt/centum$1/up; chmod 755 /mnt/centum$1/up
+        mount -t overlay overlay -o lowerdir=$1,upperdir=/mnt/centum$1/up,workdir=/mnt/centum$1/work $1"
+}
+launcher=$(adb shell pm path com.android.launcher3 | sed 's/package://' | tr -d '\r' | head -n 1)
+adb pull -q "$launcher" Launcher.apk
+python3 "$here/brand.py" "$tools/aapt2" framework-res.apk brand/wallpaper.png overlays Launcher.apk
+adb shell 'mkdir -p /mnt/centum && mount -t tmpfs tmpfs /mnt/centum'
+over "$(dirname "$(dirname "$ui")")"
+over /product/overlay
+over /system_ext/etc/permissions
+[ "$(dirname "$(dirname "$ui")")" = /system_ext/priv-app ] || over /system_ext/priv-app
+
 adb push -q SystemUI-new.apk "$ui"
 for pair in Centum:app-release-unsigned CentumBar:bar-release-unsigned; do
     sign "$apks/${pair#*:}.apk" signed.apk
@@ -50,17 +60,15 @@ for overlay in overlays/*.apk; do
     sign "$overlay" signed.apk
     adb push -q signed.apk "/product/overlay/$(basename "$overlay")"
 done
-adb shell mkdir -p /product/media
-adb push -q brand/bootanimation.zip /product/media/bootanimation.zip
-adb shell 'restorecon -R /system_ext/priv-app/Centum /system_ext/priv-app/CentumBar /product/overlay /product/media /system_ext/etc/permissions' || true
-
+adb shell 'chmod -R a+rX /system_ext/priv-app/Centum /system_ext/priv-app/CentumBar /product/overlay /system_ext/etc/permissions'
+# A search bar of the emulator that CentumOS does not have. The launcher only reads its layout when it has no data.
+adb shell pm disable-user --user 0 com.android.quicksearchbox || true
+adb shell pm clear com.android.launcher3
 adb logcat -c || true
-adb reboot
-sleep 12
-for i in 1 2 3; do adb exec-out screencap -p > "$shots/boot-$i.png" 2> /dev/null || true; sleep 4; done
+
+adb shell 'stop; setprop sys.boot_completed 0; start'
 started
-sleep 15
-adb root && adb wait-for-device
+sleep 20
 adb shell wm size 720x1600
 adb shell wm density 300
 
@@ -71,12 +79,23 @@ adb shell cmd uimode night yes
 adb shell settings put secure centum_mark 1
 adb shell settings put secure centum_battery_bar 1
 adb shell settings put secure centum_battery_bar_size 3
+adb shell dumpsys battery set level 80
+adb shell dumpsys battery set ac 0
+adb shell wm dismiss-keyguard
 adb shell input keyevent HOME
 sleep 8
 adb exec-out screencap -p > "$shots/system-home.png"
 adb shell am start -W -a android.settings.SETTINGS > /dev/null
 sleep 4
 adb exec-out screencap -p > "$shots/system-settings.png"
+echo "== Readings and SIM card"
+adb shell dumpsys package org.centumos.centum | grep -m1 'ACCESS_FPS_COUNTER: granted=true' || { echo "FAILED: no frame counter"; failed=1; }
+adb shell settings put secure enabled_accessibility_services org.centumos.centum/org.centumos.centum.InfoService
+adb shell settings put secure accessibility_enabled 1
+sleep 3
+adb shell 'input swipe 360 1200 360 500 900; input swipe 360 500 360 1200 900; screencap -p /data/local/tmp/info.png'
+adb pull -q /data/local/tmp/info.png "$shots/system-readings.png"
+adb shell 'CLASSPATH=$(pm path org.centumos.centum | cut -d: -f2) app_process /system/bin org.centumos.centum.core.SimTool show' || { echo "FAILED: SIM tool"; failed=1; }
 adb logcat -d -s CentumBar:V PluginManager:V PluginInstance:V AndroidRuntime:E | tail -n 40
 adb logcat -d | grep -E 'CentumBar.*Skipped' && failed=1
 exit "$failed"

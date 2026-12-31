@@ -3,6 +3,7 @@ package org.centumos.bar
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
@@ -74,6 +75,11 @@ class EdgePlugin : NotificationListenerController {
         params.title = "CentumEdge"
         context.getSystemService(WindowManager::class.java).addView(view, params)
         glow = view
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            view.alpha = 1f
+            main.postDelayed({ safely { if (glow === view) remove() } }, STILL)
+            return
+        }
         ObjectAnimator.ofFloat(view, View.ALPHA, 0f, 1f, 0.25f, 1f, 0f).apply {
             duration = 2200
             addListener(object : AnimatorListenerAdapter() {
@@ -92,6 +98,7 @@ class EdgePlugin : NotificationListenerController {
         /** A hidden constant of WindowManager. SystemUI may use this window type. */
         const val TYPE_SECURE_SYSTEM_OVERLAY = 2015
         const val OPAQUE = 0xFF shl 24
+        const val STILL = 1500L
     }
 }
 

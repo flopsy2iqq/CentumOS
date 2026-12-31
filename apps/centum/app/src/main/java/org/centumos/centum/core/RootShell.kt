@@ -31,6 +31,12 @@ object RootShell {
         }
     }
 
+    /** Commands that start [tool], a class of this app, outside the app with the rights of the shell. */
+    fun tool(tool: String, arguments: String) = listOf(
+        "export CLASSPATH=\$(pm path org.centumos.centum | head -n 1 | cut -d: -f2)",
+        "app_process /system/bin org.centumos.centum.core.$tool $arguments",
+    )
+
     fun openSu(): RootChannel {
         val process = ProcessBuilder("su").redirectErrorStream(true).start()
         return RootChannel(process.outputStream, process.inputStream) { process.destroy() }

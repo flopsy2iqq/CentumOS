@@ -321,4 +321,27 @@
     <string name="o_lock">Lock screen</string>
     <string name="o_nav">Navigation bar</string>
     <string name="o_everywhere">Both</string>
+    <string name="g_info">Readings on the screen</string>
+    <string name="t_info">Show readings</string>
+    <string name="d_info">Frames per second, processor clock, free memory and battery temperature over every app, once a second</string>
+    <string name="t_info_place">Place</string>
+    <string name="info_label">Centum: readings</string>
+    <string name="info_about">Shows readings of the phone in one line over other apps. It cannot see what is on the screen.</string>
+    <string name="info_fps">%1$d FPS</string>
+    <string name="info_clock">%1$s GHz</string>
+    <string name="info_free">%1$s GB</string>
+    <string name="info_heat" translatable="false">%1$d °C</string>
+    <string name="tile_sim">SIM for data</string>
+    <string name="g_home">Home screen</string>
+    <string name="t_grid">Icon grid</string>
+    <string name="d_grid">Columns and rows. Icons may move</string>
+    <string name="t_mono_icons">Icons in one colour</string>
+    <string name="d_mono_icons">Only for apps that have such an icon</string>
+    <string name="o_g45" translatable="false">4 × 5</string>
+    <string name="o_g55" translatable="false">5 × 5</string>
+    <string name="o_g56" translatable="false">5 × 6</string>
+    <string name="ring_name">Ring</string>
+    <string name="ring_about">Clock and battery in one hundred ticks</string>
+    <string name="ring_level">%1$d%%</string>
+    <string name="ring_charging">Charging, %1$d%%</string>
 </resources>

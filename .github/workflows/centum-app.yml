@@ -71,7 +71,6 @@ jobs:
             script: apps/centum/scripts/bar-test.sh
           - test: system
             script: image/emulator-test.sh
-            options: -writable-system
     env:
       APKS: ${{ github.workspace }}/apks
     steps:
@@ -95,7 +94,7 @@ jobs:
           api-level: 35
           target: default
           arch: x86_64
-          emulator-options: ${{ matrix.options }} -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash ${{ matrix.script }} "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v7
         if: always()

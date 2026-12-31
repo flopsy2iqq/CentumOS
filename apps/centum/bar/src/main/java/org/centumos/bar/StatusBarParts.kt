@@ -113,7 +113,11 @@ class StatusBarParts(
         if (place == 0) return
         val height = context.dp(options[Options.BATTERY_SIZE, 2].coerceIn(1, 6).toFloat()).toInt()
         line = BatteryLine(context, options[Options.BATTERY_FROM]).also {
-            add(bar, it, FrameLayout.LayoutParams(MATCH, height, if (place == 1) Gravity.TOP else Gravity.BOTTOM))
+            // The status bar keeps a distance to the edges of the screen. The line has to reach them.
+            bar.clipToPadding = false
+            add(bar, it, FrameLayout.LayoutParams(MATCH, height, if (place == 1) Gravity.TOP else Gravity.BOTTOM).apply {
+                setMargins(-bar.paddingLeft, -bar.paddingTop, -bar.paddingRight, -bar.paddingBottom)
+            })
         }
     }
 

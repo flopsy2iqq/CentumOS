@@ -4,6 +4,17 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- For the frame counter. Android gives both only to apps in the system image. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_FPS_COUNTER"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.REAL_GET_TASKS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- For the grid and the icons of the home screen. -->
+    <uses-permission android:name="com.android.launcher3.permission.READ_SETTINGS" />
+
     <!-- For the names of the apps on the page "What loads the phone". -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
@@ -52,10 +63,39 @@
                 android:resource="@xml/wound_service" />
         </service>
         <service
+            android:name=".InfoService"
+            android:exported="false"
+            android:label="@string/info_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/info_service" />
+        </service>
+        <service
             android:name=".ChargeJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".ChargeAlarm" android:exported="false" />
+        <receiver
+            android:name=".RingWidget"
+            android:exported="false"
+            android:label="@string/ring_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ring_widget" />
+        </receiver>
+        <!-- Off until a widget is on the home screen. Only system apps may call it. -->
+        <receiver
+            android:name=".RingLevel"
+            android:enabled="false"
+            android:exported="true"
+            android:permission="android.permission.DEVICE_POWER" />
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -87,6 +127,16 @@
             android:exported="true"
             android:icon="@drawable/ic_ring"
             android:label="@string/t_mono"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".SimTile"
+            android:exported="true"
+            android:icon="@drawable/ic_ring"
+            android:label="@string/tile_sim"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

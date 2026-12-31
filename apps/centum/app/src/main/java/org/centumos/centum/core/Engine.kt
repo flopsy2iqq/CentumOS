@@ -16,6 +16,7 @@ class Snapshot(private val values: Map<Source, String>, val lineage: Boolean, va
 
     fun available(store: Store): Boolean = root && when (store) {
         is LineageSetting -> lineage
+        is LauncherSetting -> values[store.sources.first()] != null
         is AndroidSetting -> addOn || !store.addOn
         is Nodes -> store.paths.any { Source.Node(it) in values }
         is AppValue -> store.needs.isEmpty() || store.needs.any { Source.Node(it) in values }
@@ -44,6 +45,7 @@ class Engine(private val context: Context) {
             }
         }
         val lineage = Table.entries.map { readLineage(it, values) }.all { it }
+        readLauncher(values)
         prefs.all.forEach { (key, value) ->
             if (key.startsWith(VALUE)) values[Source.Own(key.removePrefix(VALUE))] = value.toString()
         }
@@ -62,11 +64,14 @@ class Engine(private val context: Context) {
         if (!item.accepts(value)) return "Rejected value: $value"
         val before = snapshot()
         val raw = before.raw(item.store)
-        if (!prefs.contains(ORIGINAL + item.id)) {
+        val first = !prefs.contains(ORIGINAL + item.id)
+        if (first) {
             val original = JSONArray(item.store.original(raw).map { it ?: JSONObject.NULL })
             prefs.edit().putString(ORIGINAL + item.id, original.toString()).commit()
         }
         val output = RootShell.run(item.store.write(value, raw))
+        // A failed first change may have done half of its work.
+        if (!output.ok && first) reset(item)
         if (!output.ok) return output.text.trim().ifEmpty { "No root" }
         prefs.edit().putString(VALUE + item.id, value).commit()
         // Some changes, such as the navigation mode, reach the setting a moment later.
@@ -124,6 +129,20 @@ class Engine(private val context: Context) {
             while (it.moveToNext()) it.getString(1)?.let { value -> into[Source.Lineage(table, it.getString(0))] = value }
         }
     }.isSuccess
+
+    private fun readLauncher(into: MutableMap<Source, String>) {
+        fun rows(path: String, read: (android.database.Cursor) -> Unit) = runCatching {
+            val uri = Uri.parse("content://${LauncherSetting.LAUNCHER}/$path")
+            context.contentResolver.query(uri, null, null, null, null)?.use { while (it.moveToNext()) read(it) }
+        }
+        rows("icon_themed") {
+            into[Source.Launcher("icon_themed")] = (it.getInt(it.getColumnIndexOrThrow("boolean_value")) == 1).toString()
+        }
+        rows("list_options") {
+            if (it.getString(it.getColumnIndexOrThrow("is_default")) == "true")
+                into[Source.Launcher("default_grid")] = it.getString(it.getColumnIndexOrThrow("name"))
+        }
+    }
 
     private fun same(a: String, b: String) =
         a == b || (a.toFloatOrNull() != null && a.toFloatOrNull() == b.toFloatOrNull())

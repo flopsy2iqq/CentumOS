@@ -101,9 +101,9 @@ def boot_animation(path, size=480, fps=30):
 
 
 def wallpaper(path, width=1080, height=2400):
-    """Graphite with a very large part of the ring, quiet enough for icons and text on top."""
+    """Graphite with a very large part of the ring, so quiet that the clock and the icons stand alone."""
     background = (18, 19, 22)
-    ring = draw_ring(2600, lambda i: base(i) * 0.20 + 0.02, width=0.008, background=background)
+    ring = draw_ring(2600, lambda i: base(i) * 0.055, width=0.008, background=background)
     image = Image.new("RGB", (width, height), background)
     image.paste(ring, (width // 2 - 2600 // 2 + 420, height - 1720))
     image.save(path, "PNG", optimize=True)

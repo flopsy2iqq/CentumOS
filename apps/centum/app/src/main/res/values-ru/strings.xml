@@ -310,4 +310,23 @@
     <string name="o_lock">Блокировка</string>
     <string name="o_nav">Навигация</string>
     <string name="o_everywhere">Обе</string>
+    <string name="g_info">Показатели на экране</string>
+    <string name="t_info">Показывать показатели</string>
+    <string name="d_info">Кадры в секунду, частота процессора, свободная память и температура батареи поверх всех приложений, раз в секунду</string>
+    <string name="t_info_place">Место</string>
+    <string name="info_label">Centum: показатели</string>
+    <string name="info_about">Показывает показатели телефона одной строкой поверх приложений. Содержимое экрана ей недоступно.</string>
+    <string name="info_fps">%1$d к/с</string>
+    <string name="info_clock">%1$s ГГц</string>
+    <string name="info_free">%1$s ГБ</string>
+    <string name="tile_sim">SIM для интернета</string>
+    <string name="g_home">Рабочий стол</string>
+    <string name="t_grid">Сетка значков</string>
+    <string name="d_grid">Столбцы и строки. Значки могут сместиться</string>
+    <string name="t_mono_icons">Одноцветные значки</string>
+    <string name="d_mono_icons">Только у приложений, где такой значок есть</string>
+    <string name="ring_name">Кольцо</string>
+    <string name="ring_about">Часы и заряд в ста делениях</string>
+    <string name="ring_level">%1$d %%</string>
+    <string name="ring_charging">Заряжается, %1$d %%</string>
 </resources>
