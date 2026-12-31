@@ -31,6 +31,7 @@ class StatusBarParts(
     private var line: BatteryLine? = null
     private var mark: ImageView? = null
     private var date: TextView? = null
+    private var end: View? = null
     private val added = ArrayList<View>()
     private var level = 100
     private var charging = false
@@ -42,6 +43,9 @@ class StatusBarParts(
     private val follow = ViewTreeObserver.OnPreDrawListener {
         val now = clock?.currentTextColor ?: color
         if (now != color) paint(now)
+        // SystemUI hides its own parts one by one on the lock screen. The mark and the date go together with the icons.
+        val alpha = end?.let { if (it.visibility == View.VISIBLE) it.alpha else 0f } ?: 1f
+        listOfNotNull(mark, date).forEach { if (it.alpha != alpha) it.alpha = alpha }
         if (clocks().any { it.visibility == View.VISIBLE } && clock?.visibility != View.VISIBLE) retry()
         true
     }
@@ -65,6 +69,7 @@ class StatusBarParts(
         attempts = 0
         root = bar
         clock = clocks().let { all -> all.find { it.visibility == View.VISIBLE } ?: all.firstOrNull() }
+        end = view(bar, "status_bar_end_side_content")
         bar.addOnAttachStateChangeListener(lost)
         addLine(bar)
         addDate()
@@ -88,6 +93,7 @@ class StatusBarParts(
         line = null
         mark = null
         date = null
+        end = null
     }
 
     fun battery(intent: Intent) {
@@ -132,12 +138,11 @@ class StatusBarParts(
         }
         val image = ImageView(context).apply { setImageDrawable(own.getDrawable(R.drawable.mark)) }
         val left = view<ViewGroup>(bar, "status_bar_start_side_except_heads_up")
-        val right = view<ViewGroup>(bar, "status_bar_end_side_content")
         if (place == 1) {
             val after = (date ?: clock)?.takeIf { it.parent === left }
             left?.let { add(it, image, params, if (after == null) 0 else it.indexOfChild(after) + 1) }
         } else {
-            right?.let { add(it, image, params) }
+            (end as? ViewGroup)?.let { add(it, image, params) }
         }
         mark = image
     }
