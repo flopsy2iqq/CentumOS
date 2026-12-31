@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prints facts about the base image: size, signatures, plugin support and every place with a foreign logo or name.
+# Prints facts about the base image: size, signatures, supported drivers, plugin support and every place with a foreign
+# logo or name.
 # Usage: bash image/inspect.sh <work dir>. Needs Linux, sudo, 7z and the Android build tools.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -13,6 +14,13 @@ s=root/system
 [ -d "$s/app" ] || s=root
 echo "== Size"; ls -l "$image"; df -m root | tail -n 1; sudo du -sm "$s"/* 2>/dev/null | sort -rn | head -n 12
 echo "== Properties"; sudo cat "$s/build.prop" | grep -iE 'lineage|build.type|build.tags|debuggable|display.id|security_patch|version.release|zygote|flavor' | grep -viE 'user@|host=' || true
+
+echo "== Partitions the system starts without"
+sudo find "$s" -name 'skip_mount.cfg' | while read -r file; do echo "$file"; sudo cat "$file"; done
+ls -ld root/product root/system_ext root/vendor root/odm root/metadata root/mnt 2>&1 || true
+echo "== Drivers of older Android versions"
+sudo find "$s" -maxdepth 4 -name 'com.android.vndk*' | sort
+sudo find "$s" -path '*selinux/mapping*' -name '*.cil' -printf '%f ' | tr ' ' '\n' | sort -u | tr '\n' ' '; echo
 
 find_apk() { sudo find "$s" -name "$1" | head -n 1; }
 echo "== Signatures"
