@@ -47,6 +47,13 @@ GitHub Actions собирает ядро при каждом изменении.
 bash kernel/build.sh work dist
 ```
 
+Ядро, его дерево устройств и накладка работают только вместе. `boot.py` вкладывает первые два в заводской загрузочный образ, а третью упаковывает отдельно:
+
+```sh
+python install/boot.py make firmware/boot.img boot-centum.img kernel=dist/Image dtb=dist/dts/bengal.dtb
+python install/boot.py dtbo dtbo-centum.img dist/dts/billie2-qrd-overlay.dtbo
+```
+
 ## Образ системы
 
 Приложения Google распространять нельзя, поэтому готового образа здесь нет. GitHub Actions собирает разницу: только те блоки, которых нет в исходном образе. Исходный образ вы качаете у его автора, а разница превращает его в CentumOS.

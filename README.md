@@ -47,6 +47,13 @@ GitHub Actions builds it on every change. To build it yourself on x86-64 Linux, 
 bash kernel/build.sh work dist
 ```
 
+The kernel, its device tree and its overlay only work together. `boot.py` puts the first two into the factory boot image and packs the third:
+
+```sh
+python install/boot.py make firmware/boot.img boot-centum.img kernel=dist/Image dtb=dist/dts/bengal.dtb
+python install/boot.py dtbo dtbo-centum.img dist/dts/billie2-qrd-overlay.dtbo
+```
+
 ## The system image
 
 Google apps may not be passed on, so there is no finished image here. GitHub Actions builds a patch instead: only the blocks that the base image does not have. You download the base image from its author, and the patch turns it into CentumOS.
