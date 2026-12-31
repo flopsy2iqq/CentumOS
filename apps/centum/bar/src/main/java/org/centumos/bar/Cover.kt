@@ -29,8 +29,9 @@ class Cover(private val context: Context, private val options: Options, private 
     }
     private val changed = MediaSessionManager.OnActiveSessionsChangedListener { safely { follow(it.orEmpty()) } }
 
-    fun host(lock: ViewGroup?) {
-        host = lock
+    /** [window] holds the lock screen and the shade. The cover goes behind both. */
+    fun host(window: ViewGroup?) {
+        host = window
     }
 
     fun update() {
@@ -61,15 +62,15 @@ class Cover(private val context: Context, private val options: Options, private 
         val now = players.takeIf { locked }?.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }?.metadata?.let {
             it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART)
         }
-        val lock = host
-        if (now == null || lock == null) return remove()
+        val window = host
+        if (now == null || window == null) return remove()
         if (now === picture) return
         val image = view ?: ImageView(context).apply {
             id = View.generateViewId()
             scaleType = ImageView.ScaleType.CENTER_CROP
             // Dark enough for white text on any cover.
             setColorFilter(Color.argb(140, 0, 0, 0), PorterDuff.Mode.SRC_ATOP)
-            lock.addView(this, 0, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            window.addView(this, 0, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             view = this
         }
         image.setImageBitmap(now)

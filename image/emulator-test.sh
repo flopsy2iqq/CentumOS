@@ -21,7 +21,18 @@ sign() {
     "$tools/apksigner" sign --min-sdk-version 34 --key key.pk8 --cert cert.pem --out "$2" aligned.apk
 }
 
-adb root && adb wait-for-device
+# The connection breaks for a moment while adbd starts again as root.
+as_root() {
+    adb root
+    sleep 2
+    for _ in $(seq 30); do
+        [ "$(adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && return
+        sleep 1
+    done
+    echo "No root on the emulator"
+    return 1
+}
+as_root
 adb shell setenforce 0
 
 ui=$(adb shell pm path com.android.systemui | sed 's/package://' | tr -d '\r' | head -n 1)

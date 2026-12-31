@@ -75,7 +75,7 @@ class BarPlugin : OverlayPlugin {
         val lock = statusBar.findViewById<ViewGroup>(context.resources.getIdentifier("keyguard_root_view", "id", context.packageName))
         pulse.host(lock)
         charge.host(lock)
-        cover.host(lock)
+        cover.host(statusBar as? ViewGroup)
         options.start()
         context.registerReceiver(receiver, IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)

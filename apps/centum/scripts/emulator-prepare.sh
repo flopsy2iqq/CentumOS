@@ -3,8 +3,18 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 shots=$1
 mkdir -p "$shots"
-adb root
-adb wait-for-device
+# The connection breaks for a moment while adbd starts again as root.
+as_root() {
+    adb root
+    sleep 2
+    for _ in $(seq 30); do
+        [ "$(adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && return
+        sleep 1
+    done
+    echo "No root on the emulator"
+    return 1
+}
+as_root
 adb shell setenforce 0
 # The size of the OnePlus Nord N100 screen.
 adb shell wm size 720x1600
