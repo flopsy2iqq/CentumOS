@@ -1,0 +1,20 @@
+# Build output, images and device dumps never belong in this repository.
+/dist/
+/work/
+*.img
+*.img.gz
+*.img.xz
+*.bin
+*.elf
+*.mbn
+*.ops
+*.zip
+*.apk
+*.tar
+*.tar.*
+*.log
+# Signing keys
+*.pk8
+*.pem
+*.jks
+*.keystore
