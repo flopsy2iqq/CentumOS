@@ -1,0 +1,69 @@
+package org.centumos.centum.ui
+
+import android.app.Activity
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.content.res.ColorStateList
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowInsets
+import android.widget.LinearLayout
+import android.widget.TextView
+import org.centumos.centum.R
+
+fun Context.dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+fun Context.shape(color: Int, radius: Int) = GradientDrawable().apply {
+    setColor(color)
+    cornerRadius = dp(radius).toFloat()
+}
+
+/** A press is the only motion in the app. */
+fun Context.pressable(color: Int, radius: Int) =
+    RippleDrawable(ColorStateList.valueOf(getColor(R.color.press)), shape(color, radius), shape(-1, radius))
+
+fun Context.text(value: CharSequence, size: Float, color: Int = R.color.text, bold: Boolean = false) = TextView(this).apply {
+    text = value
+    textSize = size
+    setTextColor(getColor(color))
+    if (bold) typeface = Typeface.create(Typeface.DEFAULT, 500, false)
+}
+
+fun Context.column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+fun Context.line() = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+
+fun Context.button(title: Int, onClick: () -> Unit) = text(getString(title), 15f, bold = true).apply {
+    gravity = Gravity.CENTER
+    minHeight = dp(48)
+    setPadding(dp(16), 0, dp(16), 0)
+    background = pressable(getColor(R.color.card), 16)
+    accessibilityDelegate = ButtonRole
+    setOnClickListener { onClick() }
+}
+
+object ButtonRole : View.AccessibilityDelegate() {
+    override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(host, info)
+        info.className = "android.widget.Button"
+    }
+}
+
+fun wide(height: Int = WRAP_CONTENT, top: Int = 0) = LinearLayout.LayoutParams(MATCH_PARENT, height).apply { topMargin = top }
+
+fun share(start: Int = 0) = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = start }
+
+/** Keeps the content clear of the system bars, the camera hole and the keyboard. */
+fun Activity.show(root: View) {
+    root.setBackgroundColor(getColor(R.color.page))
+    root.setOnApplyWindowInsetsListener { view, insets ->
+        val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+        view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+        WindowInsets.CONSUMED
+    }
+    setContentView(root)
+}

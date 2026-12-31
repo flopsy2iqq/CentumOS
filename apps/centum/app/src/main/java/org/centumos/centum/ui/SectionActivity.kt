@@ -1,0 +1,102 @@
+package org.centumos.centum.ui
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import org.centumos.centum.R
+import org.centumos.centum.centum
+import org.centumos.centum.core.Catalog
+import org.centumos.centum.core.Wear
+
+/** All settings of one section on one page. */
+class SectionActivity : Activity() {
+    private val rows by lazy { SettingRows(this) }
+    private val section by lazy { Catalog.section(intent.getStringExtra(SECTION) ?: Catalog.sections.first().id) }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        val root = column()
+        val page = column().apply { setPadding(dp(16), 0, dp(16), dp(16)) }
+        page.addView(text(getString(section.title), 24f, bold = true).apply {
+            gravity = Gravity.CENTER
+            minHeight = dp(64)
+            isAccessibilityHeading = true
+        }, wide())
+        section.groups.forEach { group ->
+            page.addView(heading(group.title))
+            page.addView(rows.card(group.items), wide())
+        }
+        if (section.id == "life") {
+            page.addView(heading(R.string.g_wear))
+            page.addView(wear(), wide())
+        }
+        root.addView(ScrollView(this).apply { id = R.id.page; addView(page) }, wide(0).apply { weight = 1f })
+
+        // The buttons are at the bottom: a thumb reaches them, and a damaged top corner does not matter.
+        val bottom = line().apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
+        bottom.addView(button(R.string.back, ::finish), share())
+        bottom.addView(button(R.string.reset_section, ::reset), share(dp(12)))
+        root.addView(bottom, wide())
+        show(root)
+        rows.bind()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        centum.change({}) { rows.bind() }
+    }
+
+    private fun heading(title: Int) = text(getString(title), 13f, R.color.muted, bold = true).apply {
+        setPadding(dp(16), dp(16), 0, dp(8))
+        isAccessibilityHeading = true
+    }
+
+    private fun reset() = centum.change({ engine -> section.items.mapNotNull { engine.reset(it) }.firstOrNull() }) { error ->
+        val message = if (error == null) getString(R.string.reset_done) else getString(R.string.failed, error)
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        rows.bind()
+    }
+
+    private fun wear(): View {
+        val card = column().apply { background = shape(getColor(R.color.card), 20) }
+        fun line(title: Int): TextView {
+            val value = text("", 14f, R.color.muted).apply { gravity = Gravity.END }
+            val line = line().apply { minimumHeight = dp(48); setPadding(dp(16), dp(8), dp(16), dp(8)) }
+            line.addView(text(getString(title), 16f), share())
+            line.addView(value, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            card.addView(line, wide())
+            return value
+        }
+        val cycles = line(R.string.wear_cycles)
+        val capacity = line(R.string.wear_capacity)
+        val heat = line(R.string.wear_heat)
+        val storage = line(R.string.wear_storage)
+        centum.background({ Wear.read() }) { wear ->
+            val unknown = getString(R.string.unknown)
+            cycles.text = wear.cycles?.toString() ?: unknown
+            capacity.text = if (wear.capacity != null && wear.design != null)
+                getString(R.string.wear_capacity_value, wear.capacity, wear.design, wear.capacity * 100 / wear.design) else unknown
+            heat.text = wear.heat?.let { getString(R.string.wear_heat_value, it / 10f) } ?: unknown
+            storage.text = when (val used = wear.storagePercent) {
+                null -> unknown
+                in 0..100 -> getString(R.string.wear_storage_value, used)
+                else -> getString(R.string.wear_storage_over)
+            }
+        }
+        return card
+    }
+
+    companion object {
+        private const val SECTION = "section"
+
+        fun intent(context: Context, id: String): Intent =
+            Intent(context, SectionActivity::class.java).putExtra(SECTION, id)
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#17181B</color>
+    <color name="card">#212327</color>
+    <color name="track">#2C2F34</color>
+    <color name="text">#ECEDEE</color>
+    <color name="muted">#A4A8AE</color>
+    <color name="divider">#2C2F34</color>
+    <color name="press">#26FFFFFF</color>
+    <color name="warning">#E6C07B</color>
+    <color name="accent">@android:color/system_accent1_200</color>
+    <color name="on_accent">@android:color/system_accent1_800</color>
+</resources>

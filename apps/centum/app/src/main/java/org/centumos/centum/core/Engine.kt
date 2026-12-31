@@ -1,0 +1,127 @@
+package org.centumos.centum.core
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.net.Uri
+import androidx.annotation.WorkerThread
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** [value] is what works now. [changed] means this app replaced the original value. */
+class ItemState(val value: String, val available: Boolean, val changed: Boolean)
+
+/** Everything the catalog needs to know about the system, read in one go. */
+class Snapshot(private val values: Map<Source, String>, val lineage: Boolean, val root: Boolean) {
+    fun raw(store: Store): List<String?> = store.sources.map { values[it] }
+
+    fun available(store: Store): Boolean = root && when (store) {
+        is LineageSetting -> lineage
+        is Nodes -> store.paths.any { Source.Node(it) in values }
+        is AppValue -> store.needs.isEmpty() || store.needs.any { Source.Node(it) in values }
+        else -> true
+    }
+}
+
+@WorkerThread
+class Engine(private val context: Context) {
+    private val prefs: SharedPreferences = context.getSharedPreferences("centum", Context.MODE_PRIVATE)
+
+    fun snapshot(): Snapshot {
+        val values = HashMap<Source, String>()
+        val nodes = Catalog.items.flatMap { it.store.sources }.filterIsInstance<Source.Node>().distinct()
+        val output = RootShell.run(
+            Table.entries.flatMap { listOf("echo $MARK${it.cli}", "settings list ${it.cli}") } +
+                nodes.map { "[ ! -r ${it.path} ] || { echo $MARK${it.path}; cat ${it.path}; }" }
+        )
+        for (block in "\n${output.text}".split("\n$MARK").drop(1)) {
+            val name = block.substringBefore('\n')
+            val body = block.substringAfter('\n', "")
+            val table = Table.entries.find { it.cli == name }
+            if (table == null) values[Source.Node(name)] = body.trim()
+            else body.lineSequence().filter { '=' in it }.forEach {
+                values[Source.Android(table, it.substringBefore('='))] = it.substringAfter('=')
+            }
+        }
+        val lineage = Table.entries.map { readLineage(it, values) }.all { it }
+        prefs.all.forEach { (key, value) ->
+            if (key.startsWith(VALUE)) values[Source.Own(key.removePrefix(VALUE))] = value.toString()
+        }
+        return Snapshot(values, lineage, output.ok)
+    }
+
+    fun state(item: Item, snapshot: Snapshot) = ItemState(
+        value = item.store.value(snapshot.raw(item.store)) ?: item.default,
+        available = snapshot.available(item.store),
+        changed = prefs.contains(ORIGINAL + item.id),
+    )
+
+    /** Applies the value and reads it back. Returns null on success, or the reason of the failure. */
+    fun apply(item: Item, value: String): String? {
+        if (!item.accepts(value)) return "Rejected value: $value"
+        val before = snapshot()
+        val raw = before.raw(item.store)
+        if (!prefs.contains(ORIGINAL + item.id)) {
+            val original = JSONArray(item.store.original(raw).map { it ?: JSONObject.NULL })
+            prefs.edit().putString(ORIGINAL + item.id, original.toString()).commit()
+        }
+        val output = RootShell.run(item.store.write(value, raw))
+        if (!output.ok) return output.text.trim().ifEmpty { "No root" }
+        prefs.edit().putString(VALUE + item.id, value).commit()
+        val now = state(item, snapshot()).value
+        return if (same(now, value)) null else "The system kept $now"
+    }
+
+    /** Puts back what was there before this app changed the setting. */
+    fun reset(item: Item): String? {
+        val saved = prefs.getString(ORIGINAL + item.id, null) ?: return null
+        val array = JSONArray(saved)
+        val original = List(array.length()) { if (array.isNull(it)) null else array.getString(it) }
+        val output = RootShell.run(item.store.restore(original, snapshot().raw(item.store)))
+        if (!output.ok) return output.text.trim().ifEmpty { "No root" }
+        prefs.edit().remove(ORIGINAL + item.id).remove(VALUE + item.id).commit()
+        return null
+    }
+
+    /** Values set in this app, for a backup file. */
+    fun export(): String {
+        val values = JSONObject()
+        Catalog.items.forEach { item -> prefs.getString(VALUE + item.id, null)?.let { values.put(item.id, it) } }
+        return JSONObject().put("centum", 1).put("values", values).toString(2)
+    }
+
+    /** Applies a backup file. Unknown settings and rejected values are skipped. Returns how many were applied. */
+    fun import(text: String): Int {
+        val values = JSONObject(text).getJSONObject("values")
+        val snapshot = snapshot()
+        return Catalog.items.count { item ->
+            values.has(item.id) && snapshot.available(item.store) && apply(item, values.getString(item.id)) == null
+        }
+    }
+
+    fun own(id: String): String? = prefs.getString(VALUE + id, null)
+
+    fun listen(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+
+    /** Kernel files lose their values on reboot. */
+    fun reapplyNodes() = Catalog.items.forEach { item ->
+        val store = item.store
+        if (store is Nodes) own(item.id)?.let { RootShell.run(store.write(it, emptyList())) }
+    }
+
+    private fun readLineage(table: Table, into: MutableMap<Source, String>): Boolean = runCatching {
+        val uri = Uri.parse("content://lineagesettings/${table.cli}")
+        context.contentResolver.query(uri, arrayOf("name", "value"), null, null, null)!!.use {
+            while (it.moveToNext()) it.getString(1)?.let { value -> into[Source.Lineage(table, it.getString(0))] = value }
+        }
+    }.isSuccess
+
+    private fun same(a: String, b: String) =
+        a == b || (a.toFloatOrNull() != null && a.toFloatOrNull() == b.toFloatOrNull())
+
+    private companion object {
+        const val ORIGINAL = "original."
+        const val VALUE = "value."
+        const val MARK = "centum-block:"
+    }
+}

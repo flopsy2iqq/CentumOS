@@ -1,0 +1,52 @@
+name: Centum app
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/centum/**", ".github/workflows/centum-app.yml"]
+  pull_request:
+    paths: ["apps/centum/**", ".github/workflows/centum-app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/centum
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: "8.11.1"
+      - name: Test and build
+        run: gradle --no-daemon testDebugUnitTest lintRelease assembleDebug assembleRelease assembleDebugAndroidTest
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Change every setting on Android 15
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash apps/centum/scripts/emulator-test.sh "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: centum-app
+          path: |
+            ${{ runner.temp }}/shots
+            apps/centum/app/build/outputs/apk/release
+            apps/centum/app/build/reports/lint-results-*.txt

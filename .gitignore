@@ -18,3 +18,7 @@
 *.pem
 *.jks
 *.keystore
+# Gradle
+build/
+.gradle/
+local.properties
