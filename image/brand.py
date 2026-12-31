@@ -61,8 +61,11 @@ def run(*command):
     return subprocess.run(command, check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
 
-def home(columns, rows):
-    """The first home screen: the clock, one row of apps and the dock. The rest belongs to the wallpaper."""
+def home(columns, top):
+    """The first home screen: the clock, one row of apps and the dock. The rest belongs to the wallpaper.
+
+    top is the first row that may hold something.
+    """
     dock = DOCK if columns >= 5 else [DOCK[0], DOCK[1], DOCK[3], DOCK[4]][:columns]
     items = [
         f'<resolve l:container="-101" l:screen="{i}" l:x="{i}" l:y="0"><favorite l:uri="{uri}"/><favorite l:uri="{SPARE}"/></resolve>'
@@ -74,7 +77,7 @@ def home(columns, rows):
     ]
     items.append(
         '<appwidget l:packageName="org.centumos.centum" l:className="org.centumos.centum.ClockWidget" '
-        f'l:screen="0" l:x="0" l:y="{0 if rows >= 5 else 1}" l:spanX="{columns}" l:spanY="2"/>'
+        f'l:screen="0" l:x="0" l:y="{top}" l:spanX="{columns}" l:spanY="2"/>'
     )
     return f'<favorites xmlns:l="{LAUNCHER}">' + "".join(items) + "</favorites>"
 
@@ -110,6 +113,7 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
     texts, count = {}, 0
     files = {}
     colors = {}
+    screens = {}
     for kind, name, values in read(run(aapt2, "dump", "resources", apk)):
         if kind == "string" and name in FIXED:
             texts.setdefault("", {})[name] = FIXED[name]
@@ -127,13 +131,17 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
         elif kind == "drawable" and name in EMPTY_NAMES:
             files[f"{kind}/{name}.xml"] = EMPTY
         elif kind == "xml" and (size := re.fullmatch(r"default_workspace_(\d)x(\d)", name)):
-            files[f"xml/{name}.xml"] = home(int(size[1]), int(size[2]))
+            screens[name] = int(size[1])
         elif kind == "drawable" and name == "default_wallpaper" and target == "android":
             for config in values:
                 files[f"drawable-{config}/default_wallpaper.png"] = wallpaper
     if target == "android":
         texts.setdefault("", {})["config_icon_mask"] = SHAPE
         texts[""] |= {name: FONT for name in FONT_NAMES}
+    # The launcher of LineageOS has a grid of 4x5. The one of the emulator does not, and keeps its first row for a search bar.
+    top = 0 if "default_workspace_4x5" in screens else 1
+    for name, columns in screens.items():
+        files[f"xml/{name}.xml"] = home(columns, top)
     if target == "com.android.launcher3":
         for file in sorted(icons.glob("*/*.xml")):
             files[f"{file.parent.name}/{file.name}"] = file.read_text(encoding="utf-8")

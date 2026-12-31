@@ -48,6 +48,7 @@ class BarPlugin : OverlayPlugin {
         }
     }
 
+    private var listening = false
     private var known = -1
     private var drawn = -1
 
@@ -77,6 +78,7 @@ class BarPlugin : OverlayPlugin {
         charge.host(lock)
         cover.host(statusBar as? ViewGroup)
         options.start()
+        listening = true
         context.registerReceiver(receiver, IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_DATE_CHANGED)
@@ -98,7 +100,9 @@ class BarPlugin : OverlayPlugin {
     }
 
     override fun onDestroy() = safely {
-        context.unregisterReceiver(receiver)
+        // Android may drop the add-on before the status bar was ready for it.
+        if (listening) context.unregisterReceiver(receiver)
+        listening = false
         options.stop()
         statusBar.stop()
         pulse.stop()

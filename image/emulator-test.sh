@@ -97,17 +97,25 @@ import sys; sys.path.insert(0, '$here'); import brand; print(brand.MANIFEST)")
 "$tools/aapt2" link -I framework-res.apk --manifest search/AndroidManifest.xml -o search.apk search.zip
 sign search.apk signed.apk
 adb push -q signed.apk /product/overlay/CentumTestSearch.apk
+# The size has to be right before the launcher starts for the first time, or it moves everything to another grid.
+# Android also derives the memory for pictures in widgets from it.
+adb shell wm size 720x1600
+adb shell wm density 300
 adb shell pm clear com.android.launcher3
 adb logcat -c || true
 
 adb shell 'stop; setprop sys.boot_completed 0; start'
 started
 sleep 20
-adb shell wm size 720x1600
-adb shell wm density 300
 
 failed=0
 adb shell dumpsys package org.centumos.bar | grep -m1 'systemui.permission.PLUGIN: granted=true' || { echo "FAILED: no plugin permission"; failed=1; }
+for name in config_bodyFontFamily config_headlineFontFamily; do
+    echo "$name: $(adb shell cmd overlay lookup android "android:string/$name")"
+done
+echo "headings of the settings: $(adb shell cmd overlay lookup com.android.settings com.android.settings:string/settingslib_config_headlineFontFamily)"
+"$tools/aapt2" dump resources Settings.apk | grep -A3 'string/settingslib_config_headlineFontFamily' || true
+"$tools/aapt2" dump resources framework-res.apk | grep -A3 'string/config_headlineFontFamily' || true
 adb shell cmd overlay list android | grep -m1 'x.*brand' || { echo "FAILED: the brand overlay is off"; failed=1; }
 adb shell cmd uimode night yes
 adb shell settings put secure centum_mark 1

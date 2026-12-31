@@ -98,7 +98,7 @@ jobs:
           api-level: 35
           target: default
           arch: x86_64
-          emulator-options: -skin 720x1600 -dpi-device 300 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash ${{ matrix.script }} "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v7
         if: always()
