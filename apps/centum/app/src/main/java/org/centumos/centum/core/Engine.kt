@@ -69,8 +69,12 @@ class Engine(private val context: Context) {
         val output = RootShell.run(item.store.write(value, raw))
         if (!output.ok) return output.text.trim().ifEmpty { "No root" }
         prefs.edit().putString(VALUE + item.id, value).commit()
-        val now = state(item, snapshot()).value
-        return if (same(now, value)) null else "The system kept $now"
+        // Some changes, such as the navigation mode, reach the setting a moment later.
+        repeat(8) {
+            if (same(state(item, snapshot()).value, value)) return null
+            Thread.sleep(250)
+        }
+        return "The system kept ${state(item, snapshot()).value}"
     }
 
     /** Puts back what was there before this app changed the setting. */

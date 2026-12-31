@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="org.centumos.bar">
+        <permission name="com.android.systemui.permission.PLUGIN" />
+    </privapp-permissions>
+    <privapp-permissions package="org.centumos.centum" />
+</permissions>

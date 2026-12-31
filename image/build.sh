@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Turns the base image into CentumOS. Usage: bash image/build.sh <work dir> <Centum.apk> <CentumBar.apk>
+# Needs Linux, sudo, 7z, Python with Pillow and the Android build tools.
+#
+# CENTUM_KEY and CENTUM_CERT point to the signing key (PK8 and PEM). Without them a new key is made for this build only.
+# That is enough for a test, but Android refuses to update apps when their key changes.
+#
+# The result contains Google apps. It is for your own phone and must not be published.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+app=$(realpath "$2")
+bar=$(realpath "$3")
+version=$(cat "$here/VERSION")
+mkdir -p "$1"
+cd "$1"
+. "$here/base.sh"
+
+if [ -z "${CENTUM_KEY:-}" ]; then
+    echo "== No signing key given, making one for this build"
+    openssl req -x509 -newkey rsa:2048 -nodes -days 10000 -subj /CN=CentumOS -keyout key.pem -out cert.pem 2> /dev/null
+    openssl pkcs8 -topk8 -nocrypt -in key.pem -outform DER -out key.pk8
+    CENTUM_KEY=$PWD/key.pk8
+    CENTUM_CERT=$PWD/cert.pem
+fi
+sign() { # source target
+    "$tools/zipalign" -f 4 "$1" aligned.apk
+    "$tools/apksigner" sign --min-sdk-version 34 --key "$CENTUM_KEY" --cert "$CENTUM_CERT" --out "$2" aligned.apk
+}
+
+echo "== Base image"
+fetch_base
+truncate -s +128M "$image"
+e2fsck -fy "$image" > /dev/null || [ $? -le 1 ]
+resize2fs "$image" 2> /dev/null
+mkdir -p root
+sudo mount -o loop,rw "$image" root
+trap 'mountpoint -q root && sudo umount root' EXIT
+s=root/system
+find_apk() { sudo find "$s" -name "$1" | head -n 1; }
+# The new file takes the owner, the mode and the SELinux label of a file that is already there.
+put() { # source target pattern
+    sudo mkdir -p "$(dirname "$2")"
+    sudo cp "$1" "$2"
+    sudo chown --reference="$3" "$2"
+    sudo chmod --reference="$3" "$2"
+    sudo setfattr -n security.selinux -v "$(sudo getfattr -n security.selinux --only-values --absolute-names "$3" | tr -d '\0')" "$2"
+}
+put_dir() { # directory pattern
+    sudo mkdir -p "$1"
+    sudo chown --reference="$2" "$1"
+    sudo chmod --reference="$2" "$1"
+    sudo setfattr -n security.selinux -v "$(sudo getfattr -n security.selinux --only-values --absolute-names "$2" | tr -d '\0')" "$1"
+}
+
+echo "== Name, mark, boot animation, wallpaper"
+python3 "$here/../brand/make.py" brand
+for name in bootanimation.zip bootanimation-dark.zip; do
+    put brand/bootanimation.zip "$s/product/media/$name" "$s/product/media/bootanimation.zip"
+done
+mapfile -t branded < <(for name in framework-res org.lineageos.platform-res Settings LineageParts LineageSetupWizard \
+    LineageSettingsProvider TrebuchetQuickStep; do find_apk "$name.apk"; done)
+python3 "$here/brand.py" "$tools/aapt2" "$(find_apk framework-res.apk)" brand/wallpaper.png overlays "${branded[@]}"
+for overlay in overlays/*.apk; do
+    sign "$overlay" signed.apk
+    put signed.apk "$s/product/overlay/$(basename "$overlay")" "$(sudo find "$s/product/overlay" -maxdepth 1 -name '*.apk' | head -n 1)"
+done
+prop=$(sudo grep -lE '^ro.lineage.display.version=' "$s/build.prop" "$s/product/etc/build.prop" "$s/system_ext/etc/build.prop" 2> /dev/null | head -n 1)
+sudo sed -i -E "s/^ro.lineage.display.version=.*/ro.lineage.display.version=CentumOS $version/; s/^ro.build.display.id=.*/ro.build.display.id=CentumOS $version/" "$prop"
+
+echo "== Centum"
+pattern=$(find_apk SystemUI.apk)
+for pair in "Centum:$app" "CentumBar:$bar"; do
+    name=${pair%%:*}
+    sign "${pair#*:}" signed.apk
+    put_dir "$s/system_ext/priv-app/$name" "$(dirname "$pattern")"
+    put signed.apk "$s/system_ext/priv-app/$name/$name.apk" "$pattern"
+done
+permissions=$(sudo find "$s/system_ext/etc/permissions" -maxdepth 1 -name 'privapp*.xml' | head -n 1)
+put "$here/privapp-centum.xml" "$s/system_ext/etc/permissions/privapp-centum.xml" "$permissions"
+sudo cp "$pattern" SystemUI.apk
+sudo chown "$(id -u)" SystemUI.apk
+python3 "$here/allow_plugin.py" SystemUI.apk SystemUI-new.apk
+put SystemUI-new.apk "$pattern" "$pattern"
+
+echo "== Check"
+for file in "$pattern" "$s/system_ext/priv-app/Centum/Centum.apk" "$s/product/media/bootanimation.zip"; do
+    sudo ls -lZ "$file"
+done
+"$tools/aapt2" dump xmltree --file AndroidManifest.xml SystemUI-new.apk | grep -A4 'permission.PLUGIN"' | head -n 5
+sudo grep -hE 'display' "$prop"
+df -m root | tail -n 1
+sudo umount root
+e2fsck -fy "$image" > /dev/null || [ $? -le 1 ]
+mv "$image" system.img
+ls -l system.img
+sha256sum system.img | tee system.img.sha256

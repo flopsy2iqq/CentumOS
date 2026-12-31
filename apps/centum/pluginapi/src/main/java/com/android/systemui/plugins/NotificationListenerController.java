@@ -16,6 +16,8 @@ public interface NotificationListenerController extends Plugin {
         return false;
     }
 
+    @ProvidesInterface(version = NotificationProvider.VERSION)
     interface NotificationProvider {
+        int VERSION = 1;
     }
 }

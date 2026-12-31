@@ -80,11 +80,8 @@ class StoreTest {
         assertEquals("0x05 0xe02", ResourceUnit.SP.encode(14))
         assertEquals("0x10 0x3", ResourceUnit.INTEGER.encode(3))
         assertEquals(
-            listOf(
-                "cmd overlay fabricate --target t --name centum_x_0 t:dimen/r 0x05 0x101",
-                "cmd overlay enable --user 0 com.android.shell:centum_x_0",
-            ),
-            Overlay("x", "t", ResourceUnit.DP, listOf("r")).write("1", listOf(null)),
+            "app_process /system/bin org.centumos.centum.core.OverlayTool centum_x t t:dimen/r 0x05 0x101 t:dimen/s 0x05 0x101",
+            Overlay("x", "t", ResourceUnit.DP, listOf("r", "s")).write("1", listOf(null)).last(),
         )
     }
 

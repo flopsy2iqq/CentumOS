@@ -21,10 +21,12 @@ import android.service.notification.StatusBarNotification
 import android.view.View
 import android.view.WindowManager
 import com.android.systemui.plugins.NotificationListenerController
+import com.android.systemui.plugins.NotificationListenerController.NotificationProvider
 import com.android.systemui.plugins.annotations.Requires
 
 /** Light along both edges of the screen for a new notification. The window exists only for these two seconds. */
 @Requires(target = NotificationListenerController::class, version = NotificationListenerController.VERSION)
+@Requires(target = NotificationProvider::class, version = NotificationProvider.VERSION)
 class EdgePlugin : NotificationListenerController {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var context: Context
@@ -34,7 +36,7 @@ class EdgePlugin : NotificationListenerController {
         context = sysuiContext
     }
 
-    override fun onListenerConnected(provider: NotificationListenerController.NotificationProvider) = Unit
+    override fun onListenerConnected(provider: NotificationProvider) = Unit
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap): Boolean {
         safely {

@@ -1,11 +1,11 @@
-name: Centum app
+name: Centum
 
 on:
   push:
     branches: [main]
-    paths: ["apps/centum/**", ".github/workflows/centum-app.yml"]
+    paths: ["apps/centum/**", "brand/**", "image/**", ".github/workflows/centum-app.yml"]
   pull_request:
-    paths: ["apps/centum/**", ".github/workflows/centum-app.yml"]
+    paths: ["apps/centum/**", "brand/**", "image/**", ".github/workflows/centum-app.yml"]
   workflow_dispatch:
 
 permissions:
@@ -63,7 +63,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [emulator-test, bar-test]
+        test: [settings, bar, system]
+        include:
+          - test: settings
+            script: apps/centum/scripts/emulator-test.sh
+          - test: bar
+            script: apps/centum/scripts/bar-test.sh
+          - test: system
+            script: image/emulator-test.sh
+            options: -writable-system
     env:
       APKS: ${{ github.workspace }}/apks
     steps:
@@ -74,6 +82,8 @@ jobs:
         with:
           name: centum-apks
           path: apks
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil
+        if: matrix.test == 'system'
       - name: Allow hardware acceleration for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -85,10 +95,26 @@ jobs:
           api-level: 35
           target: default
           arch: x86_64
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash apps/centum/scripts/${{ matrix.test }}.sh "$RUNNER_TEMP/shots"
+          emulator-options: ${{ matrix.options }} -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash ${{ matrix.script }} "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screens-${{ matrix.test }}
           path: ${{ runner.temp }}/shots
+
+  # Builds the whole image to check the builder. The result has Google apps inside, so it is never uploaded.
+  image:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: centum-apks
+          path: apks
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends p7zip-full android-sdk-libsparse-utils attr python3-pil
+      - run: bash image/build.sh "$RUNNER_TEMP/image" apks/app-release-unsigned.apk apks/bar-release-unsigned.apk

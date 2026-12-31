@@ -39,7 +39,8 @@ class AllSettingsTest {
                 ?: engine.reset(item)
                 ?: engine.snapshot().let { after ->
                     val now = item.store.original(after.raw(item.store))
-                    if (now == original) null else "left $now instead of $original"
+                    // "cmd uimode night" writes the default instead of clearing the setting, which means the same.
+                    if (now == original || engine.state(item, after).value == shown) null else "left $now instead of $original"
                 }
             if (problem == null) passed++ else {
                 failures += "${item.id}=$value: $problem"

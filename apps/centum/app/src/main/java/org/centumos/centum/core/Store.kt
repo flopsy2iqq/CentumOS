@@ -176,18 +176,18 @@ enum class ResourceUnit(val kind: String, private val type: String) {
 data class Overlay(val id: String, val target: String, val unit: ResourceUnit, val resources: List<String>) : Store {
     override val sources = listOf(Source.Own(id))
 
-    override fun write(value: String, raw: List<String?>) = resources.flatMapIndexed { i, resource ->
-        listOf(
-            "cmd overlay fabricate --target $target --name ${name(i)} " +
-                "$target:${unit.kind}/$resource ${unit.encode(value.toInt())}",
-            "cmd overlay enable --user 0 $OWNER:${name(i)}",
+    override fun write(value: String, raw: List<String?>): List<String> {
+        val entries = resources.joinToString(" ") { "$target:${unit.kind}/$it ${unit.encode(value.toInt())}" }
+        return listOf(
+            "export CLASSPATH=\$(pm path org.centumos.centum | head -n 1 | cut -d: -f2)",
+            "app_process /system/bin org.centumos.centum.core.OverlayTool $name $target $entries",
         )
     }
 
     override fun restore(original: List<String?>, raw: List<String?>) =
-        resources.indices.map { "cmd overlay disable --user 0 $OWNER:${name(it)}" }
+        listOf("cmd overlay disable --user 0 $OWNER:$name")
 
-    private fun name(index: Int) = "centum_${id}_$index"
+    private val name get() = "centum_$id"
 
     private companion object {
         const val OWNER = "com.android.shell"
