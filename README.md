@@ -5,7 +5,7 @@
 CentumOS is Android for the OnePlus Nord N100 (`billie2`), a 2020 budget phone that official ROMs left behind.
 *Centum* is Latin for one hundred. The goal is a phone that feels faster, lasts longer on a tired battery, and stays usable for a few more years.
 
-> **Status: early work. There is nothing to install yet.** Right now this repository only builds the kernel, and that kernel has not been tested on a phone.
+> **Status: early work. There is nothing to install yet.** This repository builds the kernel and the Centum settings app. Neither has been tested on a phone.
 
 ## Plan
 
@@ -15,7 +15,21 @@ CentumOS is Android for the OnePlus Nord N100 (`billie2`), a 2020 budget phone t
 - Google Play and Play services included in the image you build
 - **Long Life**, a mode for phones with worn batteries, worn storage and damaged screens
 
+## Centum, the settings app
+
+One place for more than a hundred settings: look, status bar, shade, lock screen, gestures, sound, battery, speed, ad blocking. You choose everything on the phone, there are no fixed presets.
+
+- Every setting can be undone, and all of them can be saved to a file.
+- Settings do nothing in the background. The few that use some battery say so and are off by default.
+- **Charge limit** and a pause when the battery is hot
+- **Damaged screen**: ignores touches in a cracked corner
+- **What loads the phone**: who uses the processor and memory now, and who wears out the storage
+
+More in [apps/centum](apps/centum/README.md).
+
 ## Kernel
+
+It adds two things to the LineageOS kernel: the Binder part of the app freezer, and a switch that rests the battery while the phone runs from the cable.
 
 | Input | Version |
 |---|---|

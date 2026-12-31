@@ -1,0 +1,45 @@
+From 1a506910cc0055b14f2f3822e171f7f2c051cba0 Mon Sep 17 00:00:00 2001
+From: Hang Lu <hangl@codeaurora.org>
+Date: Fri, 9 Apr 2021 17:40:45 +0800
+Subject: [PATCH] BACKPORT: FROMGIT: binder: fix the missing BR_FROZEN_REPLY in
+ binder_return_strings
+
+Add BR_FROZEN_REPLY in binder_return_strings to support stat function.
+
+Fixes: ae28c1be1e54 ("binder: BINDER_GET_FROZEN_INFO ioctl")
+Acked-by: Todd Kjos <tkjos@google.com>
+Signed-off-by: Hang Lu <hangl@codeaurora.org>
+Link: https://lore.kernel.org/r/1617961246-4502-2-git-send-email-hangl@codeaurora.org
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+(cherry picked from commit 005169157448ca41eff8716d79dc1b8f158229d2
+git.kernel.org/pub/scm/linux/kernel/git/gregkh/char-misc.git char-misc-next)
+
+Change-Id: Ib12e3f1dc1a389c9b4d5e9f60bd740d269dadf94
+Signed-off-by: Hang Lu <hangl@codeaurora.org>
+---
+ drivers/android/binder.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/android/binder.c b/drivers/android/binder.c
+index 189c23695acd..29152a964e1c 100644
+--- a/drivers/android/binder.c
++++ b/drivers/android/binder.c
+@@ -188,7 +188,7 @@ enum binder_stat_types {
+ };
+ 
+ struct binder_stats {
+-	atomic_t br[_IOC_NR(BR_FAILED_REPLY) + 1];
++	atomic_t br[_IOC_NR(BR_FROZEN_REPLY) + 1];
+ 	atomic_t bc[_IOC_NR(BC_REPLY_SG) + 1];
+ 	atomic_t obj_created[BINDER_STAT_COUNT];
+ 	atomic_t obj_deleted[BINDER_STAT_COUNT];
+@@ -6011,7 +6011,8 @@ static const char * const binder_return_strings[] = {
+ 	"BR_FINISHED",
+ 	"BR_DEAD_BINDER",
+ 	"BR_CLEAR_DEATH_NOTIFICATION_DONE",
+-	"BR_FAILED_REPLY"
++	"BR_FAILED_REPLY",
++	"BR_FROZEN_REPLY",
+ };
+ 
+ static const char * const binder_command_strings[] = {
