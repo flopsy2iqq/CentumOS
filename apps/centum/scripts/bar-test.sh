@@ -49,6 +49,7 @@ echo "== Lock screen and music"
 adb shell settings put secure lock_screen_lock_after_timeout 0
 put pulse 3; put lock_charge 1; put cover 1
 adb shell dumpsys battery set ac 1
+adb shell locksettings set-disabled false
 adb shell input keyevent POWER
 sleep 2
 adb shell input keyevent WAKEUP

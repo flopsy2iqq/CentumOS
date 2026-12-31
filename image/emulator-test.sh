@@ -64,6 +64,15 @@ adb shell 'chmod -R a+rX /system_ext/priv-app/Centum /system_ext/priv-app/Centum
 # The launcher of the emulator is built with a fixed search bar, the one of CentumOS is not. The launcher only reads its
 # layout when it has no data.
 mkdir -p search/res/layout
+# These old apps of the emulator have flat pictures, which no launcher can redraw. Apps on a phone have layered icons.
+for package in dialer messaging contacts calendar; do
+    path=$(adb shell pm path "com.android.$package" | sed 's/package://' | tr -d '\r' | head -n 1)
+    [ -n "$path" ] || continue
+    adb pull -q "$path" "$package.apk"
+    python3 "$here/layered_icon.py" "$tools/aapt2" framework-res.apk "$package.apk" "$package-icon.apk"
+    sign "$package-icon.apk" signed.apk
+    adb push -q signed.apk "/product/overlay/CentumTest-$package.apk"
+done
 echo '<View xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="1dp"/>' > search/res/layout/search_container_workspace.xml
 sed 's/{id}/search/; s/{target}/com.android.launcher3/; s/900/901/' > search/AndroidManifest.xml < <(python3 -c "
 import sys; sys.path.insert(0, '$here'); import brand; print(brand.MANIFEST)")
@@ -93,6 +102,7 @@ adb shell wm dismiss-keyguard
 shot() { sleep "${2:-6}"; adb exec-out screencap -p > "$shots/$1.png"; }
 adb push -q "$here/first.sh" /data/local/tmp/first.sh
 adb shell sh /data/local/tmp/first.sh
+adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell input keyevent HOME
 shot home-scale 8
 

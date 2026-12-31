@@ -45,6 +45,8 @@ ROW = [
 # Icons are cut along this path in a square of 100.
 SHAPE = "M50,0C84,0 100,16 100,50C100,84 84,100 50,100C16,100 0,84 0,50C0,16 16,0 50,0Z"
 COLORS = {"themed_icon_background_color": "#00000000", "themed_icon_color": "#FFE6E8EC"}
+# Takes the place of an app that is missing.
+SPARE = "#Intent;action=android.intent.action.SHOW_ALARMS;end"
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.centumos.brand.{id}">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28"/>
     <application android:hasCode="false"/>
@@ -61,7 +63,7 @@ def home(columns, rows):
     """The first home screen: the clock, one row of apps and the dock. The rest belongs to the wallpaper."""
     dock = DOCK if columns >= 5 else [DOCK[0], DOCK[1], DOCK[3], DOCK[4]][:columns]
     items = [
-        f'<resolve l:container="-101" l:screen="{i}" l:x="{i}" l:y="0"><favorite l:uri="{uri}"/></resolve>'
+        f'<resolve l:container="-101" l:screen="{i}" l:x="{i}" l:y="0"><favorite l:uri="{uri}"/><favorite l:uri="{SPARE}"/></resolve>'
         for i, uri in enumerate(dock)
     ]
     items += [
@@ -70,7 +72,7 @@ def home(columns, rows):
     ]
     items.append(
         '<appwidget l:packageName="org.centumos.centum" l:className="org.centumos.centum.ClockWidget" '
-        f'l:screen="0" l:x="0" l:y="0" l:spanX="{columns}" l:spanY="2"/>'
+        f'l:screen="0" l:x="0" l:y="{0 if rows >= 5 else 1}" l:spanX="{columns}" l:spanY="2"/>'
     )
     return f'<favorites xmlns:l="{LAUNCHER}">' + "".join(items) + "</favorites>"
 
@@ -105,6 +107,7 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
     work = out / ident
     texts, count = {}, 0
     files = {}
+    colors = {}
     for kind, name, values in read(run(aapt2, "dump", "resources", apk)):
         if kind == "string" and name in FIXED:
             texts.setdefault("", {})[name] = FIXED[name]
@@ -112,6 +115,11 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
             for config, text in values.items():
                 if text and FOREIGN.search(text) and "<" not in text:
                     texts.setdefault(config, {})[name] = FOREIGN.sub(OURS, text)
+        elif kind == "color" and name in COLORS and target == "com.android.launcher3":
+            # An overlay only wins with a configuration that is at least as exact as the one of the app.
+            for config in values:
+                folder = "values" + (f"-{config}" if config else "")
+                colors.setdefault(folder, []).append(f'<color name="{name}">{COLORS[name]}</color>')
         elif kind in ("drawable", "mipmap") and name in MARK_NAMES and (name != "logo" or "wizard" in ident):
             files[f"{kind}/{name}.xml"] = MARK
         elif kind == "drawable" and name in EMPTY_NAMES:
@@ -126,8 +134,8 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
     if target == "com.android.launcher3":
         for file in sorted(icons.glob("*/*.xml")):
             files[f"{file.parent.name}/{file.name}"] = file.read_text(encoding="utf-8")
-        colors = "".join(f'<color name="{name}">{value}</color>' for name, value in COLORS.items())
-        files["values/colors.xml"] = f"<resources>{colors}</resources>"
+        for folder, lines in colors.items():
+            files[f"{folder}/colors.xml"] = "<resources>" + "".join(lines) + "</resources>"
     # A text without a default language would be missing in the other languages.
     if texts:
         texts.setdefault("", {})

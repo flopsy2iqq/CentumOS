@@ -101,7 +101,7 @@ class InfoService : AccessibilityService() {
         val parts = ArrayList<String>()
         frames?.rate?.let { parts += getString(R.string.info_fps, it) }
         clocks.mapNotNull { file -> runCatching { file.readText().trim().toLong() / 1_000_000f }.getOrNull() }
-            .filter { it > 0 }.takeIf { it.isNotEmpty() }
+            .filter { it >= 0.05f }.takeIf { it.isNotEmpty() }
             ?.let { parts += getString(R.string.info_clock, it.joinToString("/") { value -> "%.1f".format(value) }) }
         val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
         parts += getString(R.string.info_free, "%.1f".format(memory.availMem / 1e9f))
