@@ -34,13 +34,14 @@ echo "public platform key $(openssl x509 -in platform.pem -outform DER | sha256s
 echo "== Plugin list of SystemUI"
 "$tools/aapt2" dump resources "$(find_apk SystemUI.apk)" 2>/dev/null | grep -A4 'array/config_pluginAllowlist' || true
 echo "== Foreign logos and names"
-sudo find "$s" \( -iname '*lineage*' -o -iname '*bootanim*' -o -iname '*wallpaper*' -o -iname '*updater*' -o -iname '*treble*' \) | sed "s#^$s/##" | sort | head -n 80
-for name in framework-res.apk Settings.apk LineageParts.apk SystemUI.apk; do
-    apk=$(find_apk "$name"); [ -n "$apk" ] || continue
+sudo find "$s" \( -iname '*lineage*' -o -iname '*bootanim*' -o -iname '*wallpaper*' -o -iname '*updater*' -o -iname '*treble*' \) | sed "s#^$s/##" | grep -vE '/oat/|fsv_meta|treble-overlay|sysconfig|etc/permissions' | sort | head -n 90
+for name in framework-res.apk org.lineageos.platform-res.apk Settings.apk LineageParts.apk SystemUI.apk LineageSetupWizard.apk TrebuchetQuickStep.apk TrebleApp.apk Updater.apk; do
+    apk=$(find_apk "$name"); [ -n "$apk" ] || { echo "-- $name is not in the image"; continue; }
     echo "-- $name"
     "$tools/aapt2" dump resources "$apk" > dump.txt 2>/dev/null || true
-    grep -oE 'resource 0x[0-9a-f]+ (drawable|mipmap|raw|string|array|color)/[A-Za-z0-9_.]*(lineage|logo)[A-Za-z0-9_.]*' dump.txt | cut -d' ' -f3 | sort -u | head -n 60
-    grep -oE '"[^"]*LineageOS[^"]*"' dump.txt | sort -u | head -n 25
+    grep -oE 'resource 0x[0-9a-f]+ (drawable|mipmap|raw|string|array|color)/[A-Za-z0-9_.]*(lineage|logo)[A-Za-z0-9_.]*' dump.txt | cut -d' ' -f3 | sort -u | head -n 60 || true
+    grep -oE '"[^"]*LineageOS[^"]*"' dump.txt | sort -u | head -n 25 || true
+    grep -A3 -E 'drawable(-[a-z]+)?/default_wallpaper|bool/config_[a-z_]*plugin' dump.txt | head -n 8 || true
 done
 sudo find "$s" -name '*.apk' | while read -r apk; do
     label=$("$tools/aapt2" dump badging "$apk" 2>/dev/null | grep -m1 -oE "application-label:'[^']*'" || true)
