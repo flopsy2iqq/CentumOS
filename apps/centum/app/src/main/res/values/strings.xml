@@ -280,4 +280,13 @@
     <string name="unknown">No data</string>
     <string name="wound_label">Centum: damaged screen</string>
     <string name="wound_about">Ignores touches in the damaged corner. It does not read the screen.</string>
+    <string name="load_title">What loads the phone</string>
+    <string name="load_open">What loads the phone now</string>
+    <string name="load_processor">Processor now, 100% is one core</string>
+    <string name="load_memory">Memory now</string>
+    <string name="load_storage">Written to the storage since the start</string>
+    <string name="measuring">Measuring, about 3 seconds</string>
+    <string name="measure_again">Measure again</string>
+    <string name="stop">Stop</string>
+    <string name="stop_about">The app closes and stays closed until you open it. Unsaved data in it can be lost.</string>
 </resources>

@@ -33,6 +33,10 @@ class SectionActivity : Activity() {
             page.addView(heading(group.title))
             page.addView(rows.card(group.items), wide())
         }
+        if (section.id == "speed" || section.id == "life") {
+            val open = button(R.string.load_open) { startActivity(Intent(this, LoadActivity::class.java)) }
+            page.addView(open, wide(top = dp(16)))
+        }
         if (section.id == "life") {
             page.addView(heading(R.string.g_wear))
             page.addView(wear(), wide())

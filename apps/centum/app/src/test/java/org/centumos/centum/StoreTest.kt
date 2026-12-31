@@ -4,6 +4,7 @@ import org.centumos.centum.core.AndroidSetting
 import org.centumos.centum.core.ChargePlan
 import org.centumos.centum.core.LineageSetting
 import org.centumos.centum.core.ListMember
+import org.centumos.centum.core.Load
 import org.centumos.centum.core.Nodes
 import org.centumos.centum.core.Overlay
 import org.centumos.centum.core.PrivateDns
@@ -107,6 +108,16 @@ class StoreTest {
         assertTrue(pause(50, paused = true, heat = 400, cool = true))
         assertFalse(pause(50, paused = true, heat = 390, cool = true))
         assertFalse(pause(50, paused = false, heat = 450))
+    }
+
+    @Test
+    fun loadUsesTheLastMeasurement() {
+        val top = "Tasks: 9 total\n %CPU  RSS NAME\n 90.0 10M old\nTasks: 9 total\n%CPU RSS NAME\n 12.5 200M com.app:push\n 0.0 1.5G big app\n 33.3 900K tiny"
+        val load = Load.parse(top, "10001 1 2 3 400 5 6 7 80 0 0\n0 0 0 0 0 0 0 0 0 0 0\n1000 0 0 0 900 0 0 0 0 0 0")
+        assertEquals(listOf("tiny", "com.app:push"), load.processor.map { it.name })
+        assertEquals(listOf("big app", "com.app:push", "tiny"), load.memory.map { it.name })
+        assertEquals(204800L, load.memory[1].amount)
+        assertEquals(listOf(1000 to 900L, 10001 to 480L), load.writers)
     }
 
     @Test

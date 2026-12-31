@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <queries>
-        <provider android:authorities="lineagesettings" />
-    </queries>
+    <!-- For the names of the apps on the page "What loads the phone". -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
 
     <application
         android:name=".CentumApp"
@@ -35,6 +37,7 @@
                 android:resource="@drawable/ic_ring" />
         </activity>
         <activity android:name=".ui.SectionActivity" />
+        <activity android:name=".ui.LoadActivity" />
 
         <service
             android:name=".WoundService"

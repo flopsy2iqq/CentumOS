@@ -35,6 +35,10 @@ for theme in no yes; do
     shot "$section-$theme"
     adb shell input keyevent BACK
   done
+  adb shell am start -W -n org.centumos.centum/.ui.LoadActivity > /dev/null
+  sleep 5
+  shot "load-$theme"
+  adb shell input keyevent BACK
 done
 
 # The shield over the damaged corner.

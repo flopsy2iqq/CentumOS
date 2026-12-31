@@ -270,4 +270,13 @@
     <string name="unknown">Нет данных</string>
     <string name="wound_label">Centum: раненый экран</string>
     <string name="wound_about">Не замечает касаний в повреждённом углу. Содержимое экрана не читает.</string>
+    <string name="load_title">Кто грузит телефон</string>
+    <string name="load_open">Кто грузит телефон сейчас</string>
+    <string name="load_processor">Процессор сейчас, 100% это одно ядро</string>
+    <string name="load_memory">Память сейчас</string>
+    <string name="load_storage">Записано в накопитель с включения</string>
+    <string name="measuring">Измеряю, около 3 секунд</string>
+    <string name="measure_again">Измерить снова</string>
+    <string name="stop">Остановить</string>
+    <string name="stop_about">Приложение закроется и не запустится, пока ты его не откроешь. Несохранённое в нём может пропасть.</string>
 </resources>
