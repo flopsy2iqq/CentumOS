@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Makes the final system image from the base image and the patch, and signs the Centum apps with your own key.
+# Usage: bash image/sign.sh <base.img> <patch dir> <key.pk8> <cert.pem> <new image>
+# The patch dir holds centum.patch, Centum.apk, CentumBar.apk and apksigner.jar. Works in Git Bash on Windows too.
+# JAVA and PYTHON can name other programs than java and python3. The key has to be RSA 4096, so that all sizes stay equal.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+base=$1 dir=$2 key=$3 cert=$4 new=$5
+signed=$(mktemp -d "$(dirname "$new")/signed.XXXXXX")
+files=()
+for name in Centum CentumBar; do
+    "${JAVA:-java}" -jar "$dir/apksigner.jar" sign --min-sdk-version 34 --key "$key" --cert "$cert" \
+        --out "$signed/$name.apk" "$dir/$name.apk"
+    files+=("$name=$signed/$name.apk")
+done
+"${PYTHON:-python3}" "$here/patch.py" apply "$base" "$dir/centum.patch" "$new" "${files[@]}"

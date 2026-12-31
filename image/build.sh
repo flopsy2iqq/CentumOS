@@ -2,10 +2,11 @@
 # Turns the base image into CentumOS. Usage: bash image/build.sh <work dir> <Centum.apk> <CentumBar.apk>
 # Needs Linux, sudo, 7z, Python with NumPy and Pillow, and the Android build tools.
 #
-# CENTUM_KEY and CENTUM_CERT point to the signing key (PK8 and PEM). Without them a new key is made for this build only.
-# That is enough for a test, but Android refuses to update apps when their key changes.
+# CENTUM_KEY and CENTUM_CERT point to the signing key (PK8 and PEM, RSA 4096). Without them a new key is made for this
+# build only. Android refuses to update apps when their key changes, so sign.sh puts the final signature in later.
 #
-# The result contains Google apps. It is for your own phone and must not be published.
+# Results: system.img and centum.patch. The image contains Google apps, it is for your own phone and must not be published.
+# The patch only holds what the base image does not have. Together with the base image it gives the same system.img.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 app=$(realpath "$2")
@@ -17,7 +18,7 @@ cd "$1"
 
 if [ -z "${CENTUM_KEY:-}" ]; then
     echo "== No signing key given, making one for this build"
-    openssl req -x509 -newkey rsa:2048 -nodes -days 10000 -subj /CN=CentumOS -keyout key.pem -out cert.pem 2> /dev/null
+    openssl req -x509 -newkey rsa:4096 -nodes -days 10000 -subj /CN=CentumOS -keyout key.pem -out cert.pem 2> /dev/null
     openssl pkcs8 -topk8 -nocrypt -in key.pem -outform DER -out key.pk8
     CENTUM_KEY=$PWD/key.pk8
     CENTUM_CERT=$PWD/cert.pem
@@ -29,6 +30,7 @@ sign() { # source target
 
 echo "== Base image"
 fetch_base
+cp --sparse=always "$image" base.img
 truncate -s +128M "$image"
 e2fsck -fy "$image" > /dev/null || [ $? -le 1 ]
 resize2fs "$image" 2> /dev/null
@@ -85,6 +87,7 @@ for pair in "Centum:$app" "CentumBar:$bar"; do
     sign "${pair#*:}" signed.apk
     put_dir "$s/system_ext/priv-app/$name" "$(dirname "$pattern")"
     put signed.apk "$s/system_ext/priv-app/$name/$name.apk" "$pattern"
+    mv signed.apk "$name.apk"
 done
 permissions=$(sudo find "$s/system_ext/etc/permissions" -maxdepth 1 -name 'privapp*.xml' -print -quit)
 put "$here/privapp-centum.xml" "$s/system_ext/etc/permissions/privapp-centum.xml" "$permissions"
@@ -108,4 +111,7 @@ sudo umount root
 e2fsck -fy "$image" > /dev/null || [ $? -le 1 ]
 mv "$image" system.img
 ls -l system.img
-sha256sum system.img | tee system.img.sha256
+
+echo "== Patch"
+python3 "$here/patch.py" make base.img system.img centum.patch Centum=Centum.apk CentumBar=CentumBar.apk
+sha256sum system.img centum.patch | tee SHA256SUMS

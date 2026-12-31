@@ -106,7 +106,7 @@ jobs:
           name: screens-${{ matrix.test }}
           path: ${{ runner.temp }}/shots
 
-  # Builds the whole image to check the builder. The result has Google apps inside, so it is never uploaded.
+  # Builds the whole image. It has Google apps inside, so only the patch is uploaded, which does not.
   image:
     needs: build
     runs-on: ubuntu-24.04
@@ -121,3 +121,29 @@ jobs:
           path: apks
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends p7zip-full android-sdk-libsparse-utils attr python3-numpy python3-pil python3-fonttools
       - run: bash image/build.sh "$RUNNER_TEMP/image" apks/app-release-unsigned.apk apks/bar-release-unsigned.apk
+      - name: Use the patch like a phone owner, with another key
+        working-directory: ${{ runner.temp }}/image
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)
+          cp "$tools/lib/apksigner.jar" .
+          mkdir other
+          openssl req -x509 -newkey rsa:4096 -nodes -days 30 -subj /CN=CentumOS -keyout other/key.pem -out other/cert.pem 2> /dev/null
+          openssl pkcs8 -topk8 -nocrypt -in other/key.pem -outform DER -out other/key.pk8
+          bash "$GITHUB_WORKSPACE/image/sign.sh" base.img . other/key.pk8 other/cert.pem signed.img
+          mkdir -p root && sudo mount -o loop,ro signed.img root
+          wanted=$(openssl x509 -in other/cert.pem -outform DER | sha256sum | cut -d' ' -f1)
+          for name in Centum CentumBar; do
+            java -jar apksigner.jar verify --min-sdk-version 34 --print-certs "root/system/system_ext/priv-app/$name/$name.apk" | grep "$wanted"
+          done
+          sudo umount root
+          e2fsck -fn signed.img
+      - uses: actions/upload-artifact@v7
+        with:
+          name: centum-image-patch
+          path: |
+            ${{ runner.temp }}/image/centum.patch
+            ${{ runner.temp }}/image/SHA256SUMS
+            ${{ runner.temp }}/image/Centum.apk
+            ${{ runner.temp }}/image/CentumBar.apk
+            ${{ runner.temp }}/image/apksigner.jar
+          if-no-files-found: error

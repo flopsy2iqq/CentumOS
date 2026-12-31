@@ -47,6 +47,28 @@ GitHub Actions builds it on every change. To build it yourself on x86-64 Linux, 
 bash kernel/build.sh work dist
 ```
 
+## The system image
+
+Google apps may not be passed on, so there is no finished image here. GitHub Actions builds a patch instead: only the blocks that the base image does not have. You download the base image from its author, and the patch turns it into CentumOS.
+
+1. Take `centum-image-patch` from the latest run of the [Centum workflow](.github/workflows/centum-app.yml).
+2. Download the base image named in [image/base.env](image/base.env), compare its checksum and unpack it with 7-Zip.
+3. Put both together. This also signs the Centum apps with your own RSA 4096 key and needs Python, Java and Bash:
+
+```sh
+bash image/sign.sh base.img patch-folder key.pk8 cert.pem system.img
+```
+
+## Factory partitions
+
+CentumOS uses the drivers of OxygenOS 11. This downloads them from the official update package and compares every partition with its checksum. It takes about 0.5 GB instead of the whole 2.5 GB:
+
+```sh
+python install/firmware.py get firmware
+```
+
+Instructions for the phone follow once all of this has run on a real N100.
+
 ## License
 
 Scripts and documentation: [Apache License 2.0](LICENSE). Kernel patches in `kernel/patches`: GPL-2.0-only. Icons and fonts have their own licenses, see [CREDITS.md](CREDITS.md).
