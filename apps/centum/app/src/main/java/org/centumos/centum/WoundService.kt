@@ -50,7 +50,9 @@ class WoundService : AccessibilityService() {
         ((Catalog.item(id) as Slider).position(value(id)) * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
+        centum.engine.forget(listener)
         shield?.let { getSystemService(WindowManager::class.java).removeView(it) }
+        shield = null
         super.onDestroy()
     }
 

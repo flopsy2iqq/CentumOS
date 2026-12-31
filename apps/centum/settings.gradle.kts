@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Centum"
-include(":app")
+include(":app", ":bar", ":pluginapi")

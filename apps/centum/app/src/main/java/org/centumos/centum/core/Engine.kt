@@ -11,11 +11,12 @@ import org.json.JSONObject
 class ItemState(val value: String, val available: Boolean, val changed: Boolean)
 
 /** Everything the catalog needs to know about the system, read in one go. */
-class Snapshot(private val values: Map<Source, String>, val lineage: Boolean, val root: Boolean) {
+class Snapshot(private val values: Map<Source, String>, val lineage: Boolean, val root: Boolean, val addOn: Boolean) {
     fun raw(store: Store): List<String?> = store.sources.map { values[it] }
 
     fun available(store: Store): Boolean = root && when (store) {
         is LineageSetting -> lineage
+        is AndroidSetting -> addOn || !store.addOn
         is Nodes -> store.paths.any { Source.Node(it) in values }
         is AppValue -> store.needs.isEmpty() || store.needs.any { Source.Node(it) in values }
         else -> true
@@ -31,7 +32,7 @@ class Engine(private val context: Context) {
         val nodes = Catalog.items.flatMap { it.store.sources }.filterIsInstance<Source.Node>().distinct()
         val output = RootShell.run(
             Table.entries.flatMap { listOf("echo $MARK${it.cli}", "settings list ${it.cli}") } +
-                nodes.map { "[ ! -r ${it.path} ] || { echo $MARK${it.path}; cat ${it.path}; }" }
+                nodes.map { "[ ! -r ${it.path} ] || { echo $MARK${it.path}; cat ${it.path} || true; }" }
         )
         for (block in "\n${output.text}".split("\n$MARK").drop(1)) {
             val name = block.substringBefore('\n')
@@ -46,7 +47,8 @@ class Engine(private val context: Context) {
         prefs.all.forEach { (key, value) ->
             if (key.startsWith(VALUE)) values[Source.Own(key.removePrefix(VALUE))] = value.toString()
         }
-        return Snapshot(values, lineage, output.ok)
+        val addOn = runCatching { context.packageManager.getPackageInfo("org.centumos.bar", 0) }.isSuccess
+        return Snapshot(values, lineage, output.ok, addOn)
     }
 
     fun state(item: Item, snapshot: Snapshot) = ItemState(
@@ -102,6 +104,9 @@ class Engine(private val context: Context) {
 
     fun listen(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         prefs.registerOnSharedPreferenceChangeListener(listener)
+
+    fun forget(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
 
     /** Kernel files lose their values on reboot. */
     fun reapplyNodes() = Catalog.items.forEach { item ->

@@ -13,6 +13,7 @@ object Catalog {
     private fun system(key: String) = AndroidSetting(SYSTEM, key)
     private fun secure(key: String) = AndroidSetting(SECURE, key)
     private fun global(key: String) = AndroidSetting(GLOBAL, key)
+    private fun bar(key: String) = AndroidSetting(SECURE, listOf("centum_$key"), addOn = true)
     private fun lineage(table: Table, key: String) = LineageSetting(table, key)
     private fun size(id: String, unit: ResourceUnit, vararg names: String) = Overlay(id, SYSTEM_UI, unit, names.toList())
     private fun options(vararg pairs: Pair<String, Int>) = pairs.map { Option(it.first, it.second) }
@@ -77,6 +78,25 @@ object Catalog {
             Slider("clock_size", R.string.t_clock_size, size("clock_size", ResourceUnit.SP, "status_bar_clock_size"), 14, 10..18, R.string.u_sp),
             Slider("bar_inset", R.string.t_bar_inset, size("bar_inset", ResourceUnit.DP, "status_bar_left_clock_starting_padding"), 0, 0..64, R.string.u_dp, 4, summary = R.string.d_bar_inset),
         )),
+        Group(R.string.g_beside, listOf(
+            Choice("mark", R.string.t_mark, bar("mark"), "0",
+                options("0" to R.string.o_off, "1" to R.string.o_left, "2" to R.string.o_right)),
+            Choice("date", R.string.t_date, bar("date"), "0", options(
+                "0" to R.string.o_off, "1" to R.string.o_day_month, "2" to R.string.o_weekday, "3" to R.string.o_weekday_day,
+            )),
+        )),
+        Group(R.string.g_line, listOf(
+            Choice("line", R.string.t_line, bar("battery_bar"), "0",
+                options("0" to R.string.o_off, "1" to R.string.o_top, "2" to R.string.o_bottom), R.string.d_line),
+            Slider("line_size", R.string.t_line_size, bar("battery_bar_size"), 2, 1..6, R.string.u_dp),
+            Choice("line_color", R.string.t_line_color, bar("battery_bar_color"), "0",
+                options("0" to R.string.o_as_icons, "1" to R.string.o_accent, "2" to R.string.o_by_level)),
+            Choice("line_from", R.string.t_line_from, bar("battery_bar_from"), "0",
+                options("0" to R.string.o_from_left, "1" to R.string.o_from_center, "2" to R.string.o_from_right)),
+        )),
+        Group(R.string.g_gesture, listOf(
+            Toggle("slide", R.string.t_slide, bar("bar_brightness"), false, R.string.d_slide),
+        )),
         Group(R.string.g_battery_icon, listOf(
             Choice("bat_style", R.string.t_bat_style, lineage(SYSTEM, "status_bar_battery_style"), "0",
                 options("1" to R.string.o_ring, "0" to R.string.o_icon, "2" to R.string.o_text)),
@@ -123,6 +143,8 @@ object Catalog {
         )),
         Group(R.string.g_notes, listOf(
             Toggle("heads_up", R.string.t_heads_up, global("heads_up_notifications_enabled"), true),
+            Choice("edge", R.string.t_edge, bar("edge"), "0",
+                options("0" to R.string.o_off, "1" to R.string.o_accent, "2" to R.string.o_app_color), R.string.d_edge),
             Toggle("cooldown", R.string.t_cooldown, system("notification_cooldown_enabled"), true, R.string.d_cooldown),
             Toggle("note_history", R.string.t_note_history, secure("notification_history_enabled"), false),
             Toggle("snooze", R.string.t_snooze, secure("show_notification_snooze"), false),
@@ -137,7 +159,7 @@ object Catalog {
             Toggle("lock_silent", R.string.t_lock_silent, secure("lock_screen_show_silent_notifications"), true),
             Toggle("lock_clock", R.string.t_lock_clock, secure("lockscreen_use_double_line_clock"), true),
             Toggle("lock_art", R.string.t_lock_art, lineage(SECURE, "lockscreen_media_metadata"), false),
-            Toggle("lock_wave", R.string.t_lock_wave, lineage(SECURE, "lockscreen_visualizer"), false, cost = Cost.SMALL),
+            Toggle("lock_charge", R.string.t_lock_charge, bar("lock_charge"), false),
             Choice("lock_after", R.string.t_lock_after, secure("lock_screen_lock_after_timeout"), "5000", options(
                 "0" to R.string.o_at_once, "5000" to R.string.o_5s, "30000" to R.string.o_30s, "300000" to R.string.o_5m,
             )),
@@ -209,6 +231,11 @@ object Catalog {
             Toggle("charge_sound", R.string.t_charge_sound, secure("charging_sounds_enabled"), true),
             Toggle("rising", R.string.t_rising, lineage(SYSTEM, "increasing_ring"), false),
             Toggle("master_mono", R.string.t_master_mono, system("master_mono"), false, R.string.d_master_mono),
+        )),
+        Group(R.string.g_music, listOf(
+            Choice("pulse", R.string.t_pulse, bar("pulse"), "0", options(
+                "0" to R.string.o_off, "1" to R.string.o_lock, "2" to R.string.o_nav, "3" to R.string.o_everywhere,
+            ), R.string.d_pulse, cost = Cost.SMALL),
         )),
         Group(R.string.g_vibration, listOf(
             Toggle("charge_vibe", R.string.t_charge_vibe, secure("charging_vibration_enabled"), true),

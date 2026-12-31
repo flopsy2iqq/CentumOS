@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="com.android.systemui.permission.PLUGIN" />
+
+    <!-- These are not real services. SystemUI looks plugins up by the service declaration and loads the class. -->
+    <application
+        android:hasCode="true"
+        android:label="@string/app_name">
+        <service
+            android:name=".BarPlugin"
+            android:exported="true"
+            android:permission="com.android.systemui.permission.PLUGIN"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="com.android.systemui.action.PLUGIN_OVERLAY" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".EdgePlugin"
+            android:exported="true"
+            android:permission="com.android.systemui.permission.PLUGIN"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="com.android.systemui.action.PLUGIN_NOTIFICATION_ASSISTANT" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

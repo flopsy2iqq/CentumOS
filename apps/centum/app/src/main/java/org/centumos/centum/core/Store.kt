@@ -40,8 +40,16 @@ sealed interface Store {
     fun restore(original: List<String?>, raw: List<String?>): List<String>
 }
 
-/** Android settings that change together. [also] holds companions that get a fixed value. */
-data class AndroidSetting(val table: Table, val keys: List<String>, val also: Map<String, String> = emptyMap()) : Store {
+/**
+ * Android settings that change together. [also] holds companions that get a fixed value.
+ * [addOn] marks settings that only the Centum add-on for SystemUI reads.
+ */
+data class AndroidSetting(
+    val table: Table,
+    val keys: List<String>,
+    val also: Map<String, String> = emptyMap(),
+    val addOn: Boolean = false,
+) : Store {
     constructor(table: Table, key: String) : this(table, listOf(key))
 
     override val sources = (keys + also.keys).map { Source.Android(table, it) }

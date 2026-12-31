@@ -41,10 +41,12 @@ class AllSettingsTest {
                     val now = item.store.original(after.raw(item.store))
                     if (now == original) null else "left $now instead of $original"
                 }
-            if (problem == null) passed++ else failures += "${item.id}=$value: $problem"
+            if (problem == null) passed++ else {
+                failures += "${item.id}=$value: $problem"
+                Log.e("CentumTest", failures.last())
+            }
         }
         Log.i("CentumTest", "passed $passed, not on this system ${missing.size}: $missing")
-        failures.forEach { Log.e("CentumTest", it) }
         assertEquals(failures.joinToString("\n"), 0, failures.size)
     }
 

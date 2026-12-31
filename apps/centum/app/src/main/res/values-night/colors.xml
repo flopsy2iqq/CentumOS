@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <bool name="light">false</bool>
     <color name="page">#17181B</color>
     <color name="card">#212327</color>
     <color name="track">#2C2F34</color>

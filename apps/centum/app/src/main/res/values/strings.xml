@@ -111,7 +111,6 @@
     <string name="t_lock_silent">Silent notifications</string>
     <string name="t_lock_clock">Large clock</string>
     <string name="t_lock_art">Album cover</string>
-    <string name="t_lock_wave">Sound wave with music</string>
     <string name="t_lock_after">Lock after the screen turns off</string>
     <string name="t_tap_wake">Double tap to wake</string>
     <string name="t_tap_sleep_bar">Double tap on the status bar to sleep</string>
@@ -289,4 +288,37 @@
     <string name="measure_again">Measure again</string>
     <string name="stop">Stop</string>
     <string name="stop_about">The app closes and stays closed until you open it. Unsaved data in it can be lost.</string>
+    <string name="g_beside">Beside the clock</string>
+    <string name="g_line">Battery line</string>
+    <string name="g_gesture">Gesture</string>
+    <string name="g_music">Music</string>
+    <string name="t_line">Line along the edge</string>
+    <string name="d_line">As long as the charge that is left</string>
+    <string name="t_line_size">Thickness</string>
+    <string name="t_line_color">Colour</string>
+    <string name="t_line_from">Grows from</string>
+    <string name="t_mark">CentumOS mark</string>
+    <string name="t_date">Date</string>
+    <string name="t_slide">Brightness by sliding along the bar</string>
+    <string name="d_slide">A swipe down still opens the shade</string>
+    <string name="t_edge">Light along the edges</string>
+    <string name="d_edge">For new notifications while the screen is on</string>
+    <string name="t_pulse">Music pulse</string>
+    <string name="d_pulse">Works only while music plays and the screen is on</string>
+    <string name="t_lock_charge">Current and temperature while charging</string>
+    <string name="o_top">Top</string>
+    <string name="o_bottom">Bottom</string>
+    <string name="o_as_icons">As the icons</string>
+    <string name="o_accent">Accent</string>
+    <string name="o_by_level">By charge</string>
+    <string name="o_from_left">Left edge</string>
+    <string name="o_from_center">Centre</string>
+    <string name="o_from_right">Right edge</string>
+    <string name="o_day_month" translatable="false">31.12</string>
+    <string name="o_weekday">Thu</string>
+    <string name="o_weekday_day">Thu 31</string>
+    <string name="o_app_color">App colour</string>
+    <string name="o_lock">Lock screen</string>
+    <string name="o_nav">Navigation bar</string>
+    <string name="o_everywhere">Both</string>
 </resources>
