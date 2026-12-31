@@ -30,6 +30,10 @@ object Catalog {
         "0" to R.string.o_off, "1" to R.string.o_weak, "2" to R.string.o_medium, "3" to R.string.o_strong,
     )
 
+    private val FONTS = listOf(
+        "centum-onest", "centum-manrope", "centum-golos", "centum-geologica", "centum-unbounded", "centum-mono", "sans-serif",
+    )
+
     private val look = Section("look", R.string.s_look, R.string.s_look_sum, listOf(
         Group(R.string.g_theme, listOf(
             Choice("night", R.string.t_night, CommandSetting(
@@ -97,10 +101,6 @@ object Catalog {
             "printf '%s\\n' \"\$changed\" > $file",
         )
     }
-
-    private val FONTS = listOf(
-        "centum-onest", "centum-manrope", "centum-golos", "centum-geologica", "centum-unbounded", "centum-mono", "sans-serif",
-    )
 
     private fun font(family: String) = RootShell.tool(
         "OverlayTool", "centum_font android " + listOf("body", "headline").joinToString(" ") {

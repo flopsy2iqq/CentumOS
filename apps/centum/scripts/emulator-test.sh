@@ -12,7 +12,7 @@ for theme in no yes; do
   adb shell cmd uimode night "$theme"
   adb shell am start -W -n org.centumos.centum/.ui.MainActivity > /dev/null
   shot "main-$theme"
-  for section in look bar shade screen touch sound power speed net life; do
+  for section in home look bar shade screen touch sound power speed net life; do
     adb shell am start -W -n org.centumos.centum/.ui.SectionActivity --es section "$section" > /dev/null
     shot "$section-$theme"
     adb shell input keyevent BACK

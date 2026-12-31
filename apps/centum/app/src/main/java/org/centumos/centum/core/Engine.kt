@@ -14,7 +14,8 @@ class ItemState(val value: String, val available: Boolean, val changed: Boolean)
 class Snapshot(private val values: Map<Source, String>, val lineage: Boolean, val root: Boolean, val addOn: Boolean) {
     fun raw(store: Store): List<String?> = store.sources.map { values[it] }
 
-    fun available(store: Store): Boolean = root && when (store) {
+    /** Values that only this app reads work without root. */
+    fun available(store: Store): Boolean = (root || store is AppValue && store.needs.isEmpty()) && when (store) {
         is LineageSetting -> lineage
         is LauncherSetting -> values[store.sources.first()] != null
         is AndroidSetting -> addOn || !store.addOn
