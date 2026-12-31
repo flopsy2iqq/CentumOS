@@ -18,6 +18,7 @@ import org.centumos.centum.centum
 import org.centumos.centum.core.Choice
 import org.centumos.centum.core.ColorPick
 import org.centumos.centum.core.Cost
+import org.centumos.centum.core.Engine
 import org.centumos.centum.core.Item
 import org.centumos.centum.core.ItemState
 import org.centumos.centum.core.Slider
@@ -66,7 +67,7 @@ class SettingRows(private val activity: Activity) {
             setPadding(activity.dp(12), 0, activity.dp(12), 0)
             contentDescription = activity.getString(R.string.undo) + ": " + activity.getString(item.title)
             accessibilityDelegate = ButtonRole
-            setOnClickListener { run { it.reset(item) } }
+            setOnClickListener { change { it.reset(item) } }
         }
         head.addView(undo, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
 
@@ -91,9 +92,9 @@ class SettingRows(private val activity: Activity) {
         return row
     }
 
-    private fun apply(item: Item, value: String) = run { it.apply(item, value) }
+    private fun apply(item: Item, value: String) = change { it.apply(item, value) }
 
-    private fun run(work: (org.centumos.centum.core.Engine) -> String?) = app.change(work) { error ->
+    private fun change(work: (Engine) -> String?) = app.change(work) { error ->
         if (error != null) {
             Toast.makeText(activity, activity.getString(R.string.failed, error), Toast.LENGTH_LONG).show()
         }
