@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Build the CentumOS kernel for the OnePlus Nord N100 (billie2).
-# Usage: bash kernel/build.sh <work dir> <output dir>
+# Usage: bash kernel/build.sh <work dir> <output dir> [make targets, "Image dtbs" by default]
 # Needs an x86-64 Linux host; see .github/workflows/kernel.yml for the packages.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 mkdir -p "$1" "$2"
+read -ra targets <<< "${3:-Image dtbs}"
 work=$(cd "$1" && pwd)
 dist=$(cd "$2" && pwd)
 # shellcheck source=kernel/source.env
@@ -35,7 +36,7 @@ export PATH="$work/$CLANG_VERSION/bin:$PATH"
 export KBUILD_BUILD_USER=centum KBUILD_BUILD_HOST=builder
 make_kernel() {
     make -C "$work/linux" O="$work/out" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
-        HOSTCC=gcc HOSTCXX=g++ \
+        HOSTCC=gcc HOSTCXX=g++ DTC_EXT="$(command -v dtc)" \
         CROSS_COMPILE=aarch64-linux-gnu- \
         CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
         CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
@@ -54,15 +55,22 @@ while IFS= read -r option; do
 done < "$here/centum.config"
 
 echo "== Build"
-make_kernel -j"$(nproc)" Image dtbs
+make_kernel -j"$(nproc)" "${targets[@]}"
 
 boot="$work/out/arch/arm64/boot"
-cp "$boot/Image" "$dist/"
 cp "$work/out/.config" "$dist/kernel.config"
-mkdir -p "$dist/dts"
-find "$boot/dts" \( -name '*.dtb' -o -name '*.dtbo' \) -exec cp -t "$dist/dts" {} +
+for target in "${targets[@]}"; do
+    case "$target" in
+        Image) cp "$boot/Image" "$dist/" ;;
+        dtbs)
+            mkdir -p "$dist/dts"
+            find "$boot/dts" \( -name '*.dtb' -o -name '*.dtbo' \) -exec cp -t "$dist/dts" {} +
+            [ -n "$(find "$dist/dts" -name '*.dtbo')" ] || { echo "No device tree overlay was built" >&2; exit 1; }
+            ;;
+    esac
+done
 make_kernel -s kernelrelease | tail -n 1 > "$dist/kernel.release"
 (cd "$dist" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
 
 echo "== Done: $(cat "$dist/kernel.release")"
-ls -la "$dist" "$dist/dts"
+find "$dist" -type f -exec ls -la {} +

@@ -23,6 +23,11 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        # Separate jobs, so a device tree error shows up in minutes.
+        target: [Image, dtbs]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,12 +36,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            bc bison flex cpio lz4 rsync python3 libssl-dev libelf-dev \
+            bc bison flex cpio device-tree-compiler lz4 rsync python3 libssl-dev libelf-dev \
             binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi
       - name: Build
-        run: bash kernel/build.sh "$RUNNER_TEMP/kernel" "$RUNNER_TEMP/dist"
+        run: bash kernel/build.sh "$RUNNER_TEMP/kernel" "$RUNNER_TEMP/dist" "${{ matrix.target }}"
       - uses: actions/upload-artifact@v7
         with:
-          name: centum-kernel-billie2
+          name: centum-kernel-billie2-${{ matrix.target }}
           path: ${{ runner.temp }}/dist
           if-no-files-found: error
