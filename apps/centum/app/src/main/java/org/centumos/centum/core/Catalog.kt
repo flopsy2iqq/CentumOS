@@ -165,7 +165,7 @@ object Catalog {
             Toggle("lock_private", R.string.t_lock_private, secure("lock_screen_allow_private_notifications"), true),
             Toggle("lock_silent", R.string.t_lock_silent, secure("lock_screen_show_silent_notifications"), true),
             Toggle("lock_clock", R.string.t_lock_clock, secure("lockscreen_use_double_line_clock"), true),
-            Toggle("lock_art", R.string.t_lock_art, lineage(SECURE, "lockscreen_media_metadata"), false),
+            Toggle("lock_art", R.string.t_lock_art, bar("cover"), false, R.string.d_lock_art),
             Toggle("lock_charge", R.string.t_lock_charge, bar("lock_charge"), false),
             Choice("lock_after", R.string.t_lock_after, secure("lock_screen_lock_after_timeout"), "5000", options(
                 "0" to R.string.o_at_once, "5000" to R.string.o_5s, "30000" to R.string.o_30s, "300000" to R.string.o_5m,
@@ -174,7 +174,6 @@ object Catalog {
         Group(R.string.g_wake, listOf(
             Toggle("tap_wake", R.string.t_tap_wake, secure("double_tap_to_wake"), false, cost = Cost.SMALL),
             Toggle("tap_sleep_bar", R.string.t_tap_sleep_bar, lineage(SYSTEM, "double_tap_sleep_gesture"), true),
-            Toggle("tap_sleep_lock", R.string.t_tap_sleep_lock, lineage(SECURE, "double_tap_sleep_anywhere"), false),
             Toggle("volume_wake", R.string.t_volume_wake, lineage(SYSTEM, "volume_wake_screen"), false),
             Toggle("proximity", R.string.t_proximity, lineage(SYSTEM, "proximity_on_wake"), false, R.string.d_proximity),
         )),
@@ -204,7 +203,8 @@ object Catalog {
                 "navigation_mode", mapOf("0" to "threebutton", "1" to "twobutton", "2" to "gestural"), fallback = "threebutton",
                 command = "cmd overlay enable-exclusive --user 0 --category com.android.internal.systemui.navbar.%s",
             ), "threebutton", options("gestural" to R.string.o_gestures, "threebutton" to R.string.o_buttons)),
-            Toggle("nav_hint", R.string.t_nav_hint, lineage(SYSTEM, "navigation_bar_hint"), true),
+            Slider("nav_line", R.string.t_nav_line, size("nav_line", ResourceUnit.DP, "navigation_home_handle_width"), 108, 0..200, R.string.u_dp, 4,
+                summary = R.string.d_nav_line),
             Slider("back_left", R.string.t_back_left, secure("back_gesture_inset_scale_left"), 100, 50..150, R.string.u_percent, 10, 100),
             Slider("back_right", R.string.t_back_right, secure("back_gesture_inset_scale_right"), 100, 50..150, R.string.u_percent, 10, 100),
             Toggle("one_hand", R.string.t_one_hand, secure("one_handed_mode_enabled"), false),
@@ -236,7 +236,7 @@ object Catalog {
             Toggle("dial_tone", R.string.t_dial_tone, system("dtmf_tone"), true),
             Toggle("lock_sound", R.string.t_lock_sound, system("lockscreen_sounds_enabled"), true),
             Toggle("charge_sound", R.string.t_charge_sound, secure("charging_sounds_enabled"), true),
-            Toggle("rising", R.string.t_rising, lineage(SYSTEM, "increasing_ring"), false),
+            Toggle("rising", R.string.t_rising, system("apply_ramping_ringer"), false),
             Toggle("master_mono", R.string.t_master_mono, system("master_mono"), false, R.string.d_master_mono),
         )),
         Group(R.string.g_music, listOf(

@@ -26,6 +26,7 @@ class BarPlugin : OverlayPlugin {
     private lateinit var statusBar: StatusBarParts
     private lateinit var pulse: Pulse
     private lateinit var charge: ChargeInfo
+    private lateinit var cover: Cover
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) = safely {
@@ -41,6 +42,7 @@ class BarPlugin : OverlayPlugin {
                     if (intent.action == Intent.ACTION_SCREEN_ON) ring(null)
                     pulse.update()
                     charge.update()
+                    cover.update()
                 }
             }
         }
@@ -66,12 +68,14 @@ class BarPlugin : OverlayPlugin {
         statusBar = StatusBarParts(context, pluginContext, options, main)
         pulse = Pulse(context, options, main)
         charge = ChargeInfo(context, options)
+        cover = Cover(context, options, main)
     }
 
     override fun setup(statusBar: View, navBar: View?) = safely {
         val lock = statusBar.findViewById<ViewGroup>(context.resources.getIdentifier("keyguard_root_view", "id", context.packageName))
         pulse.host(lock)
         charge.host(lock)
+        cover.host(lock)
         options.start()
         context.registerReceiver(receiver, IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
@@ -90,6 +94,7 @@ class BarPlugin : OverlayPlugin {
         statusBar.refresh()
         pulse.update()
         charge.update()
+        cover.update()
     }
 
     override fun onDestroy() = safely {
@@ -98,6 +103,7 @@ class BarPlugin : OverlayPlugin {
         statusBar.stop()
         pulse.stop()
         charge.stop()
+        cover.stop()
     }
 }
 

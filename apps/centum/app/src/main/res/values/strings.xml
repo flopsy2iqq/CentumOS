@@ -110,11 +110,9 @@
     <string name="t_lock_private">Show their text</string>
     <string name="t_lock_silent">Silent notifications</string>
     <string name="t_lock_clock">Large clock</string>
-    <string name="t_lock_art">Album cover</string>
     <string name="t_lock_after">Lock after the screen turns off</string>
     <string name="t_tap_wake">Double tap to wake</string>
     <string name="t_tap_sleep_bar">Double tap on the status bar to sleep</string>
-    <string name="t_tap_sleep_lock">Double tap on the lock screen to sleep</string>
     <string name="t_volume_wake">Volume keys wake</string>
     <string name="t_proximity">Do not wake in a pocket</string>
     <string name="d_proximity">Checks the proximity sensor before waking</string>
@@ -129,7 +127,6 @@
     <string name="t_mono">Black and white screen</string>
     <string name="d_mono">Helps to put the phone down</string>
     <string name="t_nav">Navigation</string>
-    <string name="t_nav_hint">Line at the bottom</string>
     <string name="t_back_left">Back gesture from the left</string>
     <string name="t_back_right">Back gesture from the right</string>
     <string name="t_one_hand">One-handed mode</string>
@@ -344,4 +341,8 @@
     <string name="ring_about">Clock and battery in one hundred ticks</string>
     <string name="ring_level">%1$d%%</string>
     <string name="ring_charging">Charging, %1$d%%</string>
+    <string name="t_nav_line">Length of the line at the bottom</string>
+    <string name="d_nav_line">0 hides it</string>
+    <string name="d_lock_art">Behind the clock while music plays</string>
+    <string name="t_lock_art">Album cover</string>
 </resources>

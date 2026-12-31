@@ -138,10 +138,13 @@ class Engine(private val context: Context) {
         rows("icon_themed") {
             into[Source.Launcher("icon_themed")] = (it.getInt(it.getColumnIndexOrThrow("boolean_value")) == 1).toString()
         }
+        // Other launchers name their grids in another way. The setting is only for the one of CentumOS.
+        val grids = HashMap<String, Boolean>()
         rows("list_options") {
-            if (it.getString(it.getColumnIndexOrThrow("is_default")) == "true")
-                into[Source.Launcher("default_grid")] = it.getString(it.getColumnIndexOrThrow("name"))
+            grids[it.getString(it.getColumnIndexOrThrow("name"))] = it.getString(it.getColumnIndexOrThrow("is_default")) == "true"
         }
+        val now = grids.entries.find { it.value }?.key
+        if (now != null && Catalog.item("grid").default in grids) into[Source.Launcher("default_grid")] = now
     }
 
     private fun same(a: String, b: String) =

@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.view.Gravity
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.TextView
@@ -76,6 +77,10 @@ class InfoService : AccessibilityService() {
     ).apply {
         val top = (centum.engine.own("info_place") ?: Catalog.item("info_place").default) == "top"
         gravity = Gravity.CENTER_HORIZONTAL or if (top) Gravity.TOP else Gravity.BOTTOM
+        // Next to the bars of the system, not over them.
+        val bars = windows().currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.systemBars())
+        fitInsetsTypes = 0
+        y = if (top) bars.top else bars.bottom
         title = "CentumInfo"
     }
 
@@ -96,7 +101,7 @@ class InfoService : AccessibilityService() {
         val parts = ArrayList<String>()
         frames?.rate?.let { parts += getString(R.string.info_fps, it) }
         clocks.mapNotNull { file -> runCatching { file.readText().trim().toLong() / 1_000_000f }.getOrNull() }
-            .takeIf { it.isNotEmpty() }
+            .filter { it > 0 }.takeIf { it.isNotEmpty() }
             ?.let { parts += getString(R.string.info_clock, it.joinToString("/") { value -> "%.1f".format(value) }) }
         val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
         parts += getString(R.string.info_free, "%.1f".format(memory.availMem / 1e9f))

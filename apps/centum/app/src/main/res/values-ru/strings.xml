@@ -106,11 +106,9 @@
     <string name="t_lock_private">Показывать их текст</string>
     <string name="t_lock_silent">Беззвучные уведомления</string>
     <string name="t_lock_clock">Крупные часы</string>
-    <string name="t_lock_art">Обложка альбома</string>
     <string name="t_lock_after">Блокировать после выключения экрана</string>
     <string name="t_tap_wake">Двойное касание будит</string>
     <string name="t_tap_sleep_bar">Двойное касание строки гасит экран</string>
-    <string name="t_tap_sleep_lock">Двойное касание блокировки гасит экран</string>
     <string name="t_volume_wake">Громкость будит экран</string>
     <string name="t_proximity">Не просыпаться в кармане</string>
     <string name="d_proximity">Перед пробуждением проверяет датчик приближения</string>
@@ -125,7 +123,6 @@
     <string name="t_mono">Чёрно-белый экран</string>
     <string name="d_mono">Помогает отложить телефон</string>
     <string name="t_nav">Навигация</string>
-    <string name="t_nav_hint">Полоска внизу</string>
     <string name="t_back_left">Жест «Назад» слева</string>
     <string name="t_back_right">Жест «Назад» справа</string>
     <string name="t_one_hand">Режим одной руки</string>
@@ -329,4 +326,8 @@
     <string name="ring_about">Часы и заряд в ста делениях</string>
     <string name="ring_level">%1$d %%</string>
     <string name="ring_charging">Заряжается, %1$d %%</string>
+    <string name="t_nav_line">Длина полоски внизу</string>
+    <string name="d_nav_line">0 её прячет</string>
+    <string name="d_lock_art">За часами, пока играет музыка</string>
+    <string name="t_lock_art">Обложка альбома</string>
 </resources>

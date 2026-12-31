@@ -30,9 +30,10 @@ class Options(private val context: Context, handler: Handler, private val change
         const val BRIGHTNESS = "centum_bar_brightness"
         const val PULSE = "centum_pulse"
         const val CHARGE_INFO = "centum_lock_charge"
+        const val COVER = "centum_cover"
         const val EDGE = "centum_edge"
         private val KEYS = listOf(
-            BATTERY, BATTERY_SIZE, BATTERY_COLOR, BATTERY_FROM, MARK, DATE, BRIGHTNESS, PULSE, CHARGE_INFO,
+            BATTERY, BATTERY_SIZE, BATTERY_COLOR, BATTERY_FROM, MARK, DATE, BRIGHTNESS, PULSE, CHARGE_INFO, COVER,
         )
     }
 }

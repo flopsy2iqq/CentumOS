@@ -39,26 +39,29 @@ put edge 1
 adb shell cmd uimode night yes
 adb shell input keyevent HOME
 sleep 5
-adb shell "cmd notification post -t Centum note 'The edges light up' > /dev/null; sleep 0.6; screencap -p /data/local/tmp/e1.png; dumpsys window windows | grep -c CentumEdge" || fail "no light for a notification"
+adb shell "su shell cmd notification post -t Centum note 'The edges light up'; sleep 0.6; screencap -p /data/local/tmp/e1.png; dumpsys window windows | grep -c CentumEdge" || fail "no light for a notification"
 adb pull -q /data/local/tmp/e1.png "$shots/bar-edge.png"
 sleep 3
 left=$(adb shell dumpsys window windows | grep -c CentumEdge || true)
 [ "$left" = 0 ] || fail "the light window stays"
 
 echo "== Lock screen and music"
-put pulse 3; put lock_charge 1
+adb shell settings put secure lock_screen_lock_after_timeout 0
+put pulse 3; put lock_charge 1; put cover 1
 adb shell dumpsys battery set ac 1
 adb shell input keyevent SLEEP
 sleep 2
 adb shell input keyevent WAKEUP
 sleep 2
-instrument ToneTest > /dev/null &
-shot bar-lock 5
+instrument ToneTest &
+shot bar-lock 6
 wait
 adb shell wm dismiss-keyguard
 sleep 2
-instrument ToneTest > /dev/null &
-shot bar-music 5
+instrument ToneTest &
+shot bar-music 6
+adb shell dumpsys audio | grep -E 'state:started' | head -n 5 || true
+adb shell dumpsys window windows | grep -E 'Window #.*(Navigation|Taskbar)' || true
 wait
 sleep 3
 shot bar-silence 1

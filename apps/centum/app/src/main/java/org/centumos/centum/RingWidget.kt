@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -54,14 +55,15 @@ class RingWidget : AppWidgetProvider() {
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
             val side = min(width, height).takeIf { it > 0 } ?: 240
-            val battery = context.getSystemService(BatteryManager::class.java)
-            val level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).coerceIn(0, 100)
+            val battery = context.applicationContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val level = (battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) ?: 0).coerceIn(0, 100)
+            val charging = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
             val ink = if (lightWallpaper(context)) Color.rgb(0x1B, 0x1D, 0x21) else Color.rgb(0xE4, 0xE6, 0xE9)
 
             val views = RemoteViews(context.packageName, R.layout.ring_widget)
             views.setImageViewBitmap(R.id.ring, Ring.bitmap(480, level, ink))
             views.setTextViewText(
-                R.id.level, context.getString(if (battery.isCharging) R.string.ring_charging else R.string.ring_level, level),
+                R.id.level, context.getString(if (charging) R.string.ring_charging else R.string.ring_level, level),
             )
             val date = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMMM")
             views.setCharSequence(R.id.date, "setFormat12Hour", date)

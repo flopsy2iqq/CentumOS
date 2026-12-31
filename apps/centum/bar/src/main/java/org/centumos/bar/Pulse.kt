@@ -9,6 +9,7 @@ import android.media.AudioPlaybackConfiguration
 import android.media.audiofx.Visualizer
 import android.os.Handler
 import android.os.PowerManager
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
@@ -88,6 +89,7 @@ class Pulse(private val context: Context, private val options: Options, private 
             }, Visualizer.getMaxCaptureRate().coerceAtMost(20_000), false, true)
             enabled = true
         }
+        Log.i("CentumBar", "Pulse in ${views.size} places")
     }
 
     private fun hide() {

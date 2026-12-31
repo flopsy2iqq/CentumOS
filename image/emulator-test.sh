@@ -61,8 +61,16 @@ for overlay in overlays/*.apk; do
     adb push -q signed.apk "/product/overlay/$(basename "$overlay")"
 done
 adb shell 'chmod -R a+rX /system_ext/priv-app/Centum /system_ext/priv-app/CentumBar /product/overlay /system_ext/etc/permissions'
-# A search bar of the emulator that CentumOS does not have. The launcher only reads its layout when it has no data.
-adb shell pm disable-user --user 0 com.android.quicksearchbox || true
+# The launcher of the emulator is built with a fixed search bar, the one of CentumOS is not. The launcher only reads its
+# layout when it has no data.
+mkdir -p search/res/layout
+echo '<View xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="1dp"/>' > search/res/layout/search_container_workspace.xml
+sed 's/{id}/search/; s/{target}/com.android.launcher3/; s/900/901/' > search/AndroidManifest.xml < <(python3 -c "
+import sys; sys.path.insert(0, '$here'); import brand; print(brand.MANIFEST)")
+"$tools/aapt2" compile --dir search/res -o search.zip
+"$tools/aapt2" link -I framework-res.apk --manifest search/AndroidManifest.xml -o search.apk search.zip
+sign search.apk signed.apk
+adb push -q signed.apk /product/overlay/CentumTestSearch.apk
 adb shell pm clear com.android.launcher3
 adb logcat -c || true
 
@@ -85,6 +93,12 @@ adb shell wm dismiss-keyguard
 adb shell input keyevent HOME
 sleep 8
 adb exec-out screencap -p > "$shots/system-home.png"
+adb shell content update --uri content://com.android.launcher3.grid_control/icon_themed --bind boolean_value:b:true
+sleep 5
+adb exec-out screencap -p > "$shots/system-home-mono.png"
+adb shell dumpsys battery set level 12
+sleep 4
+adb exec-out screencap -p > "$shots/system-home-low.png"
 adb shell am start -W -a android.settings.SETTINGS > /dev/null
 sleep 4
 adb exec-out screencap -p > "$shots/system-settings.png"

@@ -11,8 +11,9 @@ import math
 import sys
 import zipfile
 from pathlib import Path
+from random import Random
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 TICKS = 100
 GAP = 20  # unlit ticks, centred on the right side
@@ -101,11 +102,18 @@ def boot_animation(path, size=480, fps=30):
 
 
 def wallpaper(path, width=1080, height=2400):
-    """Graphite with a very large part of the ring, so quiet that the clock and the icons stand alone."""
-    background = (18, 19, 22)
-    ring = draw_ring(2600, lambda i: base(i) * 0.055, width=0.008, background=background)
-    image = Image.new("RGB", (width, height), background)
-    image.paste(ring, (width // 2 - 2600 // 2 + 420, height - 1720))
+    """Plain graphite, a little lighter at the top. The clock and the icons are the only things to look at."""
+    top, bottom = (27, 29, 33), (13, 14, 16)
+    random = Random(100)
+    image = Image.new("RGB", (width, height))
+    pixels = image.load()
+    for y in range(height):
+        share = y / (height - 1)
+        exact = [a + (b - a) * share for a, b in zip(top, bottom)]
+        for x in range(width):
+            # Rounding with a little chance hides the steps between neighbouring shades.
+            chance = random.random()
+            pixels[x, y] = tuple(int(value + chance) for value in exact)
     image.save(path, "PNG", optimize=True)
 
 
