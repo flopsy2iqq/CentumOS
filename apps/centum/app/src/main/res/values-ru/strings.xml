@@ -154,7 +154,7 @@
     <string name="t_vibe_ring">Звонок</string>
     <string name="t_vibe_note">Уведомления</string>
     <string name="t_charge_limit">Предел заряда</string>
-    <string name="d_charge_limit">При 80% старая батарея изнашивается медленнее</string>
+    <string name="d_charge_limit" formatted="false">При 80% старая батарея изнашивается медленнее</string>
     <string name="t_charge_cool">Пауза при перегреве</string>
     <string name="d_charge_cool">Останавливает при 43 °C, продолжает при 39 °C</string>
     <string name="t_saver_at">Включать экономию при</string>
@@ -272,7 +272,7 @@
     <string name="wound_about">Не замечает касаний в повреждённом углу. Содержимое экрана не читает.</string>
     <string name="load_title">Кто грузит телефон</string>
     <string name="load_open">Кто грузит телефон сейчас</string>
-    <string name="load_processor">Процессор сейчас, 100% это одно ядро</string>
+    <string name="load_processor" formatted="false">Процессор сейчас, 100% это одно ядро</string>
     <string name="load_memory">Память сейчас</string>
     <string name="load_storage">Записано в накопитель с включения</string>
     <string name="measuring">Измеряю, около 3 секунд</string>
