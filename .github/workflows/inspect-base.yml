@@ -1,0 +1,21 @@
+name: Inspect base image
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["image/base.env", "image/inspect.sh", ".github/workflows/inspect-base.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends p7zip-full android-sdk-libsparse-utils
+      - run: bash image/inspect.sh "$RUNNER_TEMP/base"
