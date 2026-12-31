@@ -5,11 +5,10 @@ shots=$1
 mkdir -p "$shots"
 # The connection breaks for a moment while adbd starts again as root.
 as_root() {
-    adb root
-    sleep 2
-    for _ in $(seq 30); do
+    for _ in $(seq 20); do
+        adb root || true
+        sleep 2
         [ "$(adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && return
-        sleep 1
     done
     echo "No root on the emulator"
     return 1

@@ -25,5 +25,4 @@ local.properties
 __pycache__/
 # Made by brand/prepare.sh
 /brand/out/
-/apps/centum/app/src/main/res/font/
 /apps/centum/app/src/main/res/drawable-nodpi/

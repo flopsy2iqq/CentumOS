@@ -11,7 +11,7 @@
         android:id="@+id/time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/centum_time"
+        android:fontFamily="centum-time"
         android:format12Hour="h:mm"
         android:format24Hour="HH:mm"
         android:includeFontPadding="false"
@@ -37,7 +37,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/centum_text"
+            android:fontFamily="centum-onest"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:textColor="#B8E6E8EC"
@@ -47,7 +47,7 @@
             android:id="@+id/level"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/centum_text"
+            android:fontFamily="centum-onest"
             android:textColor="#B8E6E8EC"
             android:textSize="14dp" />
     </LinearLayout>

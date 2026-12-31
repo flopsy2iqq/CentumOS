@@ -17,6 +17,7 @@ import android.os.Bundle
 import android.provider.AlarmClock
 import android.text.format.DateFormat
 import android.util.TypedValue.COMPLEX_UNIT_DIP
+import android.util.Log
 import android.widget.RemoteViews
 import org.centumos.centum.core.Catalog
 import java.util.Locale
@@ -52,22 +53,29 @@ class ClockWidget : AppWidgetProvider() {
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).takeIf { it > 0 } ?: 200
             val battery = context.applicationContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             val level = (battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) ?: 0).coerceIn(0, 100)
-            val views = Drawer(context, width, height, level).views(context.centum.engine.own("clock_look") ?: Catalog.item("clock_look").default)
-            views.setOnClickPendingIntent(
-                R.id.root, PendingIntent.getActivity(context, 2, Intent(AlarmClock.ACTION_SHOW_ALARMS), PendingIntent.FLAG_IMMUTABLE),
-            )
-            manager.updateAppWidget(id, views)
+            val look = context.centum.engine.own("clock_look") ?: Catalog.item("clock_look").default
+            val tap = PendingIntent.getActivity(context, 2, Intent(AlarmClock.ACTION_SHOW_ALARMS), PendingIntent.FLAG_IMMUTABLE)
+            // Android limits the pictures of a widget by the size of the screen. A coarser picture is better than none.
+            for (detail in listOf(1f, 0.6f)) {
+                val views = Drawer(context, width, height, level, detail).views(look)
+                views.setOnClickPendingIntent(R.id.root, tap)
+                try {
+                    return manager.updateAppWidget(id, views)
+                } catch (e: IllegalArgumentException) {
+                    Log.w("Centum", "The picture of the clock is too large", e)
+                }
+            }
         }
     }
 }
 
 /** Fills one look. Sizes are in dp and follow the size of the widget. */
-private class Drawer(private val context: Context, private val width: Int, private val height: Int, private val level: Int) {
+private class Drawer(private val context: Context, private val width: Int, private val height: Int, private val level: Int, detail: Float) {
     private val light = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
         ?.let { it.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0 } == true
     private val ink = if (light) Color.rgb(0x16, 0x18, 0x1C) else Color.rgb(0xE6, 0xE8, 0xEC)
     private val soft = ink and 0xFFFFFF or (0xB8 shl 24)
-    private val lines = Lines(context.resources.displayMetrics.density, ink)
+    private val lines = Lines(context.resources.displayMetrics.density * detail, ink)
 
     fun views(look: String): RemoteViews = when (look) {
         "stack" -> make(R.layout.clock_stack) {

@@ -33,7 +33,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "8.11.1"
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-pil python3-fonttools
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-pil
         working-directory: .
       - run: bash brand/prepare.sh
         working-directory: .
@@ -85,7 +85,7 @@ jobs:
         with:
           name: centum-apks
           path: apks
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-pil
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-pil python3-fonttools
         if: matrix.test == 'system'
       - name: Allow hardware acceleration for the emulator
         run: |
@@ -98,7 +98,7 @@ jobs:
           api-level: 35
           target: default
           arch: x86_64
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -skin 720x1600 -dpi-device 300 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash ${{ matrix.script }} "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v7
         if: always()
@@ -119,5 +119,5 @@ jobs:
         with:
           name: centum-apks
           path: apks
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends p7zip-full android-sdk-libsparse-utils attr python3-numpy python3-pil
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends p7zip-full android-sdk-libsparse-utils attr python3-numpy python3-pil python3-fonttools
       - run: bash image/build.sh "$RUNNER_TEMP/image" apks/app-release-unsigned.apk apks/bar-release-unsigned.apk

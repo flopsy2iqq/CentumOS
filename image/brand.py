@@ -44,6 +44,8 @@ ROW = [
 ]
 # Icons are cut along this path in a square of 100.
 SHAPE = "M50,0C84,0 100,16 100,50C100,84 84,100 50,100C16,100 0,84 0,50C0,16 16,0 50,0Z"
+FONT = "centum-onest"
+FONT_NAMES = ["config_bodyFontFamily", "config_bodyFontFamilyMedium", "config_headlineFontFamily", "config_headlineFontFamilyMedium"]
 COLORS = {"themed_icon_background_color": "#00000000", "themed_icon_color": "#FFE6E8EC"}
 # Takes the place of an app that is missing.
 SPARE = "#Intent;action=android.intent.action.SHOW_ALARMS;end"
@@ -131,6 +133,7 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
                 files[f"drawable-{config}/default_wallpaper.png"] = wallpaper
     if target == "android":
         texts.setdefault("", {})["config_icon_mask"] = SHAPE
+        texts[""] |= {name: FONT for name in FONT_NAMES}
     if target == "com.android.launcher3":
         for file in sorted(icons.glob("*/*.xml")):
             files[f"{file.parent.name}/{file.name}"] = file.read_text(encoding="utf-8")

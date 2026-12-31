@@ -365,4 +365,13 @@
     <string name="wall_done">Wallpaper changed</string>
     <string name="clock_name">Centum clock</string>
     <string name="clock_about">Time, date and battery in one hundred lines</string>
+    <string name="t_font">Font</string>
+    <string name="d_font">For the system. Some apps bring their own</string>
+    <string name="f_onest" translatable="false">Onest</string>
+    <string name="f_manrope" translatable="false">Manrope</string>
+    <string name="f_golos" translatable="false">Golos</string>
+    <string name="f_geologica" translatable="false">Geologica</string>
+    <string name="f_unbounded" translatable="false">Unbounded</string>
+    <string name="f_mono" translatable="false">JetBrains Mono</string>
+    <string name="f_roboto" translatable="false">Roboto</string>
 </resources>

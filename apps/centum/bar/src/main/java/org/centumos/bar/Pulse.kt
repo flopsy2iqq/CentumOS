@@ -96,7 +96,11 @@ class Pulse(private val context: Context, private val options: Options, private 
             val view = PulseView(context).apply { id = View.generateViewId() }
             val height = if (host === lock) context.dp(96f).toInt() else ViewGroup.LayoutParams.MATCH_PARENT
             host.addView(view, 0, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
-            if (host === lock) view.translationY = host.height - context.dp(96f)
+            if (host === lock) {
+                view.translationY = host.height - context.dp(96f)
+                // The lock screen has text in the same place.
+                view.alpha = 0.45f
+            }
             views += view
         }
         listen()

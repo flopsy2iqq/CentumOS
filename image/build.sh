@@ -56,6 +56,15 @@ echo "== Name, mark, boot animation, wallpaper"
 python3 "$here/../brand/make.py" brand
 python3 "$here/../brand/wallpaper.py" brand/walls brand/wallpaper.png
 python3 "$here/../brand/icons.py" icons
+python3 "$here/../brand/fonts.py" fonts
+list=$s/product/etc/fonts_customization.xml
+old=-
+if sudo test -f "$list"; then sudo cat "$list" > fonts-old.xml; old=fonts-old.xml; fi
+python3 "$here/add_fonts.py" fonts/families.xml "$old" fonts-new.xml
+put fonts-new.xml "$list" "$(sudo find "$s/product/etc" -maxdepth 1 -type f -print -quit)"
+font=$(sudo find "$s/fonts" -name 'Roboto*.ttf' -print -quit)
+put_dir "$s/product/fonts" "$s/fonts"
+for file in fonts/*.ttf; do put "$file" "$s/product/fonts/$(basename "$file")" "$font"; done
 for name in bootanimation.zip bootanimation-dark.zip; do
     put brand/bootanimation.zip "$s/product/media/$name" "$s/product/media/bootanimation.zip"
 done

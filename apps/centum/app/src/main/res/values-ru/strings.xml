@@ -350,4 +350,6 @@
     <string name="wall_done">Обои сменились</string>
     <string name="clock_name">Часы Centum</string>
     <string name="clock_about">Время, дата и заряд в ста линиях</string>
+    <string name="t_font">Шрифт</string>
+    <string name="d_font">Для системы. У некоторых приложений свой</string>
 </resources>

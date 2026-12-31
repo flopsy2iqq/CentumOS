@@ -23,11 +23,10 @@ sign() {
 
 # The connection breaks for a moment while adbd starts again as root.
 as_root() {
-    adb root
-    sleep 2
-    for _ in $(seq 30); do
+    for _ in $(seq 20); do
+        adb root || true
+        sleep 2
         [ "$(adb shell id -u 2> /dev/null | tr -d '\r')" = 0 ] && return
-        sleep 1
     done
     echo "No root on the emulator"
     return 1
@@ -45,6 +44,8 @@ cmp SystemUI.apk SystemUI-new.apk | head -n 1 || true
 echo "bytes changed: $(cmp -l SystemUI.apk SystemUI-new.apk | wc -l)"
 python3 "$here/../brand/wallpaper.py" brand/walls brand/wallpaper.png
 python3 "$here/../brand/icons.py" icons
+python3 "$here/../brand/fonts.py" fonts
+python3 "$here/add_fonts.py" fonts/families.xml - fonts-new.xml
 
 # The system partitions of the emulator stay as they are. Folders in memory lie over them until the next start.
 over() {
@@ -57,6 +58,11 @@ python3 "$here/brand.py" "$tools/aapt2" framework-res.apk brand/wallpaper.png ic
 adb shell 'mkdir -p /mnt/centum && mount -t tmpfs tmpfs /mnt/centum'
 over "$(dirname "$(dirname "$ui")")"
 over /product/overlay
+over /product/etc
+adb shell '[ -d /product/fonts ]' && over /product/fonts || over /product
+adb shell mkdir -p /product/fonts
+for file in fonts/*.ttf; do adb push -q "$file" "/product/fonts/$(basename "$file")"; done
+adb push -q fonts-new.xml /product/etc/fonts_customization.xml
 over /system_ext/etc/permissions
 [ "$(dirname "$(dirname "$ui")")" = /system_ext/priv-app ] || over /system_ext/priv-app
 
@@ -71,12 +77,12 @@ for overlay in overlays/*.apk; do
     sign "$overlay" signed.apk
     adb push -q signed.apk "/product/overlay/$(basename "$overlay")"
 done
-adb shell 'chmod -R a+rX /system_ext/priv-app/Centum /system_ext/priv-app/CentumBar /product/overlay /system_ext/etc/permissions'
+adb shell 'chmod -R a+rX /product/fonts /product/etc/fonts_customization.xml /system_ext/priv-app/Centum /system_ext/priv-app/CentumBar /product/overlay /system_ext/etc/permissions'
 # The launcher of the emulator is built with a fixed search bar, the one of CentumOS is not. The launcher only reads its
 # layout when it has no data.
 mkdir -p search/res/layout
 # These old apps of the emulator have flat pictures, which no launcher can redraw. Apps on a phone have layered icons.
-for package in dialer messaging contacts calendar; do
+for package in dialer messaging contacts calendar deskclock; do
     path=$(adb shell pm path "com.android.$package" | sed 's/package://' | tr -d '\r' | head -n 1)
     [ -n "$path" ] || continue
     adb pull -q "$path" "$package.apk"

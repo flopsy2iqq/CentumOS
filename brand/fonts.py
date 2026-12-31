@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Cuts the fonts of the clock out of two free fonts (Unbounded and Onest, SIL Open Font License).
+"""Makes the fonts of the system out of free fonts (SIL Open Font License).
 
-centum_time   thin digits
-centum_pearl  digits with a gradient of pearl inside the font, so that the system can draw the clock without help
-centum_text   Latin and Cyrillic text for the date
+centum-time   thin digits for the clock
+centum-pearl  digits with a gradient of pearl inside the font, so that the system can draw the clock without help
+centum-...    whole fonts with Latin and Cyrillic for the setting "Font"
 
-Usage: python3 brand/fonts.py <res/font folder>. Needs fontTools.
+They have to be fonts of the system, because Android does not let a widget bring its own.
+
+Usage: python3 brand/fonts.py <output folder>. Needs fontTools.
 """
 import sys
 from io import BytesIO
@@ -20,7 +22,14 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 SOURCE = "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl"
 DIGITS = "0123456789: "
-TEXT = "".join(map(chr, [*range(0x20, 0x7F), *range(0xA0, 0x180), *range(0x400, 0x460), 0x2013, 0x2014, 0x2212, 0x2116]))
+SYSTEM = {
+    "Onest": "onest/Onest%5Bwght%5D.ttf",
+    "Manrope": "manrope/Manrope%5Bwght%5D.ttf",
+    "Golos": "golostext/GolosText%5Bwght%5D.ttf",
+    "Geologica": "geologica/Geologica%5BCRSV,SHRP,slnt,wght%5D.ttf",
+    "Unbounded": "unbounded/Unbounded%5Bwght%5D.ttf",
+    "Mono": "jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
+}
 PEARL = [(0.0, "FFFFFF"), (0.30, "BFC3D0"), (0.48, "EFE4EC"), (0.70, "9AA0AF"), (1.0, "DCE8E4")]
 
 
@@ -60,14 +69,30 @@ def paint(font):
     font["CPAL"] = buildCPAL([colors])
 
 
+def system(path, name, out):
+    """A whole font for the system. Returns its family with the weights that Android asks for."""
+    file = f"Centum{name}.ttf"
+    load(path).save(out / file)
+    fonts = "".join(
+        f'<font weight="{w}" style="normal">{file}<axis tag="wght" stylevalue="{w}"/></font>' for w in (300, 400, 500, 600, 700)
+    )
+    return f'<family customizationType="new-named-family" name="centum-{name.lower()}">{fonts}</family>'
+
+
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    cut(load("unbounded/Unbounded%5Bwght%5D.ttf"), 200, DIGITS, "CentumTime").save(out / "centum_time.ttf")
+    cut(load("unbounded/Unbounded%5Bwght%5D.ttf"), 200, DIGITS, "CentumTime").save(out / "CentumTime.ttf")
     pearl = cut(load("unbounded/Unbounded%5Bwght%5D.ttf"), 300, DIGITS, "CentumPearl")
     paint(pearl)
-    pearl.save(out / "centum_pearl.ttf")
-    cut(load("onest/Onest%5Bwght%5D.ttf"), 400, TEXT, "CentumText").save(out / "centum_text.ttf")
+    pearl.save(out / "CentumPearl.ttf")
+    families = [
+        f'<family customizationType="new-named-family" name="centum-{name.lower()}">'
+        f'<font weight="400" style="normal">Centum{name}.ttf</font></family>' for name in ("Time", "Pearl")
+    ]
+    families += [system(path, name, out) for name, path in SYSTEM.items()]
+    # The builder puts these lines into the list of additional fonts of the system.
+    (out / "families.xml").write_text("\n".join(families) + "\n", encoding="utf-8")
     for file in sorted(out.glob("*.ttf")):
         print(file.name, file.stat().st_size, "bytes")
 

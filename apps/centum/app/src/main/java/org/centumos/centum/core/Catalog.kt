@@ -55,6 +55,11 @@ object Catalog {
             Slider("radius_notes", R.string.t_radius_notes, size("radius_notes", ResourceUnit.DP, "notification_corner_radius"), 28, 0..40, R.string.u_dp, 2),
         )),
         Group(R.string.g_text, listOf(
+            Choice("font", R.string.t_font, Look("font", FONTS.associateWith(::font), "centum-onest"), "centum-onest", options(
+                "centum-onest" to R.string.f_onest, "centum-manrope" to R.string.f_manrope, "centum-golos" to R.string.f_golos,
+                "centum-geologica" to R.string.f_geologica, "centum-unbounded" to R.string.f_unbounded,
+                "centum-mono" to R.string.f_mono, "sans-serif" to R.string.f_roboto,
+            ), R.string.d_font),
             Slider("font_scale", R.string.t_font_scale, system("font_scale"), 100, 85..130, R.string.u_percent, 5, 100),
             Toggle("text_contrast", R.string.t_text_contrast, secure("high_text_contrast_enabled"), false),
             Choice("contrast", R.string.t_contrast, secure("contrast_level"), "0.0",
@@ -92,6 +97,16 @@ object Catalog {
             "printf '%s\\n' \"\$changed\" > $file",
         )
     }
+
+    private val FONTS = listOf(
+        "centum-onest", "centum-manrope", "centum-golos", "centum-geologica", "centum-unbounded", "centum-mono", "sans-serif",
+    )
+
+    private fun font(family: String) = RootShell.tool(
+        "OverlayTool", "centum_font android " + listOf("body", "headline").joinToString(" ") {
+            "android:string/config_${it}FontFamily 0x03 $family android:string/config_${it}FontFamilyMedium 0x03 $family"
+        },
+    )
 
     private val home = Section("home", R.string.s_home, R.string.s_home_sum, listOf(
         Group(R.string.g_clock_look, listOf(
