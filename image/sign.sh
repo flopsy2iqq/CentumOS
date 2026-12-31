@@ -3,14 +3,15 @@
 # Usage: bash image/sign.sh <base.img> <patch dir> <key.pk8> <cert.pem> <new image>
 # The patch dir holds centum.patch, Centum.apk, CentumBar.apk and apksigner.jar. Works in Git Bash on Windows too.
 # JAVA and PYTHON can name other programs than java and python3. The key has to be RSA 4096, so that all sizes stay equal.
+# The old JAR signature (v1) stays off for the same reason, see build.sh.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 base=$1 dir=$2 key=$3 cert=$4 new=$5
 signed=$(mktemp -d "$(dirname "$new")/signed.XXXXXX")
 files=()
 for name in Centum CentumBar; do
-    "${JAVA:-java}" -jar "$dir/apksigner.jar" sign --min-sdk-version 34 --key "$key" --cert "$cert" \
-        --out "$signed/$name.apk" "$dir/$name.apk"
+    "${JAVA:-java}" -jar "$dir/apksigner.jar" sign --min-sdk-version 34 --v1-signing-enabled false --v4-signing-enabled false \
+        --key "$key" --cert "$cert" --out "$signed/$name.apk" "$dir/$name.apk"
     files+=("$name=$signed/$name.apk")
 done
 "${PYTHON:-python3}" "$here/patch.py" apply "$base" "$dir/centum.patch" "$new" "${files[@]}"

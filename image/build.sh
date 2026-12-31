@@ -23,9 +23,11 @@ if [ -z "${CENTUM_KEY:-}" ]; then
     CENTUM_KEY=$PWD/key.pk8
     CENTUM_CERT=$PWD/cert.pem
 fi
+# Without the old JAR signature (v1), which Android 14 does not need. It would store the name of the key file and the
+# certificate as files inside the APK, and then its size would change with the key.
 sign() { # source target
     "$tools/zipalign" -f 4 "$1" aligned.apk
-    "$tools/apksigner" sign --min-sdk-version 34 --key "$CENTUM_KEY" --cert "$CENTUM_CERT" --out "$2" aligned.apk
+    "$tools/apksigner" sign --min-sdk-version 34 --v1-signing-enabled false --key "$CENTUM_KEY" --cert "$CENTUM_CERT" --out "$2" aligned.apk
 }
 
 echo "== Base image"
