@@ -3,9 +3,11 @@ package org.centumos.camera
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.View
 import org.centumos.kit.R
@@ -28,6 +30,10 @@ class Overlay(context: Context) : View(context) {
         typeface = Typeface.create(Typeface.DEFAULT, 200, false)
         setShadowLayer(12 * density, 0f, 0f, 0x66000000)
     }
+    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x50000000; strokeCap = Paint.Cap.ROUND }
+    private val dark = Paint()
+    private var shadeTop = 0f
+    private var shadeBottom = 0f
     private val corners = Path()
     private val curve = Path()
 
@@ -56,6 +62,33 @@ class Overlay(context: Context) : View(context) {
     /** Black while the camera changes its mode. */
     var veil = 1f
         set(value) { field = value; invalidate() }
+
+    /** How far the picture gets darker from its upper and from its lower edge. */
+    fun shade(top: Int, bottom: Int) {
+        shadeTop = top.toFloat()
+        shadeBottom = bottom.toFloat()
+        invalidate()
+    }
+
+    private fun drawShade(canvas: Canvas, w: Float, h: Float) {
+        if (shadeTop > 0) {
+            dark.shader = LinearGradient(0f, 0f, 0f, shadeTop + 24 * density, 0xA6000000.toInt(), 0, Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, w, shadeTop + 24 * density, dark)
+        }
+        if (shadeBottom > 0) {
+            val from = h - shadeBottom - 40 * density
+            dark.shader = LinearGradient(0f, from, 0f, h - shadeBottom + 12 * density, 0, 0xB3000000.toInt(), Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, from, w, h, dark)
+        }
+    }
+
+    /** A thin line that can be seen on snow and at night. */
+    private fun both(canvas: Canvas, x1: Float, y1: Float, x2: Float, y2: Float) {
+        shadow.strokeWidth = line.strokeWidth + 1.6f * density
+        shadow.alpha = line.alpha * 2 / 5
+        canvas.drawLine(x1, y1, x2, y2, shadow)
+        canvas.drawLine(x1, y1, x2, y2, line)
+    }
 
     private var spot: Pair<Float, Float>? = null
     private var spotState = Spot.HUNTING
@@ -103,6 +136,7 @@ class Overlay(context: Context) : View(context) {
         val w = width.toFloat()
         val h = height.toFloat()
         marks?.let { canvas.drawBitmap(it, null, RectF(0f, 0f, w, h), picture) }
+        drawShade(canvas, w, h)
         drawGrid(canvas, w, h)
         drawLevel(canvas, w, h)
         drawSpot(canvas)
@@ -126,8 +160,8 @@ class Overlay(context: Context) : View(context) {
         line.alpha = 0x55
         line.strokeWidth = density * 0.8f
         for (part in parts) {
-            canvas.drawLine(w * part, 0f, w * part, h, line)
-            canvas.drawLine(0f, h * part, w, h * part, line)
+            both(canvas, w * part, 0f, w * part, h)
+            both(canvas, 0f, h * part, w, h * part)
         }
     }
 
@@ -143,11 +177,11 @@ class Overlay(context: Context) : View(context) {
         line.alpha = if (straight) 0xFF else 0x70
         val inner = 34 * density
         val outer = 62 * density
-        canvas.drawLine(w / 2 - outer, h / 2, w / 2 - inner, h / 2, line)
-        canvas.drawLine(w / 2 + inner, h / 2, w / 2 + outer, h / 2, line)
+        both(canvas, w / 2 - outer, h / 2, w / 2 - inner, h / 2)
+        both(canvas, w / 2 + inner, h / 2, w / 2 + outer, h / 2)
         canvas.rotate(-off, w / 2, h / 2)
         line.alpha = if (straight) 0xFF else 0xC8
-        canvas.drawLine(w / 2 - inner + 4 * density, h / 2, w / 2 + inner - 4 * density, h / 2, line)
+        both(canvas, w / 2 - inner + 4 * density, h / 2, w / 2 + inner - 4 * density, h / 2)
         canvas.restore()
     }
 
@@ -167,14 +201,15 @@ class Overlay(context: Context) : View(context) {
             val angle = Math.toRadians(i * 10.0 + 60 * (1 - ease))
             val a = cos(angle).toFloat()
             val b = sin(angle).toFloat()
-            canvas.drawLine(x + a * radius, y + b * radius, x + a * (radius + 5 * density), y + b * (radius + 5 * density), line)
+            both(canvas, x + a * radius, y + b * radius, x + a * (radius + 5 * density), y + b * (radius + 5 * density))
         }
         if (spotState == Spot.LOCKED) canvas.drawCircle(x, y, 2.5f * density, fill)
         // The line for brightness stands on the side with more room.
         val side = if (x > width * 0.75f) -1 else 1
         val at = x + side * (radius + 22 * density)
         line.alpha = 0x60
-        canvas.drawLine(at, y - 36 * density, at, y + 36 * density, line)
+        both(canvas, at, y - 36 * density, at, y + 36 * density)
+        canvas.drawCircle(at, y - brightness * 36 * density, 5.6f * density, shadow)
         canvas.drawCircle(at, y - brightness * 36 * density, 4.5f * density, fill)
         if (ease < 1) postInvalidateOnAnimation()
     }
@@ -190,7 +225,11 @@ class Overlay(context: Context) : View(context) {
         values.forEachIndexed { i, value -> curve.lineTo(left + wide * i / (values.size - 1), bottom - tall * value) }
         curve.lineTo(left + wide, bottom)
         curve.close()
-        fill.alpha = 0xA0
+        dark.shader = null
+        dark.color = 0x73000000
+        canvas.drawRoundRect(left - 8 * density, 6 * density, left + wide + 8 * density, bottom + 8 * density, 12 * density, 12 * density, dark)
+        dark.color = -0x1000000
+        fill.alpha = 0xD0
         canvas.drawPath(curve, fill)
         fill.alpha = 0xFF
         line.alpha = 0x60

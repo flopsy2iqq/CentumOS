@@ -1,0 +1,71 @@
+app_name	Clock	Часы
+alarm	Alarm	Будильник
+alarms	Alarms	Будильники
+world	World	Мир
+timer	Timer	Таймер
+timers	Timers	Таймеры
+watch	Stopwatch	Секундомер
+new_alarm	New alarm	Новый будильник
+no_alarm	Sleep well	Можно спать
+no_alarm_note	No alarm is set	Ни один будильник не заведён
+no_volume	The volume of alarms is at zero. Tap to raise it	Громкость будильников на нуле. Нажми, чтобы поднять
+rings_at	%1$s at %2$s	%1$s в %2$s
+after_pause	After a pause, %1$s at %2$s	После паузы, %1$s в %2$s
+today	today	сегодня
+tomorrow	tomorrow	завтра
+yesterday	yesterday	вчера
+in_days	In %1$d d %2$d h	Через %1$d д %2$d ч
+in_hours	In %1$d h %2$d min	Через %1$d ч %2$d мин
+in_minutes	In %d min	Через %d мин
+will_ring	It rings: %s	Зазвонит: %s
+once	Once	Один раз
+every_day	Every day	Каждый день
+work_days	Monday to Friday	По будням
+weekend	Weekend	По выходным
+skip	Skip the next one	Пропустить ближайший
+not_skip	Skipped once. Bring back	Пропущен один раз. Вернуть
+end_pause	End the pause	Отменить паузу
+hours	Hours	Часы
+minutes	Minutes	Минуты
+seconds_word	Seconds	Секунды
+hour_is	%d h	%d ч
+minute_is	%d min	%d мин
+second_is	%d s	%d с
+minutes_short	%d min	%d мин
+seconds	%d s	%d с
+name	Name	Название
+melody	Melody	Мелодия
+own_melody	Glass, by CentumOS	Стекло, от CentumOS
+from_phone	From the phone	Из телефона
+from_file	From a file	Из файла
+no_melody	None, only vibration	Нет, только вибрация
+rise	Gets louder	Нарастает
+rise_note	From a whisper to the full loudness	От шёпота до полной громкости
+at_once	At once	Сразу
+pause_length	Pause	Пауза
+vibrate	Vibration	Вибрация
+sum	A sum before it stops	Задача, чтобы выключить
+sum_note	Two numbers have to be added up	Нужно сложить два числа
+delete	Delete	Удалить
+save	Save	Сохранить
+later	Pause	Пауза
+later_by	%d more minutes	Ещё %d минут
+one_more	One more minute	Ещё минута
+stop	Stop	Остановить
+hold	Hold to stop	Держи, чтобы выключить
+solve	Write the sum	Напиши сумму
+time_is_up	The time is up	Время вышло
+missed	Missed alarm	Пропущенный будильник
+now	now	сейчас
+shift	Another moment	Другой час
+same_time	The same time	То же время
+new_city	New city	Новый город
+city	City	Город
+up	To the top	Наверх
+start	Start	Пуск
+pause	Pause	Пауза
+lap	Lap	Круг
+reset	Reset	Сброс
+send	Send	Отправить
+fastest	fastest	быстрейший
+slowest	slowest	медленный

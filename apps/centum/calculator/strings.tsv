@@ -1,0 +1,98 @@
+app_name	Calculator	Калькулятор
+sums	Sums	Счёт
+units	Units	Величины
+line	Sum	Пример
+rubber	Rubber	Стереть
+clear	Clear	Очистить
+degrees	Degrees	Градусы
+radians	Radians	Радианы
+wrong_line	Something is missing here	Здесь чего-то не хватает
+by_zero	Nobody can divide by zero	На ноль не делят
+not_real	There is no such number	Такого числа нет
+too_large	Too large	Слишком много
+copy	Copy	Копировать
+copied	Copied	Скопировано
+again	Write it again	Взять пример снова
+clear_past	Forget everything before	Забыть всё прежнее
+value	Value	Значение
+length	Length	Длина
+mass	Mass	Вес
+temperature	Temperature	Температура
+area	Area	Площадь
+volume	Volume	Объём
+speed	Speed	Скорость
+time	Time	Время
+data	Data	Данные
+pressure	Pressure	Давление
+energy	Energy	Энергия
+power	Power	Мощность
+fuel	Fuel	Расход
+mm	mm	мм
+cm	cm	см
+metre	m	м
+km	km	км
+inch	inch	дюйм
+foot	foot	фут
+yard	yard	ярд
+mile	mile	миля
+sea_mile	nautical mile	морская миля
+mg	mg	мг
+gram	g	г
+kg	kg	кг
+tonne	t	т
+ounce	ounce	унция
+pound	pound	фунт
+carat	carat	карат
+celsius	°C	°C
+fahrenheit	°F	°F
+kelvin	K	K
+cm2	cm²	см²
+m2	m²	м²
+are	are	сотка
+hectare	hectare	гектар
+km2	km²	км²
+foot2	square foot	кв. фут
+acre	acre	акр
+ml	ml	мл
+litre	l	л
+m3	m³	м³
+teaspoon	teaspoon	чайная ложка
+tablespoon	tablespoon	столовая ложка
+glass	glass, 250 ml	стакан, 250 мл
+gallon	gallon (US)	галлон (США)
+pint	pint (US)	пинта (США)
+kmh	km/h	км/ч
+ms	m/s	м/с
+mph	mph	миль/ч
+knot	knot	узел
+second	s	с
+minute	min	мин
+hour	h	ч
+day	day	сутки
+week	week	неделя
+year	year	год
+kb	KB	КБ
+mb	MB	МБ
+gb	GB	ГБ
+tb	TB	ТБ
+kib	KiB	КиБ
+mib	MiB	МиБ
+gib	GiB	ГиБ
+mbit	Mbit	Мбит
+pascal	Pa	Па
+hpa	hPa	гПа
+bar	bar	бар
+atm	atm	атм
+mmhg	mm Hg	мм рт. ст.
+psi	psi	psi
+joule	J	Дж
+kj	kJ	кДж
+cal	cal	кал
+kcal	kcal	ккал
+kwh	kWh	кВт·ч
+watt	W	Вт
+kw	kW	кВт
+hp	metric hp	л. с.
+l100	l/100 km	л/100 км
+kml	km/l	км/л
+mpg	mpg (US)	миль/галлон

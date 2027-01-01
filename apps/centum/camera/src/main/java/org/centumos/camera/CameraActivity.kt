@@ -293,6 +293,11 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
         val shown = if (ratio == Ratio.SQUARE) (w * Ratio.PHOTO.value).toInt() else h
         surface.layoutParams = FrameLayout.LayoutParams(w, shown, Gravity.CENTER)
         glass.layoutParams = FrameLayout.LayoutParams(w, h)
+        // White letters on a white wall cannot be read, so a long picture gets darker below the buttons.
+        glass.shade((barTop + dp(56) - from).coerceAtLeast(0).takeIf { from < barTop + dp(48) } ?: 0, (from + h - controlsTop + dp(8)).coerceAtLeast(0))
+        // The manual settings stand in the picture as a whole, and not across its edge.
+        (chips.layoutParams as LinearLayout.LayoutParams).bottomMargin = (controlsTop - (from + h) + dp(6)).coerceAtLeast(0).takeIf { it < dp(56) } ?: 0
+        chips.requestLayout()
         (bar.layoutParams as FrameLayout.LayoutParams).run {
             topMargin = barTop
             marginEnd = dp(8)
@@ -531,7 +536,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
             val chip = chips.getChildAt(i) as LinearLayout
             val one = chip.tag as Knob
             val set = one.isSet(controls)
-            chip.background = pressable(if (one === knob) 0xD02C2F34.toInt() else 0x80101114.toInt(), 14)
+            chip.background = pressable(if (one === knob) 0xD02C2F34.toInt() else 0xB0101114.toInt(), 14)
             (chip.getChildAt(1) as TextView).run {
                 // Only numbers that the camera reports are shown for an automatic value.
                 text = if (set || one.kind != Knob.Kind.WHITE) one.label(one.now(controls, reading)) else getString(R.string.auto)

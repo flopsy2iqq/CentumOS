@@ -53,6 +53,9 @@ class RecorderActivity : Activity() {
     private lateinit var pause: ImageView
     private var wasOn = false
 
+    /** The time of the last mark, told for a moment instead of the format. */
+    private var marked = -1L
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val root = column()
@@ -102,7 +105,8 @@ class RecorderActivity : Activity() {
         val row = line().apply { gravity = Gravity.CENTER }
         mark = icon(R.drawable.ic_mark, R.string.mark) {
             RecordService.mark()
-            Toast.makeText(this@RecorderActivity, getString(R.string.marked, clock(RecordService.now.time)), Toast.LENGTH_SHORT).show()
+            marked = RecordService.now.time
+            bind()
         }
         pause = icon(R.drawable.ic_pause, R.string.pause) { RecordService.order(RecordService.PAUSE) }
         ring = Ring(this@RecorderActivity, getColor(R.color.text)).apply {
@@ -143,6 +147,7 @@ class RecorderActivity : Activity() {
         pause.contentDescription = getString(if (now.paused) R.string.go_on else R.string.pause)
         caption.text = when {
             now.problem != null -> getString(R.string.problem, now.problem)
+            now.on && marked >= 0 && now.time - marked < 2500 -> getString(R.string.marked, clock(marked))
             now.paused -> getString(R.string.paused)
             now.silent -> getString(R.string.silence)
             else -> listOf(
@@ -154,6 +159,7 @@ class RecorderActivity : Activity() {
             waves.show(RecordService.shape(), RecordService.marks())
             waves.to(now.time)
         }
+        if (!now.on) marked = -1
         if (wasOn && !now.on) {
             // Another app asked for a sound and waits for it.
             if (now.last != null && intent.action == MediaStore.Audio.Media.RECORD_SOUND_ACTION) {
@@ -199,7 +205,7 @@ class RecorderActivity : Activity() {
             val words = row.getChildAt(0) as LinearLayout
             (words.getChildAt(0) as TextView).text = one.title
             (words.getChildAt(1) as TextView).text = listOf(
-                DateUtils.getRelativeTimeSpanString(one.date, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
+                DateUtils.formatDateTime(this@RecorderActivity, one.date, if (DateUtils.isToday(one.date)) DateUtils.FORMAT_SHOW_TIME else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH),
                 one.name.substringAfterLast('.').uppercase(), Formatter.formatShortFileSize(this@RecorderActivity, one.size),
             ).joinToString("  ·  ")
             (row.getChildAt(1) as TextView).text = clock(one.seconds * 1000L)

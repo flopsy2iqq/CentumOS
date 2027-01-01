@@ -16,9 +16,9 @@
     <string name="is_off">Off</string>
     <string name="refused">The phone refused. Another equalizer may be on</string>
     <string name="impossible">This phone has no sound effects</string>
-    <string name="band">Pitch %s Hz</string>
+    <string name="band">Pitch %s</string>
     <string name="decibels">%s dB</string>
-    <string name="band_gain">%1$s Hz   %2$s dB</string>
+    <string name="band_gain">%1$s   %2$s dB</string>
     <string name="flat">Flat</string>
     <string name="curves">Curves</string>
     <string name="save_curve">Save this curve</string>
@@ -46,4 +46,6 @@
     <string name="how">How it works</string>
     <string name="single">For every app by itself</string>
     <string name="single_note">Turn on only if the curve changes nothing. Works with players that announce their music</string>
+    <string name="kilohertz">%d kHz</string>
+    <string name="hertz">%d Hz</string>
 </resources>

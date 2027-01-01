@@ -1,5 +1,5 @@
 app_name	Recorder	Диктофон
-empty	Nothing is recorded yet. The round button starts.	Записей пока нет. Круглая кнопка начнёт первую.
+empty	Nothing is recorded yet.\nThe round button starts.	Записей пока нет.\nКруглая кнопка начнёт первую.
 settings	Settings	Настройки
 record	Record	Записать
 recording	Recording	Идёт запись

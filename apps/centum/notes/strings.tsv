@@ -1,5 +1,5 @@
 app_name	Notes	Заметки
-empty	Nothing is written yet. The plus begins a note.	Пока пусто. Плюс начнёт заметку.
+empty	Nothing is written yet.\nThe plus begins a note.	Пока пусто.\nПлюс начнёт заметку.
 nothing_found	Nothing found	Ничего не найдено
 search	Search	Поиск
 new_note	New note	Новая заметка

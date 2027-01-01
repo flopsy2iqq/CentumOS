@@ -50,7 +50,7 @@ class NotesActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private var all: List<Note> = emptyList()
     private var shown: List<Note> = emptyList()
-    private var tag: String? = null
+    private var word: String? = null
     private var inTrash = false
     private lateinit var grid: GridView
     private lateinit var heading: TextView
@@ -157,24 +157,24 @@ class NotesActivity : Activity() {
     private fun filter() {
         val question = search.text.toString()
         val known = all.filter { !it.locked }.flatMap { Marks.tags(it.text) }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }.take(20)
-        if (tag !in known) tag = null
+        if (word !in known) word = null
         tags.removeAllViews()
-        for (name in known) tags.addView(text("#$name", 14f, if (name == tag) R.color.page else R.color.text).apply {
+        for (name in known) tags.addView(text("#$name", 14f, if (name == word) R.color.page else R.color.text).apply {
             gravity = Gravity.CENTER
             minHeight = dp(40)
             setPadding(dp(14), 0, dp(14), 0)
-            background = pressable(getColor(if (name == tag) R.color.text else R.color.card), 20)
+            background = pressable(getColor(if (name == word) R.color.text else R.color.card), 20)
             accessibilityDelegate = ButtonRole
-            isSelected = name == tag
+            isSelected = name == word
             setOnClickListener {
-                tag = if (tag == name) null else name
+                word = if (word == name) null else name
                 filter()
             }
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = dp(8) })
         (tags.parent as View).visibility = if (known.isEmpty() || inTrash) View.GONE else View.VISIBLE
         shown = all.filter { note ->
             val open = if (note.locked) Marks.title(note.text) else note.text
-            Marks.matches(open, question) && (tag == null || tag in Marks.tags(open))
+            Marks.matches(open, question) && (word == null || word in Marks.tags(open))
         }
         heading.text = getString(if (inTrash) R.string.trash else R.string.app_name)
         add.visibility = if (inTrash) View.GONE else View.VISIBLE
@@ -219,18 +219,19 @@ class NotesActivity : Activity() {
             setPadding(0, dp(3), 0, 0)
         }
         words.addView(preview, wide(0).apply { weight = 1f })
+        val picture = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = shape(getColor(R.color.track), 12)
+            clipToOutline = true
+        }
+        if (two) words.addView(picture, wide(dp(64)).apply { bottomMargin = dp(8) })
         val foot = text("", 12f, R.color.muted).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
         words.addView(foot, wide())
         row.addView(words, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
-        val picture = ImageView(this).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = shape(getColor(R.color.track), 12)
-            clipToOutline = true
-        }
-        row.addView(picture, LinearLayout.LayoutParams(dp(if (two) 44 else 76), dp(if (two) 44 else 76)).apply { marginStart = dp(12); gravity = Gravity.CENTER_VERTICAL })
+        if (!two) row.addView(picture, LinearLayout.LayoutParams(dp(76), dp(76)).apply { marginStart = dp(12); gravity = Gravity.CENTER_VERTICAL })
         row.tag = Cell(title, preview, foot, picture, marks)
         return row
     }
@@ -255,6 +256,7 @@ class NotesActivity : Activity() {
         }
         val file = if (note.locked) null else note.files.firstOrNull(Kind::picture)
         cell.picture.visibility = if (file == null) View.GONE else View.VISIBLE
+        if (grid.numColumns == 2) cell.preview.maxLines = if (file == null) 4 else 1
         val key = note.id + file + note.changed
         cell.picture.tag = key
         cell.picture.setImageBitmap(pictures.get(key))
@@ -333,7 +335,7 @@ class NotesActivity : Activity() {
 
     private fun trash(on: Boolean) {
         inTrash = on
-        tag = null
+        word = null
         search.setText("")
         load()
     }

@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -58,14 +59,18 @@ fun wide(height: Int = WRAP_CONTENT, top: Int = 0) = LinearLayout.LayoutParams(M
 fun share(start: Int = 0) = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = start }
 
 /** Keeps the content clear of the system bars, the camera hole and the keyboard. */
-fun Activity.show(root: View) {
-    root.setBackgroundColor(getColor(R.color.page))
+fun Activity.show(root: View, dark: Boolean = false) {
+    root.setBackgroundColor(getColor(if (dark) R.color.night else R.color.page))
+    // The own margins of the page stay and are added to those of the system.
+    val (left, top, right, bottom) = listOf(root.paddingLeft, root.paddingTop, root.paddingRight, root.paddingBottom)
     root.setOnApplyWindowInsetsListener { view, insets ->
         val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
-        view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+        view.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom)
         WindowInsets.CONSUMED
     }
     setContentView(root)
+    val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+    window.insetsController?.setSystemBarsAppearance(if (!dark && resources.getBoolean(R.bool.light)) light else 0, light)
 }
 
 /** A picture that works as a button. It is 48 dp wide, so that a finger finds it. */

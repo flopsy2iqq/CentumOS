@@ -15,9 +15,9 @@
     <string name="is_off">Выключено</string>
     <string name="refused">Телефон отказал. Возможно, включён другой эквалайзер</string>
     <string name="impossible">В этом телефоне нет звуковых эффектов</string>
-    <string name="band">Частота %s Гц</string>
+    <string name="band">Частота %s</string>
     <string name="decibels">%s дБ</string>
-    <string name="band_gain">%1$s Гц   %2$s дБ</string>
+    <string name="band_gain">%1$s   %2$s дБ</string>
     <string name="flat">Ровно</string>
     <string name="curves">Кривые</string>
     <string name="save_curve">Сохранить эту кривую</string>
@@ -45,4 +45,6 @@
     <string name="how">Как работает</string>
     <string name="single">Каждой программе отдельно</string>
     <string name="single_note">Включай, только если кривая ничего не меняет. Работает с плеерами, которые сообщают о музыке</string>
+    <string name="kilohertz">%d кГц</string>
+    <string name="hertz">%d Гц</string>
 </resources>

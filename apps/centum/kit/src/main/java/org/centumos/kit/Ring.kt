@@ -16,7 +16,7 @@ import kotlin.math.sin
  * CentumOS. While something is going on they fill up: with the seconds of a timer, with the pictures of a series, with the
  * seconds of a film.
  */
-class Ring(context: Context, private val ink: Int = context.getColor(R.color.silver)) : View(context) {
+open class Ring(context: Context, private val ink: Int = context.getColor(R.color.silver)) : View(context) {
     /** Take a picture, start to record, stop recording. */
     enum class Look { TAKE, RECORD, STOP }
 

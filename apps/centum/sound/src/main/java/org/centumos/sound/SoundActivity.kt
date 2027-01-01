@@ -213,7 +213,7 @@ class SoundActivity : Activity() {
     }
 
     private fun showBand() = dial.show((Curve.MOST * 4).toInt() + 1, ((profile.gains[curve.band] + Curve.MOST) * 2).toInt(), 6) { i ->
-        getString(R.string.band_gain, CurveView.name(Curve.BANDS[curve.band]), "%+.1f".format(i / 2f - Curve.MOST))
+        getString(R.string.band_gain, CurveView.pitch(this, Curve.BANDS[curve.band]), "%+.1f".format(i / 2f - Curve.MOST))
     }
 
     private fun change(new: Profile) {

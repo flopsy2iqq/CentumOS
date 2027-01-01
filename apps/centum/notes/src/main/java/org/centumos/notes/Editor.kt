@@ -10,6 +10,7 @@ import android.text.Spanned
 import android.text.TextWatcher
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
+import android.text.style.LineHeightSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
@@ -128,6 +129,8 @@ class Editor(context: Context) : EditText(context) {
         if (sign != null) {
             set(SignSpan(sign, indent, if (sign == Marks.OPEN) ink else muted, context.getColor(R.color.page), resources.displayMetrics.density), start, start + 2)
             set(LeadingMarginSpan.Standard(0, indent))
+            // Boxes need room, or a finger ticks the neighbour.
+            if (sign != Marks.DOT) set(LineHeightSpan.Standard(context.dp(34)))
         }
         if (sign == Marks.DONE) {
             set(StrikethroughSpan(), start + 2)

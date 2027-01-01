@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notes</string>
-    <string name="empty">Nothing is written yet. The plus begins a note.</string>
+    <string name="empty">Nothing is written yet.\nThe plus begins a note.</string>
     <string name="nothing_found">Nothing found</string>
     <string name="search">Search</string>
     <string name="new_note">New note</string>

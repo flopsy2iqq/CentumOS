@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Диктофон</string>
-    <string name="empty">Записей пока нет. Круглая кнопка начнёт первую.</string>
+    <string name="empty">Записей пока нет.\nКруглая кнопка начнёт первую.</string>
     <string name="settings">Настройки</string>
     <string name="record">Записать</string>
     <string name="recording">Идёт запись</string>

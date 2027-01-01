@@ -184,10 +184,22 @@ class DrawActivity : Activity() {
             }
         }
 
-        fun bitmap(): Bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
-            Canvas(bitmap).apply {
-                drawColor(PAPER)
-                done?.let { drawBitmap(it, 0f, 0f, null) }
+        /** Only the part of the sheet that is used, so that a small sketch does not fill the whole note. */
+        fun bitmap(): Bitmap {
+            val margin = 20 * density
+            var (top, bottom) = height.toFloat() to 0f
+            under?.let { top = 0f; bottom = width.toFloat() * it.height / it.width }
+            for (stroke in strokes) for (i in 1 until stroke.points.size step 2) {
+                top = minOf(top, stroke.points[i] - stroke.wide * density - margin)
+                bottom = maxOf(bottom, stroke.points[i] + stroke.wide * density + margin)
+            }
+            val first = top.coerceIn(0f, height - 1f).toInt()
+            val last = bottom.coerceIn(first + 1f, height.toFloat()).toInt()
+            return Bitmap.createBitmap(width, last - first, Bitmap.Config.ARGB_8888).also { bitmap ->
+                Canvas(bitmap).apply {
+                    drawColor(PAPER)
+                    done?.let { drawBitmap(it, 0f, -first.toFloat(), null) }
+                }
             }
         }
 

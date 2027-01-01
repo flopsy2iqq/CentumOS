@@ -27,11 +27,8 @@ say "cheese"; enter; enter
 say "Buy%sbefore%ssix"
 shot notes-edit 2
 adb shell input keyevent BACK; sleep 1
-# The box of the first task.
-tap_box() { adb shell input tap 55 "$1"; }
-adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null
-adb pull -q /data/local/tmp/ui.xml "$shots/ui.xml"
-tap_box 285; sleep 2
+# The box of the first task, below the title.
+adb shell input tap 55 262; sleep 2
 shot notes-ticked 1
 words | tee "$shots/words.txt"
 grep -q "☑ milk" "$shots/words.txt" || fail "the box does not tick"
@@ -72,6 +69,6 @@ tap "Two columns"
 shot notes-columns 2
 adb shell cmd uimode night yes
 shot notes-columns-night 2
-tap "Shopping"
+tap "Shopping #home"
 shot notes-edit-night 2
 finish CentumNotes

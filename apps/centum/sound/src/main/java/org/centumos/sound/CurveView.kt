@@ -57,7 +57,7 @@ class CurveView(context: Context) : View(context) {
     private fun y(gain: Float) = middle - gain / SPAN * (lower - upper) / 2
 
     private fun describe() {
-        contentDescription = context.getString(R.string.band, name(Curve.BANDS[band]))
+        contentDescription = context.getString(R.string.band, pitch(context, Curve.BANDS[band]))
         stateDescription = context.getString(R.string.decibels, "%+.1f".format(gains[band]))
     }
 
@@ -147,6 +147,9 @@ class CurveView(context: Context) : View(context) {
         private const val SPAN = 15f
         private val FIRST = Curve.place(26f)
         private val LAST = Curve.place(19000f)
+
+        fun pitch(context: Context, hz: Int): String =
+            if (hz >= 1000) context.getString(R.string.kilohertz, hz / 1000) else context.getString(R.string.hertz, hz)
 
         fun name(hz: Int) = if (hz >= 1000) "${hz / 1000}k" else hz.toString()
     }
