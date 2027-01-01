@@ -17,7 +17,7 @@ echo "$result"
 grep -q "OK (" <<< "$result" || fail "alarms"
 
 echo "== Pages"
-adb shell am start -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR 7 --ei android.intent.extra.alarm.MINUTES 30 --es android.intent.extra.alarm.MESSAGE Work --ez android.intent.extra.alarm.SKIP_UI true > /dev/null; sleep 1
+adb shell am start -n $app/.AskActivity -a android.intent.action.SET_ALARM --ei android.intent.extra.alarm.HOUR 7 --ei android.intent.extra.alarm.MINUTES 30 --es android.intent.extra.alarm.MESSAGE Work --ez android.intent.extra.alarm.SKIP_UI true > /dev/null; sleep 1
 adb shell am start -W -n $app/.ClockActivity > /dev/null; sleep 1
 tap "New alarm"; sleep 2
 shot clock-new 1
@@ -53,7 +53,7 @@ shot clock-shade 2
 adb shell cmd statusbar collapse
 
 echo "== Ringing on a dark screen"
-adb shell am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 6 --es android.intent.extra.alarm.MESSAGE Tea --ez android.intent.extra.alarm.SKIP_UI true > /dev/null
+adb shell am start -n $app/.AskActivity -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 6 --es android.intent.extra.alarm.MESSAGE Tea --ez android.intent.extra.alarm.SKIP_UI true > /dev/null
 adb shell input keyevent SLEEP
 sleep 9
 adb shell dumpsys power | grep -E 'mWakefulness=' || true

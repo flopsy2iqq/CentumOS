@@ -44,7 +44,11 @@ data class Tags(val words: String? = null, /** In decibels. */ val gain: Float? 
                 val from = at + 10
                 if (long <= 0 || from + long > body.size) break
                 if (name == "USLT") words = text(body, from, from + long, skip = 3)?.second
-                if (name == "TXXX") text(body, from, from + long, skip = 0)?.let { (title, value) -> if (title.equals("REPLAYGAIN_TRACK_GAIN", true)) gain = gain(value) }
+                if (name == "TXXX") text(body, from, from + long, skip = 0)?.let { (title, value) -> 
+                    if (title.equals("REPLAYGAIN_TRACK_GAIN", true)) gain = gain(value)
+                    // Some programs put the words here, for example "lyrics-eng".
+                    if (words == null && (title.startsWith("lyrics", true) || title.equals("UNSYNCEDLYRICS", true))) words = value
+                }
                 at = from + long
             }
             return Tags(words?.trim()?.ifEmpty { null }, gain)

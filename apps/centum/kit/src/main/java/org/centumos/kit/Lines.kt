@@ -1,4 +1,4 @@
-package org.centumos.music
+package org.centumos.kit
 
 import android.content.Context
 import android.graphics.Canvas
@@ -12,10 +12,10 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 /** The place in a song as a hundred thin lines. Around the hand they rise. A finger moves the hand. */
-class Lines(context: Context) : View(context) {
+class Lines(context: Context, ink: Int = context.getColor(R.color.text)) : View(context) {
     var onSeek: (Float) -> Unit = {}
     private val density = resources.displayMetrics.density
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.text); strokeCap = Paint.Cap.ROUND; strokeWidth = 1.5f * density }
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; strokeCap = Paint.Cap.ROUND; strokeWidth = 1.5f * density }
     private var seed = 0L
     private var held: Float? = null
 

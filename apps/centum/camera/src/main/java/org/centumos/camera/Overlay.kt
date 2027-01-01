@@ -72,12 +72,12 @@ class Overlay(context: Context) : View(context) {
 
     private fun drawShade(canvas: Canvas, w: Float, h: Float) {
         if (shadeTop > 0) {
-            dark.shader = LinearGradient(0f, 0f, 0f, shadeTop + 24 * density, 0xA6000000.toInt(), 0, Shader.TileMode.CLAMP)
+            dark.shader = LinearGradient(0f, 0f, 0f, shadeTop + 24 * density, 0xD0000000.toInt(), 0, Shader.TileMode.CLAMP)
             canvas.drawRect(0f, 0f, w, shadeTop + 24 * density, dark)
         }
         if (shadeBottom > 0) {
             val from = h - shadeBottom - 40 * density
-            dark.shader = LinearGradient(0f, from, 0f, h - shadeBottom + 12 * density, 0, 0xB3000000.toInt(), Shader.TileMode.CLAMP)
+            dark.shader = LinearGradient(0f, from, 0f, h - shadeBottom + 12 * density, 0, 0xD6000000.toInt(), Shader.TileMode.CLAMP)
             canvas.drawRect(0f, from, w, h, dark)
         }
     }
@@ -219,7 +219,9 @@ class Overlay(context: Context) : View(context) {
         val tall = 40 * density
         // The upper right corner: the upper left one may be damaged.
         val left = w - wide - 14 * density
-        val bottom = 14 * density + tall
+        // In a long picture the buttons stand where the corner is.
+        val top = if (shadeTop > 0) shadeTop + 4 * density else 6 * density
+        val bottom = top + 8 * density + tall
         curve.reset()
         curve.moveTo(left, bottom)
         values.forEachIndexed { i, value -> curve.lineTo(left + wide * i / (values.size - 1), bottom - tall * value) }
@@ -227,7 +229,7 @@ class Overlay(context: Context) : View(context) {
         curve.close()
         dark.shader = null
         dark.color = 0x73000000
-        canvas.drawRoundRect(left - 8 * density, 6 * density, left + wide + 8 * density, bottom + 8 * density, 12 * density, 12 * density, dark)
+        canvas.drawRoundRect(left - 8 * density, top, left + wide + 8 * density, bottom + 8 * density, 12 * density, 12 * density, dark)
         dark.color = -0x1000000
         fill.alpha = 0xD0
         canvas.drawPath(curve, fill)

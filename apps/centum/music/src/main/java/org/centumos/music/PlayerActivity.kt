@@ -23,6 +23,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import org.centumos.kit.ButtonRole
+import org.centumos.kit.Lines
 import org.centumos.kit.Pictures
 import org.centumos.kit.Rows
 import org.centumos.kit.column

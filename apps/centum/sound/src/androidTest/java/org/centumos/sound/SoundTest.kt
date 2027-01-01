@@ -40,8 +40,11 @@ class SoundTest {
     @Test fun theCurveChangesTheSound() {
         assertTrue("no effect library", Tuner.possible())
         val track = tone(1000)
-        // The effect comes first, so that the meter hears its result.
-        val tuner = Tuner(0)
+        // On the sound of the whole phone the meter listens before the curve, so here the curve works on the tone alone.
+        val whole = Tuner(0)
+        assertTrue("the effect is refused for the whole phone", whole.apply(Profile()))
+        whole.close()
+        val tuner = Tuner(track.audioSessionId)
         assertTrue("the effect is refused", tuner.apply(Profile()))
         val meter = Visualizer(0).apply { measurementMode = Visualizer.MEASUREMENT_MODE_PEAK_RMS; enabled = true }
         try {

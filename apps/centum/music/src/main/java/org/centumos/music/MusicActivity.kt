@@ -118,7 +118,7 @@ class MusicActivity : Activity() {
         row.addView(icon(R.drawable.ic_next, R.string.next) { player.forward() })
         bar.addView(row, wide())
         barPlace = View(this).apply { setBackgroundColor(getColor(R.color.text)); pivotX = 0f; scaleX = 0f }
-        bar.addView(barPlace, wide(dp(2)))
+        bar.addView(barPlace, wide(dp(2)).apply { setMargins(dp(22), 0, dp(22), 0) })
         return bar
     }
 

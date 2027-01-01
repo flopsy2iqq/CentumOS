@@ -35,6 +35,7 @@ shot music-bar 1
 adb shell input tap 300 1310; sleep 2
 shot music-player 1
 tap "Words"; sleep 2
+adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null; adb shell grep -q "The.second.line" /data/local/tmp/ui.xml || fail "the words are not there"
 shot music-words 1
 tap "What comes next"; sleep 1
 shot music-coming 1

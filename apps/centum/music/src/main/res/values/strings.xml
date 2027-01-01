@@ -16,7 +16,7 @@
     <string name="pause">Pause</string>
     <string name="next">Next</string>
     <string name="previous">Previous</string>
-    <string name="mix">Mixed</string>
+    <string name="mix">Shuffle</string>
     <string name="repeat">Repeat</string>
     <string name="repeat_off">Repeat: off</string>
     <string name="repeat_all">Repeat: all</string>

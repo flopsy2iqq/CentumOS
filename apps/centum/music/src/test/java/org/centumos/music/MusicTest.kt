@@ -67,6 +67,8 @@ class MusicTest {
         val words = byteArrayOf(3) + "rus".toByteArray() + byteArrayOf(0) + "Привет\nмир".toByteArray()
         val gain = byteArrayOf(0) + "replaygain_track_gain".toByteArray() + byteArrayOf(0) + "-7.25 dB".toByteArray()
         assertEquals(Tags("Привет\nмир", -7.25f), Tags.read(id3(frame("TIT2", byteArrayOf(3, 65)), frame("USLT", words), frame("TXXX", gain)).inputStream()))
+        val other = byteArrayOf(0) + "lyrics-eng".toByteArray() + byteArrayOf(0) + "La".toByteArray()
+        assertEquals("La", Tags.read(id3(frame("TXXX", other)).inputStream()).words)
         val wide = byteArrayOf(1) + "eng".toByteArray() + byteArrayOf(-1, -2, 0, 0) + "Hé".toByteArray(Charsets.UTF_16)
         assertEquals("Hé", Tags.read(id3(frame("USLT", wide)).inputStream()).words)
     }

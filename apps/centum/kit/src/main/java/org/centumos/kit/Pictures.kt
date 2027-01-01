@@ -20,8 +20,12 @@ class Pictures(megabytes: Int = 16, threads: Int = 2) {
     fun into(view: ImageView, key: String, empty: Int = 0, load: () -> Bitmap?) {
         view.setTag(R.id.picture, key)
         val known = cache.get(key)
-        if (known != null) return view.setImageBitmap(known)
-        if (empty == 0) view.setImageDrawable(null) else view.setImageResource(empty)
+        if (known != null) return put(view, known)
+        if (empty == 0) view.setImageDrawable(null) else {
+            view.scaleType = ImageView.ScaleType.CENTER
+            view.imageTintList = view.context.getColorStateList(R.color.muted)
+            view.setImageResource(empty)
+        }
         try {
             workers.execute {
                 if (view.getTag(R.id.picture) != key) return@execute
@@ -32,11 +36,17 @@ class Pictures(megabytes: Int = 16, threads: Int = 2) {
                     null
                 } ?: return@execute
                 cache.put(key, picture)
-                main.post { if (view.getTag(R.id.picture) == key) view.setImageBitmap(picture) }
+                main.post { if (view.getTag(R.id.picture) == key) put(view, picture) }
             }
         } catch (_: RejectedExecutionException) {
             // The page is closing.
         }
+    }
+
+    private fun put(view: ImageView, picture: Bitmap) {
+        view.imageTintList = null
+        view.scaleType = ImageView.ScaleType.CENTER_CROP
+        view.setImageBitmap(picture)
     }
 
     fun forget() = cache.evictAll()

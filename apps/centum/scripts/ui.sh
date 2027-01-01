@@ -8,7 +8,9 @@ tap() {
     local at
     at=$(python3 - "$shots/ui.xml" "$1" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
-for node in ET.parse(sys.argv[1]).iter("node"):
+# A field where the same word was just typed is not what is meant.
+nodes = sorted(ET.parse(sys.argv[1]).iter("node"), key=lambda node: node.get("class") == "android.widget.EditText")
+for node in nodes:
     if sys.argv[2] in (node.get("text"), node.get("content-desc")):
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
         print((x1 + x2) // 2, (y1 + y2) // 2)

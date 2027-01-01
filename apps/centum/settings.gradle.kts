@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Centum"
-include(":app", ":bar", ":pluginapi", ":kit", ":camera", ":sound", ":recorder", ":notes", ":clock", ":calculator", ":music")
+include(":app", ":bar", ":pluginapi", ":kit", ":camera", ":sound", ":recorder", ":notes", ":clock", ":calculator", ":music", ":gallery")

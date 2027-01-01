@@ -200,7 +200,7 @@ class NotesActivity : Activity() {
             background = pressable(getColor(R.color.card), 20)
             setPadding(dp(16), dp(14), dp(16), dp(12))
             gravity = Gravity.TOP
-            layoutParams = AbsListView.LayoutParams(MATCH_PARENT, dp(if (two) 168 else 112))
+            layoutParams = AbsListView.LayoutParams(MATCH_PARENT, if (two) dp(168) else WRAP_CONTENT)
             accessibilityDelegate = ButtonRole
         }
         val words = column()
@@ -218,7 +218,7 @@ class NotesActivity : Activity() {
             ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(3), 0, 0)
         }
-        words.addView(preview, wide(0).apply { weight = 1f })
+        words.addView(preview, if (two) wide(0).apply { weight = 1f } else wide())
         val picture = ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             background = shape(getColor(R.color.track), 12)
@@ -229,8 +229,8 @@ class NotesActivity : Activity() {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
-        words.addView(foot, wide())
-        row.addView(words, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+        words.addView(foot, wide(top = if (two) 0 else dp(8)))
+        row.addView(words, LinearLayout.LayoutParams(0, if (two) MATCH_PARENT else WRAP_CONTENT, 1f))
         if (!two) row.addView(picture, LinearLayout.LayoutParams(dp(76), dp(76)).apply { marginStart = dp(12); gravity = Gravity.CENTER_VERTICAL })
         row.tag = Cell(title, preview, foot, picture, marks)
         return row
@@ -241,6 +241,7 @@ class NotesActivity : Activity() {
         val heads = Marks.title(note.text)
         cell.title.text = heads.ifEmpty { getString(if (note.files.any(Kind::voice)) R.string.voice_note else R.string.no_title) }
         cell.preview.text = if (note.locked) getString(R.string.locked_note) else Marks.preview(note.text)
+        cell.preview.visibility = if (grid.numColumns != 2 && cell.preview.text.isBlank()) View.GONE else View.VISIBLE
         val (done, tasks) = Marks.tasks(note.text)
         cell.foot.text = listOfNotNull(
             EditActivity.date(this, if (inTrash) note.trashed else note.changed),

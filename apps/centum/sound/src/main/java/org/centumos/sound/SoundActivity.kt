@@ -199,7 +199,7 @@ class SoundActivity : Activity() {
             val part = (i - 20) * 5
             if (part == 0) getString(R.string.middle) else getString(if (part < 0) R.string.left else R.string.right, Math.abs(part))
         }
-        boost.show(13, profile.boost, 3) { getString(R.string.decibels, "+$it") }
+        boost.show(13, profile.boost, 3) { getString(R.string.decibels, if (it == 0) "0" else "+$it") }
         bind()
         showBand()
         check()

@@ -1,0 +1,106 @@
+app_name	Gallery	Галерея
+album	Edited	Правленые
+pictures	Pictures	Снимки
+picture	Picture	Снимок
+albums	Albums	Альбомы
+tidy	Tidy up	Уборка
+today	Today	Сегодня
+yesterday	Yesterday	Вчера
+empty	There are no pictures on this phone	На телефоне нет снимков
+no_permission	The app may not see the pictures. Allow it in the settings of the phone	Программе не видно снимков. Разреши это в настройках телефона
+send	Send	Отправить
+send_all	Send the whole album	Отправить весь альбом
+send_bare	Send without the place and the data	Отправить без места и данных
+love	Love	Любимый
+not_love	Not loved any more	Больше не любимый
+delete	Delete	Удалить
+delete_these	Delete %1$d, %2$s	Удалить %1$d, %2$s
+more	More	Ещё
+cancel	Cancel	Отмена
+chosen	Chosen: %1$d, %2$s	Выбрано: %1$d, %2$s
+choose_all	Choose all	Выбрать все
+move	Move to an album	В другой альбом
+new_album	New album	Новый альбом
+name	Name	Название
+save	Save	Сохранить
+pdf	Make a PDF	Сделать PDF
+pdf_works	Making a PDF	Делаю PDF
+pdf_saved	Saved in Documents: %s	Сохранено в Documents: %s
+not_in_feed	%d, not among the pictures	%d, вне снимков
+out_of_feed	Do not show among the pictures	Не показывать среди снимков
+into_feed	Show among the pictures	Показывать среди снимков
+library_size	Pictures: %1$d. Films: %2$d. Together %3$s	Снимков: %1$d. Видео: %2$d. Всего %3$s
+pile_size	%1$d, %2$s	%1$d, %2$s
+alike	Pictures that look the same	Одинаковые снимки
+alike_note	Finds copies and series, and keeps the best one	Найдёт копии и серии, лучший оставит
+alike_hint	The first one of each group stays. Hold a picture to look at it	Первый в каждой группе останется. Удержи снимок, чтобы рассмотреть
+group	Alike: %d	Похожих: %d
+large	Large files	Большие файлы
+large_note	Larger than 20 MB, the largest ones first	Больше 20 МБ, самые большие впереди
+screens	Old screenshots	Старые снимки экрана
+screens_note	Older than 30 days and not loved	Старше 30 дней и не любимые
+trash	Bin	Корзина
+trash_note	Android erases its content after 30 days	Android стирает содержимое через 30 дней
+nothing_here	Nothing to tidy up here	Убирать нечего
+looking	Looking at %d pictures. This happens only once	Смотрю снимки: %d. Так только в первый раз
+restore	Put back	Вернуть
+erase	Erase	Стереть
+erase_these	Erase for ever: %1$d, %2$s	Стереть навсегда: %1$d, %2$s
+without_asking	Delete without a question	Удалять без вопроса
+without_asking_note	Android asks about every deletion until you allow this	Android спрашивает о каждом удалении, пока не разрешишь
+edit	Edit	Править
+about	About this picture	Об этом снимке
+seconds	%s s	%s с
+millimetres	%s mm	%s мм
+on_map	On the map	На карте
+use_as	Use as wallpaper or photo	Поставить на обои или контакт
+open_with	Open with	Открыть в
+faster	Speed	Скорость
+play	Play	Смотреть
+pause	Pause	Пауза
+place	Place in the film	Место в видео
+sound	Sound	Звук
+sound_on	Switch the sound on	Включить звук
+sound_off	Switch the sound off	Выключить звук
+film_at	The film stands at %s	Видео стоит на %s
+cut_from	Save from here to the end	Сохранить отсюда до конца
+cut_to	Save from the start to here	Сохранить с начала досюда
+frame	Save this moment as a picture	Сохранить этот миг снимком
+without_sound	Save without the sound	Сохранить без звука
+part	part	часть
+cutting	Cutting	Режу
+part_saved	Saved beside the film	Сохранено рядом с видео
+frame_saved	The picture is saved	Снимок сохранён
+not_played	This film does not play	Это видео не играет
+not_opened	This picture does not open	Этот снимок не открылся
+not_saved	It was not saved	Не сохранилось
+not_moved	Some pictures did not move	Часть снимков не перенеслась
+not_all	Films and broken files are left out	Видео и битые файлы пропущены
+no_app	There is no app for this	Для этого нет программы
+cut	Frame	Кадр
+light	Light	Свет
+draw	Draw	Рисовать
+turn	Turn	Повернуть
+mirror	Mirror	Отразить
+free	Free	Свободно
+auto	By itself	Само
+contrast	Contrast	Контраст
+shadows	Shadows	Тени
+highlights	Bright parts	Светлое
+warmth	Warmth	Тепло
+colour	Colour	Цвет
+hide_it	Hide	Скрыть
+red	Red	Красный
+yellow	Yellow	Жёлтый
+white	White	Белый
+black	Black	Чёрный
+hide_note	Draw over a name, a number or a face	Проведи по имени, номеру или лицу
+draw_note	Draw with a finger	Рисуй пальцем
+undo	Undo	Отменить
+save_copy	Save a copy	Сохранить копию
+saving	Saving	Сохраняю
+copy_saved	The copy is saved. The first picture stays as it was	Копия сохранена. Исходный снимок прежний
+edited	edited	правка
+leave	Leave without saving?	Выйти без сохранения?
+leave_yes	Leave	Выйти
+stay	Stay	Остаться
