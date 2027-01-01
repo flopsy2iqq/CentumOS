@@ -80,17 +80,17 @@ class PagesTest {
     }
 
     @Test fun wifiGoesAndComes() {
-        wait("no network") { Wifi.read().name != null }
-        val air = Wifi.read(scan = true)
+        wait("no network") { Wifi.read()!!.name != null }
+        val air = Wifi.read(scan = true)!!
         Log.i("CentumTest", "networks: ${air.networks}")
         val here = air.networks.first { it.here }
         assertNotNull(here.id)
         assertTrue(Wifi.switch(false).ok)
-        wait("does not go off") { !Wifi.read().on }
+        wait("does not go off") { !Wifi.read()!!.on }
         assertTrue(Wifi.switch(true).ok)
-        wait("does not come back", 40) { Wifi.read().name == here.name }
+        wait("does not come back", 40) { Wifi.read()!!.name == here.name }
         val output = Wifi.connect(here.id!!)
         assertTrue(output.text, output.ok)
-        wait("does not connect again", 40) { Wifi.read().name == here.name }
+        wait("does not connect again", 40) { Wifi.read()!!.name == here.name }
     }
 }

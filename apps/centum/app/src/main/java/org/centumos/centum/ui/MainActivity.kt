@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.view.View
 import android.view.inputmethod.InputMethodManager
@@ -89,7 +90,10 @@ class MainActivity : Activity() {
             rows.bind()
             tell()
         }
-        centum.background({ Wifi.read() }) { air -> links["wifi"]?.tell(if (!air.on) getString(R.string.is_off) else air.name ?: getString(R.string.not_connected)) }
+        centum.background({ Wifi.read() }) { air ->
+            val on = air?.on ?: (Settings.Global.getInt(contentResolver, Settings.Global.WIFI_ON, 0) != 0)
+            links["wifi"]?.tell(if (!on) getString(R.string.is_off) else if (air == null) getString(R.string.is_on) else air.name ?: getString(R.string.not_connected))
+        }
         // The names of all apps take the longest, so they come last.
         if (programs.isEmpty()) centum.background({ Programs.read(this) }) {
             programs = it

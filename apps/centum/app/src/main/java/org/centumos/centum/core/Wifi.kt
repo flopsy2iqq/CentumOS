@@ -15,9 +15,8 @@ class Air(val on: Boolean, val name: String?, val level: Int?, val speed: Int?, 
 object Wifi {
     private const val MARK = "centum-part"
 
-    fun read(scan: Boolean = false): Air = parse(
-        RootShell.run(listOf(if (scan) "cmd wifi start-scan > /dev/null || true; sleep 2" else "true", "cmd wifi status || true", "echo $MARK", "cmd wifi list-scan-results || true", "echo $MARK", "cmd wifi list-networks || true")).text,
-    )
+    /** Nothing without root: then only Android's own page can tell. */
+    fun read(scan: Boolean = false): Air? = RootShell.run(listOf(if (scan) "cmd wifi start-scan > /dev/null || true; sleep 2" else "true", "cmd wifi status || true", "echo $MARK", "cmd wifi list-scan-results || true", "echo $MARK", "cmd wifi list-networks || true")).text.takeIf { MARK in it }?.let(::parse)
 
     fun parse(text: String): Air {
         val (status, air, known) = (text.split(Regex("(?m)^$MARK$")) + listOf("", "")).take(3)

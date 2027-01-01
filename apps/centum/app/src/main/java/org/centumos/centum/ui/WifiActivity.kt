@@ -54,7 +54,12 @@ class WifiActivity : Activity() {
         super.onPause()
     }
 
-    private fun load(scan: Boolean) = centum.background({ Wifi.read(scan) }) { if (!isDestroyed) fill(it) }
+    private fun load(scan: Boolean) = centum.background({ Wifi.read(scan) }) {
+        if (isDestroyed) return@background
+        if (it != null) return@background fill(it)
+        open(Intent(Settings.ACTION_WIFI_SETTINGS))
+        finish()
+    }
 
     private fun fill(air: Air?) {
         body.removeAllViews()
@@ -126,7 +131,7 @@ class WifiActivity : Activity() {
             val output = work()
             var air = Wifi.read()
             for (i in 1..10) {
-                if (!output.ok || (if (name == null) i > 2 else air.name == name)) break
+                if (!output.ok || (if (name == null) i > 2 else air?.name == name)) break
                 Thread.sleep(800)
                 air = Wifi.read()
             }
@@ -134,7 +139,7 @@ class WifiActivity : Activity() {
         }) { (output, air) ->
             busy = null
             if (isDestroyed) return@background
-            if (!output.ok || "failed" in output.text.lowercase() || name != null && air.name != name) Toast.makeText(this, getString(R.string.failed, output.text.trim().take(160).ifEmpty { getString(R.string.not_connected) }), Toast.LENGTH_LONG).show()
+            if (!output.ok || "failed" in output.text.lowercase() || name != null && air?.name != name) Toast.makeText(this, getString(R.string.failed, output.text.trim().take(160).ifEmpty { getString(R.string.not_connected) }), Toast.LENGTH_LONG).show()
             fill(air)
         }
     }

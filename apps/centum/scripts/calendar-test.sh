@@ -44,7 +44,7 @@ tap "Remind"; shot calendar-remind 1
 adb shell input keyevent BACK; sleep 1
 adb shell input keyevent BACK; sleep 1
 tap "Swimming"; sleep 2; tap "Delete"; shot calendar-delete 1
-adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 1
+adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 adb shell cmd uimode night yes; sleep 2
 for page in Month Week List; do tap "$page"; shot "calendar-${page,,}-night" 2; done
 finish CentumCalendar

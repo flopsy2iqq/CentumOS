@@ -116,6 +116,7 @@ sleep 3
 shot gallery-film-alone 0
 adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null; adb shell cat /data/local/tmp/ui.xml | grep -q 'content-desc="Edit"' && fail "the bars stay over the film"
 adb shell cmd uimode night yes
+adb shell am force-stop $app
 adb shell am start -n $app/.GalleryActivity > /dev/null
 shot gallery-night 3
 tap "Tidy up"; shot gallery-tidy-night 2
