@@ -169,7 +169,10 @@ class PackActivity : Activity() {
 
     @Deprecated("The replacement needs a library, and this app has none")
     override fun onBackPressed() {
-        if (here.isEmpty()) return @Suppress("DEPRECATION") super.onBackPressed()
+        if (here.isEmpty()) {
+            @Suppress("DEPRECATION")
+            return super.onBackPressed()
+        }
         here = here.trimEnd('/').substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" }
         fill()
     }
@@ -266,7 +269,10 @@ class TextActivity : Activity() {
 
     @Deprecated("The replacement needs a library, and this app has none")
     override fun onBackPressed() {
-        if (save.visibility != View.VISIBLE) return @Suppress("DEPRECATION") super.onBackPressed()
+        if (save.visibility != View.VISIBLE) {
+            @Suppress("DEPRECATION")
+            return super.onBackPressed()
+        }
         AlertDialog.Builder(this).setMessage(R.string.save_question).setPositiveButton(R.string.save) { _, _ -> save(); if (save.visibility != View.VISIBLE) finish() }.setNegativeButton(R.string.leave) { _, _ -> finish() }.show()
     }
 

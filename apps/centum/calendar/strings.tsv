@@ -1,0 +1,75 @@
+app_name	Calendar	Календарь
+month	Month	Месяц
+week	Week	Неделя
+list	List	Список
+coming	Coming up	Впереди
+one_day	Day	День
+three_days	3 days	3 дня
+seven_days	Week	Неделя
+today	Today	Сегодня
+tomorrow	Tomorrow	Завтра
+calendars	Calendars	Календари
+no_calendars	There is no calendar yet. Add a Google account in the settings of the phone, or make one that stays here	Календарей ещё нет. Добавь аккаунт Google в настройках телефона или заведи свой, только на телефоне
+make_own	One of my own	Завести свой
+own_calendar	On this phone	На телефоне
+no_permission	The app may not see the calendar. Allow it in the settings of the phone	Программе не видно календаря. Разреши это в настройках телефона
+free	Nothing is planned	Ничего не намечено
+nothing_planned	Nothing is planned	Ничего не намечено
+search	Search	Поиск
+quick_hint	Dentist tomorrow at 15:30	Врач завтра в 15:30
+new_event	New event	Новое событие
+all_day	All day	Весь день
+saved	Saved	Сохранено
+not_saved	The calendar did not take it	Календарь не принял
+no_title	Without a name	Без названия
+title	What	Что
+place	Where	Где
+note	Note	Заметка
+on_map	On the map	На карте
+starts	Starts	Начало
+ends	Ends	Конец
+again	Repeat	Повтор
+remind	Remind	Напомнить
+no_reminder	No	Нет
+calendar	Calendar	Календарь
+book_stays	A saved event stays in its calendar	Сохранённое событие остаётся в своём календаре
+busy	I am busy then	В это время занят
+never	Never	Нет
+every_day	Every day	Каждый день
+every_workday	Monday to Friday	С понедельника по пятницу
+every_week	Every week	Каждую неделю
+every_two_weeks	Every two weeks	Раз в две недели
+every_month	Every month	Каждый месяц
+every_year	Every year	Каждый год
+other_rule	By an own rule	По особому правилу
+often_until	%1$s until %2$s	%1$s до %2$s
+how_long	For how long	До каких пор
+for_ever	Always	Всегда
+until_day	Until a day	До дня
+at_start	At the start	В начале
+at_midnight	At midnight	В полночь
+day_before_at	%1$d days before at %2$s	За %1$d дн. в %2$s
+*minutes	One minute before|%d minutes before	За %d минуту|За %d минуты|За %d минут|За %d минуты
+*hours	One hour before|%d hours before	За %d час|За %d часа|За %d часов|За %d часа
+*days	One day before|%d days before	За %d день|За %d дня|За %d дней|За %d дня
+*weeks	One week before|%d weeks before	За %d неделю|За %d недели|За %d недель|За %d недели
+yes	Yes	Да
+maybe	Maybe	Может быть
+no	No	Нет
+answered	The answer goes out with the next sync	Ответ уйдёт при обмене с аккаунтом
+change	Change	Изменить
+only_this	Only this one	Только это
+this_and_following	This one and the following	Это и следующие
+all_of_them	All of them	Все
+delete	Delete	Удалить
+delete_event	Delete the event?	Удалить событие?
+cancel	Cancel	Отмена
+send	Send	Отправить
+save	Save	Сохранить
+ready	Done	Готово
+gone	This event is gone	Этого события больше нет
+no_app	There is no app for this	Для этого нет программы
+save_question	Save the changes?	Сохранить правки?
+leave	Do not save	Не сохранять
+reminders	Reminders	Напоминания
+later	In 10 minutes	Через 10 минут
