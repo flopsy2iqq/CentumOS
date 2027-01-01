@@ -87,9 +87,11 @@ adb shell input tap 120 250
 shot gallery-view 3
 adb shell input swipe 600 800 100 800 200
 shot gallery-view-next 2
-adb shell input tap 360 800; adb shell input tap 360 800
+# Android takes two taps for one when less than 40 ms or more than 300 ms lie between them.
+twice() { adb shell "input tap $1 $2; sleep 0.12; input tap $1 $2"; }
+twice 360 800
 shot gallery-zoomed 2
-adb shell input tap 360 800; adb shell input tap 360 800; sleep 1
+twice 360 800; sleep 1
 tap "About this picture"
 shot gallery-about 2
 adb shell input keyevent BACK; sleep 1

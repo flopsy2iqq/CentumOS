@@ -163,8 +163,26 @@ adb shell am force-stop com.android.launcher3
 clock dial; icons e00c0d10 ffe6e8ec; wall 3; shot home-dial
 clock quiet; icons ffdfe2e7 ff121317; adb shell cmd overlay disable --user 0 com.android.shell:centum_shape; adb shell am force-stop com.android.launcher3
 wall 1; shot home-quiet
+echo "== All apps"
+launcher() { adb shell dumpsys activity com.android.launcher3 | grep -oE 'm(Current)?(Stable)?State:[A-Za-z]+' | sort -u | tr '\n' ' '; }
+echo "At home: $(launcher)"
 adb shell input swipe 360 1300 360 400 200
 shot all-apps 3
+echo "After a push up: $(launcher)"
+case "$(launcher)" in *AllApps*) ;; *)
+    echo "FAILED: a push up does not open all apps"; failed=1
+    for way in "360 1100 360 300 500" "560 900 560 200 300" "360 1595 360 500 300"; do
+        adb shell input keyevent HOME; sleep 2
+        adb shell input swipe $way; sleep 2
+        echo "After $way: $(launcher)"
+    done
+    adb shell input keyevent HOME; sleep 2
+    adb shell input keyevent 284; sleep 2
+    echo "After the key: $(launcher)"
+    shot all-apps-key 1
+    adb shell dumpsys activity com.android.launcher3 | head -n 60
+    adb logcat -d | grep -iE "launcher|AndroidRuntime" | tail -n 60 ;;
+esac
 adb shell am start -W -a android.settings.SETTINGS > /dev/null
 sleep 4
 adb exec-out screencap -p > "$shots/system-settings.png"
