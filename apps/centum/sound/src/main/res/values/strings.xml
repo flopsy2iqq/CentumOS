@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sound</string>
+    <string name="works">The sound follows your curve</string>
+    <string name="turn_off">Turn off</string>
+    <string name="out_speaker">Speaker</string>
+    <string name="out_wired">Headphones with a wire</string>
+    <string name="out_usb">USB headphones</string>
+    <string name="out_bluetooth" translatable="false">Bluetooth</string>
+    <string name="out_other">Other output</string>
+    <string name="outputs">Where the sound comes out</string>
+    <string name="copy_here">Copy from…</string>
+    <string name="copy_from">Take the sound from</string>
+    <string name="now">Plays here now</string>
+    <string name="not_now">Saved for later, plays elsewhere now</string>
+    <string name="is_off">Off</string>
+    <string name="refused">The phone refused. Another equalizer may be on</string>
+    <string name="impossible">This phone has no sound effects</string>
+    <string name="band">Pitch %s Hz</string>
+    <string name="decibels">%s dB</string>
+    <string name="band_gain">%1$s Hz   %2$s dB</string>
+    <string name="flat">Flat</string>
+    <string name="curves">Curves</string>
+    <string name="save_curve">Save this curve</string>
+    <string name="name">Name</string>
+    <string name="save">Save</string>
+    <string name="use">Use</string>
+    <string name="delete">Delete</string>
+    <string name="more">Loudness</string>
+    <string name="balance">Balance</string>
+    <string name="middle">Middle</string>
+    <string name="left">Left %d%%</string>
+    <string name="right">Right %d%%</string>
+    <string name="boost">Louder</string>
+    <string name="boost_note">Beyond the usual limit. Peaks are held back, so nothing crackles</string>
+    <string name="night">Even loudness</string>
+    <string name="night_note">Whispers are louder, shouts are quieter</string>
+    <string name="correction">Headphone correction</string>
+    <string name="correction_note">A file of the AutoEq project for your model</string>
+    <string name="none">None</string>
+    <string name="own">Own</string>
+    <string name="from_file">From a file</string>
+    <string name="from_clipboard">From the clipboard</string>
+    <string name="no_correction">Remove</string>
+    <string name="no_curve">There is no AutoEq curve in this text</string>
+    <string name="how">How it works</string>
+    <string name="single">For every app by itself</string>
+    <string name="single_note">Turn on only if the curve changes nothing. Works with players that announce their music</string>
+</resources>

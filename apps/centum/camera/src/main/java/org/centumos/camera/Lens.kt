@@ -80,7 +80,7 @@ class Lens(val id: String, val info: CameraCharacteristics) {
     }
 
     fun photo(format: Int, ratio: Ratio): Frame {
-        val sizes = (map.getOutputSizes(format).orEmpty() + map.getHighResolutionOutputSizes(format).orEmpty()).toList()
+        val sizes = map.getOutputSizes(format)?.toList().orEmpty() + map.getHighResolutionOutputSizes(format)?.toList().orEmpty()
         return frame(sizes, ratio.value)
     }
 

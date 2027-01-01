@@ -2,29 +2,10 @@
 # Takes pictures and films with the cameras of the emulator and checks the files.
 # Usage: APKS=<folder with the APKs> bash scripts/camera-test.sh <folder for screenshots>
 . "$(dirname "$0")/emulator-prepare.sh"
-
-failed=0
-fail() { echo "FAILED: $1"; failed=1; }
+. "$(dirname "$0")/ui.sh"
 app=org.centumos.camera
 dir=/sdcard/DCIM/Camera
 count() { adb shell "ls $dir 2> /dev/null | grep -c '$1'" | tr -d '\r' || true; }
-# Taps the thing with this text or description.
-tap() {
-    adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null
-    adb pull -q /data/local/tmp/ui.xml "$shots/ui.xml"
-    local at
-    at=$(python3 - "$shots/ui.xml" "$1" <<'PY'
-import re, sys, xml.etree.ElementTree as ET
-for node in ET.parse(sys.argv[1]).iter("node"):
-    if sys.argv[2] in (node.get("text"), node.get("content-desc")):
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-        print((x1 + x2) // 2, (y1 + y2) // 2)
-        break
-PY
-)
-    [ -n "$at" ] || { fail "there is no \"$1\""; return 0; }
-    adb shell input tap $at
-}
 take() { adb shell input keyevent CAMERA; }
 
 adb install -r -g "$APKS/camera-debug.apk"
@@ -123,8 +104,5 @@ for film in "$shots"/files/Camera/*.mp4; do
     ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of csv "$film" || fail "a film is broken"
 done
 
-echo "== Log"
-adb logcat -d -s CentumCamera:V AndroidRuntime:E | tail -n 60
-adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" && fail "errors in the log"
 adb shell dumpsys meminfo $app | grep -E 'TOTAL PSS|Native Heap|Java Heap' | head -n 4 || true
-exit "$failed"
+finish CentumCamera

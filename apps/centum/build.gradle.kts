@@ -9,7 +9,7 @@ plugins {
 }
 
 // What the apps of the set have in common. Centum itself and its part for SystemUI have their own files.
-val set = setOf("camera")
+val set = setOf("camera", "sound")
 
 subprojects {
     if (name !in set) return@subprojects
@@ -23,6 +23,7 @@ subprojects {
                 targetSdk = 35
                 versionCode = 1
                 versionName = "0.1"
+                testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             }
             buildTypes {
                 release {

@@ -85,7 +85,7 @@ class Saver(private val context: Context) {
                 tags.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, now)
                 tags.setAttribute(ExifInterface.TAG_MAKE, Build.MANUFACTURER)
                 tags.setAttribute(ExifInterface.TAG_MODEL, Build.MODEL)
-                result?.get(CaptureResult.SENSOR_SENSITIVITY)?.let { tags.setAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY, it.toString()) }
+                result?.get(CaptureResult.SENSOR_SENSITIVITY)?.let { tags.setAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS, it.toString()) }
                 result?.get(CaptureResult.SENSOR_EXPOSURE_TIME)?.let { tags.setAttribute(ExifInterface.TAG_EXPOSURE_TIME, (it / 1e9).toString()) }
                 result?.get(CaptureResult.LENS_APERTURE)?.let { tags.setAttribute(ExifInterface.TAG_F_NUMBER, it.toString()) }
                 result?.get(CaptureResult.LENS_FOCAL_LENGTH)?.let { tags.setAttribute(ExifInterface.TAG_FOCAL_LENGTH, "${(it * 1000).toInt()}/1000") }
@@ -124,7 +124,7 @@ class Saver(private val context: Context) {
     private companion object {
         val KEPT = listOf(
             ExifInterface.TAG_ORIENTATION, ExifInterface.TAG_DATETIME, ExifInterface.TAG_DATETIME_ORIGINAL, ExifInterface.TAG_MAKE,
-            ExifInterface.TAG_MODEL, ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY, ExifInterface.TAG_EXPOSURE_TIME, ExifInterface.TAG_F_NUMBER,
+            ExifInterface.TAG_MODEL, ExifInterface.TAG_ISO_SPEED_RATINGS, ExifInterface.TAG_EXPOSURE_TIME, ExifInterface.TAG_F_NUMBER,
             ExifInterface.TAG_FOCAL_LENGTH, ExifInterface.TAG_FLASH, ExifInterface.TAG_WHITE_BALANCE,
         )
     }

@@ -70,9 +70,9 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
     private lateinit var root: FrameLayout
     private lateinit var finder: FrameLayout
     private lateinit var surface: SurfaceView
-    private lateinit var overlay: Overlay
+    private lateinit var glass: Overlay
     private lateinit var assist: Assist
-    private lateinit var top: LinearLayout
+    private lateinit var bar: LinearLayout
     private lateinit var bottom: LinearLayout
     private lateinit var chips: LinearLayout
     private lateinit var dial: Dial
@@ -80,8 +80,8 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
     private lateinit var auto: TextView
     private lateinit var modes: LinearLayout
     private lateinit var shutter: Shutter
-    private lateinit var left: ImageView
-    private lateinit var right: ImageView
+    private lateinit var backButton: ImageView
+    private lateinit var turnButton: ImageView
     private lateinit var bubble: TextView
     private lateinit var clock: TextView
     private lateinit var card: LinearLayout
@@ -147,17 +147,17 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
     private fun build() {
         root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.night)) }
         surface = SurfaceView(this).apply { holder.addCallback(this@CameraActivity) }
-        overlay = Overlay(this)
-        assist = Assist(surface, overlay)
+        glass = Overlay(this)
+        assist = Assist(surface, glass)
         finder = FrameLayout(this).apply {
             addView(surface)
-            addView(overlay)
+            addView(glass)
             contentDescription = getString(R.string.finder)
             setOnTouchListener(Touches())
         }
         root.addView(finder)
-        top = line().apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
-        root.addView(top, FrameLayout.LayoutParams(MATCH_PARENT, dp(48)))
+        bar = line().apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
+        root.addView(bar, FrameLayout.LayoutParams(MATCH_PARENT, dp(48)))
         buildBottom()
         root.addView(bottom, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
 
@@ -232,17 +232,17 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
         bottom.addView(modes, wide(dp(44)))
 
         val row = line()
-        left = side(R.string.last) { leftPressed() }
+        backButton = side(R.string.last) { leftPressed() }
         shutter = Shutter(this).apply {
             contentDescription = getString(R.string.shutter)
             setOnClickListener { press() }
             setOnLongClickListener { hold() }
             onLetGo = { engine.letShutterGo() }
         }
-        right = side(R.string.turn) { rightPressed() }
-        row.addView(FrameLayout(this).apply { addView(left, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER)) }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+        turnButton = side(R.string.turn) { rightPressed() }
+        row.addView(FrameLayout(this).apply { addView(backButton, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER)) }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
         row.addView(shutter, LinearLayout.LayoutParams(dp(92), dp(92)))
-        row.addView(FrameLayout(this).apply { addView(right, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER)) }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+        row.addView(FrameLayout(this).apply { addView(turnButton, FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER)) }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
         bottom.addView(row, wide(dp(100)))
     }
 
@@ -291,12 +291,12 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
         // A square shows the middle of a picture of 4 to 3.
         val shown = if (ratio == Ratio.SQUARE) (w * Ratio.PHOTO.value).toInt() else h
         surface.layoutParams = FrameLayout.LayoutParams(w, shown, Gravity.CENTER)
-        overlay.layoutParams = FrameLayout.LayoutParams(w, h)
-        (top.layoutParams as FrameLayout.LayoutParams).run {
+        glass.layoutParams = FrameLayout.LayoutParams(w, h)
+        (bar.layoutParams as FrameLayout.LayoutParams).run {
             topMargin = barTop
             marginEnd = dp(8)
         }
-        top.requestLayout()
+        bar.requestLayout()
         (bubble.layoutParams as FrameLayout.LayoutParams).topMargin = maxOf(from, barTop + dp(48)) + dp(14)
         (clock.layoutParams as FrameLayout.LayoutParams).topMargin = barTop + dp(6)
         (card.layoutParams as FrameLayout.LayoutParams).bottomMargin = root.height - controlsTop + dp(8)
@@ -311,8 +311,8 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
         mode = new
         if (!wanted && intent.action !in PHOTO_ACTIONS) options.mode = new
         noCard()
-        overlay.noSpot()
-        overlay.veil = 1f
+        glass.noSpot()
+        glass.veil = 1f
         free = true
         if (new == Mode.CODE && lens.front) lens = lenses.first { !it.front }
         controls = Controls(flash = flashFor(new), steady = options.steady, flicker = options.flicker, quality = options.quality)
@@ -359,13 +359,13 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
         engine.open(setup, controls)
     }
 
-    /** The row at the top grows from the right: the left corner of an old screen may not feel a finger. */
+    /** The row grows from the right: the left corner of an old screen may not feel a finger. */
     private fun buttons() {
-        top.removeAllViews()
+        bar.removeAllViews()
         if (filming) return
         fun add(picture: Int, title: Int, on: Boolean, tap: () -> Unit) =
-            top.addView(icon(picture, title, if (on) R.color.silver else R.color.ash, tap).apply { rotation = -turn.toFloat() })
-        fun word(value: String, title: Int, tap: () -> Unit) = top.addView(text(value, 13f, R.color.silver, bold = true).apply {
+            bar.addView(icon(picture, title, if (on) R.color.silver else R.color.ash, tap).apply { rotation = -turn.toFloat() })
+        fun word(value: String, title: Int, tap: () -> Unit) = bar.addView(text(value, 13f, R.color.silver, bold = true).apply {
             gravity = Gravity.CENTER
             background = pressable(Color.TRANSPARENT, 24)
             contentDescription = getString(title) + ": " + value
@@ -432,7 +432,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
     }
 
     private fun sides() {
-        left.run {
+        backButton.run {
             val picture = thumb
             when {
                 filming -> {
@@ -456,7 +456,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
             }
             imageTintList = if (filming || wanted) getColorStateList(R.color.silver) else null
         }
-        right.run {
+        turnButton.run {
             setImageResource(if (filming) R.drawable.ic_photo else R.drawable.ic_turn)
             imageTintList = getColorStateList(R.color.silver)
             contentDescription = getString(if (filming) R.string.snapshot else R.string.turn)
@@ -486,7 +486,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
         // Back, front, and the small camera for close things when the phone has one.
         val order = lenses.sortedBy { if (it.macro) 2 else if (it.front) 1 else 0 }.distinctBy { it.front to it.macro }
         lens = order[(order.indexOfFirst { it.front == lens.front && it.macro == lens.macro } + 1) % order.size]
-        right.animate().rotationBy(-180f).setDuration(300).setInterpolator(EASE).withEndAction { right.rotation = -turn.toFloat() }.start()
+        turnButton.animate().rotationBy(-180f).setDuration(300).setInterpolator(EASE).withEndAction { turnButton.rotation = -turn.toFloat() }.start()
         if (lens.macro) say(R.string.macro)
         show(mode)
     }
@@ -548,7 +548,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
 
     /** Sharp edges light up only while somebody turns the focus by hand. */
     private fun helpers() {
-        overlay.grid = options.grid
+        glass.grid = options.grid
         assist.show(
             if (!active || mode == Mode.CODE) Assist.Wish()
             else Assist.Wish(options.histogram, options.zebra, options.edges && manualOpen && knob.kind == Knob.Kind.FOCUS && controls.focus != null),
@@ -562,7 +562,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
             Mode.VIDEO, Mode.LAPSE -> if (filming) engine.stop() else engine.film(turn)
             Mode.CODE -> Unit
             else -> when {
-                overlay.countdown > 0 -> stopCountdown()
+                glass.countdown > 0 -> stopCountdown()
                 !free -> Unit
                 options.timer > 0 -> count(options.timer)
                 else -> take()
@@ -596,11 +596,14 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
 
     private val tick = object : Runnable {
         override fun run() {
-            val left = (countEnd - SystemClock.elapsedRealtime()).coerceAtLeast(0)
-            val seconds = ((left + 999) / 1000).toInt()
-            if (seconds != overlay.countdown) overlay.countdown = seconds
-            shutter.progress = 1 - left / (options.timer * 1000f)
-            if (left > 0) return main.postDelayed(this, 50).let {}
+            val rest = (countEnd - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+            val seconds = ((rest + 999) / 1000).toInt()
+            if (seconds != glass.countdown) glass.countdown = seconds
+            shutter.progress = 1 - rest / (options.timer * 1000f)
+            if (rest > 0) {
+                main.postDelayed(this, 50)
+                return
+            }
             shutter.progress = null
             take()
         }
@@ -614,7 +617,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
 
     private fun stopCountdown() {
         main.removeCallbacks(tick)
-        overlay.countdown = 0
+        glass.countdown = 0
         shutter.progress = null
     }
 
@@ -635,19 +638,18 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
     // What the engine tells
 
     override fun onReady() {
-        overlay.veil = 0f
+        glass.veil = 0f
     }
 
     override fun onReading(reading: Reading) {
         this.reading = reading
         if (!knob.isSet(controls) && knob.kind != Knob.Kind.ZOOM) dial.follow(knob.now(controls, reading))
         if (manualOpen) values()
-        if (reading.focused) overlay.spotState(Overlay.Spot.FOUND)
+        if (reading.focused) glass.spotState(Overlay.Spot.FOUND)
     }
 
     override fun onShutter() {
         if (options.click && !filming) sound.play(MediaActionSound.SHUTTER_CLICK)
-        overlay.animate().cancel()
         finder.alpha = 0.35f
         finder.animate().alpha(1f).setDuration(260).setInterpolator(EASE).start()
     }
@@ -795,9 +797,9 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
             if (uri != last) return@post
             thumb = small
             sides()
-            left.scaleX = 0.86f
-            left.scaleY = 0.86f
-            left.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(EASE).start()
+            backButton.scaleX = 0.86f
+            backButton.scaleY = 0.86f
+            backButton.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(EASE).start()
         }
     }
 
@@ -878,20 +880,20 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
                 if (pinching) return
                 focus(event, lock = true)
                 finder.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                overlay.spotState(Overlay.Spot.LOCKED)
+                glass.spotState(Overlay.Spot.LOCKED)
                 say(R.string.locked)
             }
 
             override fun onScroll(first: MotionEvent?, now: MotionEvent, dx: Float, dy: Float): Boolean {
                 // While the focus ring is there, a finger that moves up makes the picture brighter.
-                if (pinching || first == null || !overlay.hasSpot || lens.evRange.first == lens.evRange.last) return false
+                if (pinching || first == null || !glass.hasSpot || lens.evRange.first == lens.evRange.last) return false
                 val up = first.y - now.y
                 if (!sliding && (abs(up) < dp(14) || abs(up) < abs(first.x - now.x))) return false
                 if (!sliding) startEv = controls.ev
                 sliding = true
                 val ev = (startEv + up / finder.height * 2 * (lens.evRange.last - lens.evRange.first)).toInt().coerceIn(lens.evRange)
                 if (ev != controls.ev) change(controls.copy(ev = ev))
-                overlay.spotBrightness(ev.toFloat() / lens.evRange.last.coerceAtLeast(1))
+                glass.spotBrightness(ev.toFloat() / lens.evRange.last.coerceAtLeast(1))
                 return true
             }
 
@@ -916,7 +918,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
 
     private fun focus(event: MotionEvent, lock: Boolean) {
         if (mode == Mode.CODE || !lens.spots && !lens.lightSpots) return
-        overlay.spot(event.x, event.y)
+        glass.spot(event.x, event.y)
         // The surface may be larger than the part that is shown.
         val x = (event.x - surface.left) / surface.width
         val y = (event.y - surface.top) / surface.height
@@ -931,7 +933,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
         if (!lock) main.postDelayed(hideSpot, 6000)
     }
 
-    private val hideSpot = Runnable { overlay.noSpot() }
+    private val hideSpot = Runnable { glass.noSpot() }
 
     override fun onKeyDown(code: Int, event: KeyEvent): Boolean {
         val volume = code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
@@ -960,16 +962,16 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
         val flat = hypot(x, y)
         // A phone that lies on a table has no upper side.
         if (flat < 3.5f || abs(z) > 3 * flat) {
-            overlay.tilt = null
+            glass.tilt = null
             return
         }
         val angle = (Math.toDegrees(atan2(-x.toDouble(), y.toDouble())).toFloat() + 360) % 360
-        overlay.tilt = if (options.level && mode != Mode.CODE) angle else null
+        glass.tilt = if (options.level && mode != Mode.CODE) angle else null
         val from = abs((angle - turn + 540) % 360 - 180)
         if (from < 55) return
         turn = Math.round(angle / 90) * 90 % 360
         engine.lastTurn = turn
-        val views = (0 until top.childCount).map(top::getChildAt) + listOf(left, right)
+        val views = (0 until bar.childCount).map(bar::getChildAt) + listOf(backButton, turnButton)
         views.forEach { view ->
             // The short way round.
             val way = ((-turn - view.rotation) % 360 + 540) % 360 - 180

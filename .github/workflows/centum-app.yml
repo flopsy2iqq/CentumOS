@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  SET: camera sound
+
 concurrency:
   group: centum-app-${{ github.ref }}
   cancel-in-progress: true
@@ -39,9 +42,8 @@ jobs:
         working-directory: .
       - name: Test and build
         run: >
-          gradle --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleDebug :app:assembleRelease
-          :app:assembleDebugAndroidTest :bar:lintRelease :bar:assembleRelease
-          :camera:testDebugUnitTest :camera:lintRelease :camera:assembleDebug :camera:assembleRelease
+          gradle --no-daemon --continue :bar:lintRelease :bar:assembleRelease
+          $(for name in app $SET; do echo ":$name:testDebugUnitTest :$name:lintRelease :$name:assembleDebug :$name:assembleRelease :$name:assembleDebugAndroidTest"; done)
       - name: Test the sum of pictures
         run: |
           mkdir -p "$RUNNER_TEMP/stack"
@@ -53,8 +55,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/apks"
           cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/apks"
           cp app/build/outputs/apk/release/app-release-unsigned.apk bar/build/outputs/apk/release/bar-release-unsigned.apk "$RUNNER_TEMP/apks"
-          for name in camera; do
-            cp "$name/build/outputs/apk/debug/$name-debug.apk" "$name/build/outputs/apk/release/$name-release-unsigned.apk" "$RUNNER_TEMP/apks"
+          for name in $SET; do
+            find "$name/build/outputs/apk" -name '*.apk' -exec cp {} "$RUNNER_TEMP/apks" \;
           done
           # SystemUI only takes add-ons signed like itself. The emulator uses the public test key of Android.
           keys='https://android.googlesource.com/platform/build/+/refs/heads/main/target/product/security'
@@ -77,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [settings, bar, system, camera]
+        test: [settings, bar, system, camera, sound]
         include:
           - test: settings
             script: apps/centum/scripts/emulator-test.sh
@@ -87,6 +89,8 @@ jobs:
             script: image/emulator-test.sh
           - test: camera
             script: apps/centum/scripts/camera-test.sh
+          - test: sound
+            script: apps/centum/scripts/sound-test.sh
     env:
       APKS: ${{ github.workspace }}/apks
     steps:
