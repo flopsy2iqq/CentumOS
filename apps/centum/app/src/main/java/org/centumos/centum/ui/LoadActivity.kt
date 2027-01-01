@@ -15,6 +15,16 @@ import org.centumos.centum.centum
 import org.centumos.centum.core.Load
 import org.centumos.centum.core.RootShell
 import org.centumos.centum.core.quote
+import org.centumos.kit.ButtonRole
+import org.centumos.kit.button
+import org.centumos.kit.column
+import org.centumos.kit.dp
+import org.centumos.kit.line
+import org.centumos.kit.shape
+import org.centumos.kit.share
+import org.centumos.kit.show
+import org.centumos.kit.text
+import org.centumos.kit.wide
 
 /** Shows who loads the phone and stops an app on request. It measures only when it is opened or refreshed. */
 class LoadActivity : Activity() {

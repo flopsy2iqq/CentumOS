@@ -33,10 +33,11 @@ android {
     }
 }
 
-// The app has no runtime dependencies on purpose: it must open fast on a 4 GB phone.
+// The app has no outside runtime dependencies on purpose: it must open fast on a 4 GB phone.
 dependencies {
     compileOnly("androidx.annotation:annotation:1.9.1")
     compileOnly(project(":pluginapi"))
+    implementation(project(":kit"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test:runner:1.6.2")

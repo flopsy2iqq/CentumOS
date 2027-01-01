@@ -23,6 +23,15 @@ import org.centumos.centum.core.Item
 import org.centumos.centum.core.ItemState
 import org.centumos.centum.core.Slider
 import org.centumos.centum.core.Toggle
+import org.centumos.kit.ButtonRole
+import org.centumos.kit.column
+import org.centumos.kit.dp
+import org.centumos.kit.line
+import org.centumos.kit.pressable
+import org.centumos.kit.shape
+import org.centumos.kit.share
+import org.centumos.kit.text
+import org.centumos.kit.wide
 
 /** Builds rows for settings and keeps them in step with the system. */
 class SettingRows(private val activity: Activity) {

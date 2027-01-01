@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_photo"
+        android:shortcutId="film"
+        android:shortcutShortLabel="@string/mode_video">
+        <intent
+            android:action="android.media.action.VIDEO_CAMERA"
+            android:targetClass="org.centumos.camera.CameraActivity"
+            android:targetPackage="org.centumos.camera" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_code"
+        android:shortcutId="code"
+        android:shortcutShortLabel="@string/mode_code">
+        <intent
+            android:action="org.centumos.camera.CODE"
+            android:targetClass="org.centumos.camera.CameraActivity"
+            android:targetPackage="org.centumos.camera" />
+    </shortcut>
+</shortcuts>

@@ -17,6 +17,16 @@ import org.centumos.centum.R
 import org.centumos.centum.centum
 import org.centumos.centum.core.Catalog
 import org.centumos.centum.core.Wear
+import org.centumos.kit.ButtonRole
+import org.centumos.kit.button
+import org.centumos.kit.column
+import org.centumos.kit.dp
+import org.centumos.kit.line
+import org.centumos.kit.shape
+import org.centumos.kit.share
+import org.centumos.kit.show
+import org.centumos.kit.text
+import org.centumos.kit.wide
 
 /** All settings of one section on one page. */
 class SectionActivity : Activity() {

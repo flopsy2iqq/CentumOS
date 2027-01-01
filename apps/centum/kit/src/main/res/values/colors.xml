@@ -12,4 +12,9 @@
     <color name="on_accent">@android:color/system_accent1_0</color>
     <color name="icon_back">#17181B</color>
     <color name="icon_ring">#D7D9DC</color>
+    <!-- The same by day and by night. -->
+    <color name="night">#0E0F11</color>
+    <color name="silver">#ECEDEE</color>
+    <color name="ash">#A4A8AE</color>
+    <color name="red">#E06A5C</color>
 </resources>

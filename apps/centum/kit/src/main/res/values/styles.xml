@@ -8,7 +8,12 @@
         <item name="android:windowLightStatusBar">@bool/light</item>
         <item name="android:windowLightNavigationBar">@bool/light</item>
     </style>
+    <!-- For apps that stay dark by day, such as the camera. -->
+    <style name="Centum.Dark" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorAccent">@color/silver</item>
+    </style>
     <bool name="light">true</bool>
-    <item name="search" type="id" />
-    <item name="page" type="id" />
 </resources>

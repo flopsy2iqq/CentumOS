@@ -1,4 +1,4 @@
-package org.centumos.centum.ui
+package org.centumos.kit
 
 import android.app.Activity
 import android.content.Context
@@ -11,9 +11,9 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import org.centumos.centum.R
 
 fun Context.dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
@@ -66,4 +66,16 @@ fun Activity.show(root: View) {
         WindowInsets.CONSUMED
     }
     setContentView(root)
+}
+
+/** A picture that works as a button. It is 48 dp wide, so that a finger finds it. */
+fun Context.icon(picture: Int, title: Int, tint: Int = R.color.text, onClick: () -> Unit) = ImageView(this).apply {
+    setImageResource(picture)
+    imageTintList = ColorStateList.valueOf(getColor(tint))
+    scaleType = ImageView.ScaleType.CENTER
+    contentDescription = getString(title)
+    background = RippleDrawable(ColorStateList.valueOf(getColor(R.color.press)), null, shape(-1, 24))
+    layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+    accessibilityDelegate = ButtonRole
+    setOnClickListener { onClick() }
 }
