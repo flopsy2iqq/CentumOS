@@ -14,6 +14,16 @@
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
+    <!-- Sizes and last use of apps, brightness, the sound mode. The app asks a root shell for them once. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
     <!-- For the grid of the home screen. -->
     <uses-permission android:name="com.android.launcher3.permission.READ_SETTINGS" />
 
@@ -38,7 +48,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Puts the app on the first page of Settings when it is part of the system image. -->
+            <!-- The gear in the shade and every app that asks for the settings come here. Only the system image may ask for a
+                 priority, so an installed copy lets Android ask which settings to open. -->
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- Puts the app on the first page of Android's settings when it is part of the system image. -->
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
             </intent-filter>
@@ -46,11 +62,20 @@
                 android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.homepage" />
             <meta-data
+                android:name="com.android.settings.title"
+                android:resource="@string/brand_name" />
+            <meta-data
                 android:name="com.android.settings.icon"
                 android:resource="@drawable/ic_ring" />
         </activity>
         <activity android:name=".ui.SectionActivity" />
         <activity android:name=".ui.LoadActivity" />
+        <activity android:name=".ui.AppsActivity" />
+        <activity android:name=".ui.AppActivity" />
+        <activity android:name=".ui.WifiActivity" />
+        <activity android:name=".ui.StorageActivity" />
+        <activity android:name=".ui.RightsActivity" />
+        <activity android:name=".ui.AboutActivity" />
 
         <service
             android:name=".WoundService"

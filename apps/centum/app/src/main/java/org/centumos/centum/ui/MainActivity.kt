@@ -1,13 +1,17 @@
 package org.centumos.centum.ui
 
 import android.app.Activity
+import android.bluetooth.BluetoothManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.Gravity
+import android.telephony.TelephonyManager
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -15,113 +19,173 @@ import android.widget.Toast
 import org.centumos.centum.R
 import org.centumos.centum.centum
 import org.centumos.centum.core.Catalog
+import org.centumos.centum.core.Choice
+import org.centumos.centum.core.Find
+import org.centumos.centum.core.Item
+import org.centumos.centum.core.Phone
+import org.centumos.centum.core.Program
+import org.centumos.centum.core.Programs
 import org.centumos.centum.core.Section
-import org.centumos.kit.ButtonRole
-import org.centumos.kit.button
+import org.centumos.centum.core.Wifi
 import org.centumos.kit.column
 import org.centumos.kit.dp
-import org.centumos.kit.line
-import org.centumos.kit.pressable
-import org.centumos.kit.shape
-import org.centumos.kit.share
+import org.centumos.kit.heading
+import org.centumos.kit.searchField
 import org.centumos.kit.show
 import org.centumos.kit.text
 import org.centumos.kit.wide
 
-/** The list of sections, the search and the backup file. */
+/** The first page of the settings: the state of the phone, all pages with what is set there, and the search over everything. */
 class MainActivity : Activity() {
-    private lateinit var list: LinearLayout
+    private lateinit var front: LinearLayout
+    private lateinit var found: LinearLayout
     private lateinit var warning: View
     private lateinit var search: EditText
+    private lateinit var scroll: ScrollView
+    private lateinit var hero: Hero
     private val rows by lazy { SettingRows(this) }
+    private val links = HashMap<String, Link>()
+    private var programs: List<Program> = emptyList()
+
+    private val power = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, news: Intent) = hero.show(Phone.battery(this@MainActivity, news))
+    }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val root = column()
         val page = column().apply { setPadding(dp(16), 0, dp(16), dp(16)) }
-        page.addView(text(getString(R.string.app_name), 28f, bold = true).apply {
-            gravity = Gravity.CENTER
-            minHeight = dp(64)
-        }, wide())
-        search = EditText(this).apply {
-            id = R.id.search
-            hint = getString(R.string.search)
-            textSize = 16f
-            isSingleLine = true
-            minHeight = dp(48)
-            setTextColor(getColor(R.color.text))
-            setHintTextColor(getColor(R.color.muted))
-            setPadding(dp(16), 0, dp(16), 0)
-            background = shape(getColor(R.color.card), 16)
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) = Unit
-                override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) = Unit
-                override fun afterTextChanged(s: Editable) = fill(s.trim().toString())
-            })
-        }
-        page.addView(search, wide())
+        front = column()
+        front.addView(heading(getString(R.string.app_name)), wide())
+        hero = Hero(this)
+        front.addView(hero.view, wide())
         warning = text(getString(R.string.no_root), 14f, R.color.warning).apply {
             setPadding(dp(16), dp(12), dp(16), 0)
             visibility = View.GONE
         }
-        page.addView(warning, wide())
-        list = column()
-        page.addView(list, wide(top = dp(12)))
-        root.addView(ScrollView(this).apply { addView(page) }, wide(0).apply { weight = 1f })
-
-        val bottom = line().apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
-        bottom.addView(button(R.string.save, ::save), share())
-        bottom.addView(button(R.string.load, ::load), share(dp(12)))
-        root.addView(bottom, wide())
+        front.addView(warning, wide())
+        for ((title, places) in Places.groups) {
+            front.addView(small(title))
+            front.addView(card(*places.filter { it.exists(this) }.map { place -> link(place.icon, getString(place.title)) { open(place) }.also { links[place.id] = it }.view }.toTypedArray()), wide())
+        }
+        front.addView(small(R.string.g_file))
+        front.addView(card(link(R.drawable.ic_send, getString(R.string.save_all), getString(R.string.save_all_about), act = ::save).view, link(R.drawable.ic_undo, getString(R.string.load_all), act = ::load).view), wide())
+        page.addView(front, wide())
+        found = column().apply { visibility = View.GONE }
+        page.addView(found, wide())
+        scroll = ScrollView(this).apply { addView(page); isVerticalScrollBarEnabled = false }
+        root.addView(scroll, wide(0).apply { weight = 1f })
+        search = searchField(R.string.search) { fill(it.trim()) }.apply { id = R.id.search }
+        root.addView(search, wide().apply { setMargins(dp(16), dp(8), dp(16), dp(10)) })
         show(root)
-        fill("")
+        centum.background({ Programs.read(this) }) { programs = it; tellApps() }
     }
 
     override fun onResume() {
         super.onResume()
+        registerReceiver(power, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        centum.background({ Phone.read(this) }) { hero.show(it) }
         centum.change({}) {
             warning.visibility = if (centum.snapshot?.root == false) View.VISIBLE else View.GONE
             rows.bind()
+            tell()
         }
+        centum.background({ Wifi.read() }) { air -> links["wifi"]?.tell(if (!air.on) getString(R.string.is_off) else air.name ?: getString(R.string.not_connected)) }
     }
 
+    override fun onPause() {
+        unregisterReceiver(power)
+        super.onPause()
+    }
+
+    // What is set, right in the list
+
+    private fun value(id: String): String? {
+        val snapshot = centum.snapshot ?: return null
+        val item = Catalog.item(id)
+        return centum.engine.state(item, snapshot).takeIf { it.available }?.value
+    }
+
+    private fun word(id: String) = value(id)?.let { now -> (Catalog.item(id) as Choice).options.find { it.value == now }?.let { getString(it.title) } }
+
+    private fun tell() {
+        fun line(id: String, vararg parts: String?) = links[id]?.tell(parts.filterNotNull().filter { it.isNotEmpty() }.joinToString("  ·  "))
+        val sounds = getSystemService(AudioManager::class.java)
+        val loud = sounds.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / sounds.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        line("bluetooth", getString(if (getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true) R.string.is_on else R.string.is_off))
+        line("sim", getSystemService(TelephonyManager::class.java).let { it.networkOperatorName.ifEmpty { getString(R.string.no_sim) } })
+        line("net", word("dns")?.let { getString(R.string.dns_is, it) })
+        line("home", word("clock_look"), word("icon_look"))
+        line("look", word("night"), word("font"))
+        line("bar", getString(R.string.s_bar_sum))
+        line("shade", getString(R.string.s_shade_sum))
+        line("screen", word("timeout")?.let { getString(R.string.goes_off, it) })
+        line("sound", getString(Volumes.mode(sounds.ringerMode)), getString(R.string.music_at, loud))
+        line("touch", word("nav"))
+        line("power", value("charge_limit")?.takeIf { it != "100" }?.let { getString(R.string.limit_at, it) } ?: getString(R.string.s_power_sum))
+        line("speed", word("mode") ?: getString(R.string.s_speed_sum))
+        line("life", getString(R.string.s_life_sum))
+        line("storage", getString(R.string.storage_about))
+        line("rights", getString(R.string.rights_about))
+        line("about", getString(R.string.about_line, android.os.Build.MODEL, android.os.Build.VERSION.RELEASE))
+        line("android", getString(R.string.android_about))
+        tellApps()
+    }
+
+    private fun tellApps() {
+        if (programs.isEmpty()) return
+        val asleep = programs.count { it.frozen && it.visible }
+        links["apps"]?.tell(resources.getQuantityString(R.plurals.apps_count, programs.count { it.visible }, programs.count { it.visible }) + if (asleep > 0) "  ·  " + getString(R.string.frozen_count, asleep) else "")
+    }
+
+    // The search
+
     private fun fill(query: String) {
-        list.removeAllViews()
+        front.visibility = if (query.isEmpty()) View.VISIBLE else View.GONE
+        found.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
+        found.removeAllViews()
         rows.clear()
-        if (query.isEmpty()) {
-            list.addView(sections())
-            return
+        if (query.isEmpty()) return
+        scroll.scrollTo(0, 0)
+        val items: List<Triple<Int, Section, Item>> = Catalog.sections.flatMap { section ->
+            section.groups.flatMap { group -> group.items.map { Triple(Find.score(query, getString(it.title), listOfNotNull(it.summary, group.title).joinToString(" ") { text -> getString(text) }), section, it) } }
+        }.filter { it.first > 0 }
+        val places = Places.all.map { Find.score(query, getString(it.title), getString(it.words)) to it }.filter { it.first > 0 && it.second.exists(this) }
+        val apps = programs.filter { it.visible }.map { Find.score(query, it.label) to it }.filter { it.first > 0 }
+        // Each kind has its card, and the one with the best answer comes first.
+        val cards = ArrayList<Pair<Int, () -> Unit>>()
+        if (places.isNotEmpty()) cards += places.maxOf { it.first } + 1 to {
+            found.addView(small(R.string.found_pages))
+            found.addView(card(*places.sortedByDescending { it.first }.take(6).map { (_, place) -> link(place.icon, getString(place.title)) { open(place) }.view }.toTypedArray()), wide())
         }
-        val found = Catalog.sections.map { section ->
-            section to section.groups.flatMap { group ->
-                group.items.filter { item ->
-                    listOfNotNull(item.title, item.summary, group.title).any { getString(it).contains(query, ignoreCase = true) }
-                }
+        items.sortedByDescending { it.first }.take(14).groupBy { it.second }.forEach { (section, some) ->
+            cards += some.maxOf { it.first } to {
+                found.addView(small(section.title))
+                found.addView(rows.card(some.map { it.third }), wide())
             }
-        }.filter { it.second.isNotEmpty() }
-        if (found.isEmpty()) list.addView(text(getString(R.string.search_empty), 16f, R.color.muted).apply { setPadding(dp(16), dp(16), 0, 0) })
-        found.forEach { (section, items) ->
-            list.addView(text(getString(section.title), 13f, R.color.muted, bold = true).apply { setPadding(dp(16), dp(12), 0, dp(8)) })
-            list.addView(rows.card(items), wide())
         }
+        if (apps.isNotEmpty()) cards += apps.maxOf { it.first } to {
+            found.addView(small(R.string.l_apps))
+            found.addView(card(*apps.sortedByDescending { it.first }.take(6).map { (_, app) -> link(R.drawable.ic_apps, app.label) { startActivity(AppActivity.intent(this, app.name)) }.view }.toTypedArray()), wide())
+        }
+        if (cards.isEmpty()) found.addView(text(getString(R.string.search_empty), 16f, R.color.muted).apply { setPadding(dp(16), dp(24), 0, 0) })
+        cards.sortedByDescending { it.first }.forEach { it.second() }
         rows.bind()
     }
 
-    private fun sections() = column().apply {
-        background = shape(getColor(R.color.card), 20)
-        Catalog.sections.forEach { addView(entry(it), wide()) }
+    @Deprecated("The replacement needs a library, and this app has none")
+    override fun onBackPressed() {
+        if (search.text.isNotEmpty()) {
+            search.setText("")
+            search.clearFocus()
+            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(search.windowToken, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
     }
 
-    private fun entry(section: Section) = column().apply {
-        gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(54)
-        setPadding(dp(16), dp(6), dp(16), dp(6))
-        background = pressable(0, 20)
-        accessibilityDelegate = ButtonRole
-        addView(text(getString(section.title), 16f))
-        addView(text(getString(section.summary), 13f, R.color.muted).apply { isSingleLine = true })
-        setOnClickListener { startActivity(SectionActivity.intent(this@MainActivity, section.id)) }
-    }
+    // The file with all own settings
 
     private fun save() = startActivityForResult(
         Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -149,6 +213,7 @@ class MainActivity : Activity() {
         }) { message ->
             Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             rows.bind()
+            tell()
         }
     }
 

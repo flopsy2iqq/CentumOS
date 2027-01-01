@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: ${{ fromJSON(inputs.tests || '["settings", "bar", "system", "camera", "sound", "recorder", "notes", "clock", "calculator", "music", "gallery", "files", "calendar"]') }}
+        test: ${{ fromJSON(inputs.tests || '["settings", "front", "bar", "system", "camera", "sound", "recorder", "notes", "clock", "calculator", "music", "gallery", "files", "calendar"]') }}
     env:
       APKS: ${{ github.workspace }}/apks
     steps:

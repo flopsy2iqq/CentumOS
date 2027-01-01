@@ -1,0 +1,259 @@
+app_name	Settings	Настройки
+brand_name	CentumOS	CentumOS
+no_page	This phone does not have that page	На этом телефоне такой страницы нет
+hero_memory	Memory: %1$s of %2$s GB	Память: %1$s из %2$s ГБ
+hero_storage	Storage: %1$s of %2$s GB	Хранилище: %1$s из %2$s ГБ
+hero_battery	Battery, %d percent	Батарея, %d процентов
+charging_short	charging	зарядка
+percent_word	percent	процентов
+hours_minutes	%1$d h %2$d min	%1$d ч %2$d мин
+only_minutes	%d min	%d мин
+until_full	Full in %s	Полна через %s
+charges	Charging	Заряжается
+plugged	Plugged in	Включена в сеть
+lasts	Lasts %s	Хватит на %s
+on_battery	On battery	От батареи
+milliamperes	%d mA	%d мА
+degrees	%s °C	%s °C
+watts	%s W	%s Вт
+volts	%s V	%s В
+g_link	Connection	Связь
+g_view	Look	Облик
+g_use	Everyday	Каждый день
+g_phone	Phone	Телефон
+g_self	You	Ты
+g_system	System	Система
+g_file	Own settings as a file	Свои настройки файлом
+g_beside_android	More from Android	Ещё из Android
+save_all	Save to a file	Сохранить в файл
+save_all_about	Everything that was changed here	Всё, что изменено здесь
+load_all	Load from a file	Загрузить из файла
+found_pages	Pages	Страницы
+is_on	On	Включён
+is_off	Off	Выключен
+not_connected	Not connected	Нет подключения
+no_sim	No network	Нет сети
+dns_is	Private DNS: %s	Частный DNS: %s
+goes_off	Goes off after %s	Гаснет через %s
+music_at	music %d%%	музыка %d%%
+limit_at	Charges up to %s%%	Заряд до %s%%
+storage_about	What fills it, and what can go	Чем занято и что можно убрать
+rights_about	Over other apps, all files, installing	Поверх окон, все файлы, установка
+about_line	%1$s, Android %2$s	%1$s, Android %2$s
+android_about	All pages that Android has	Все страницы самого Android
+frozen_count	%d frozen	заморожено %d
+*apps_count	%d app|%d apps	%d программа|%d программы|%d программ|%d программы
+l_wifi	Wi-Fi	Wi-Fi
+w_wifi	wireless internet network password	вайфай вай фай интернет сеть пароль беспроводная
+l_bluetooth	Bluetooth	Bluetooth
+w_bluetooth	headphones earbuds pair watch devices	блютуз наушники колонка часы устройства сопряжение
+l_sim	SIM and mobile network	SIM и мобильная сеть
+w_sim	4g lte data roaming operator card	симка 4g lte мобильный интернет роуминг оператор карта
+w_net	dns ads blocker clipboard usb guests	реклама блокировка dns буфер обмена usb гость
+w_home	launcher desktop icons wallpaper clock grid	лаунчер обои иконки сетка ярлыки часы
+w_look	theme dark night font colour animation	тема тёмная ночная шрифт цвет оформление анимация темный режим
+w_bar	top icons clock seconds battery percent	верх иконки часы секунды процент заряда
+w_shade	curtain quick tiles panel	плитки быстрые панель шторка
+w_screen	display brightness timeout lock wake	дисплей яркость блокировка спящий режим гаснет
+w_sound	volume ringtone vibration melody mute	громкость мелодия рингтон вибрация звонок тишина
+w_touch	gestures buttons navigation keys back	навигация жесты кнопки клавиши назад
+l_notes	Notifications	Уведомления
+w_notes	alerts bubbles badges push	оповещения пуши всплывающие пузыри
+w_power	charge saving power mah	заряд аккумулятор акб энергосбережение экономия зарядка
+l_apps	Apps	Программы
+w_apps	applications uninstall delete permissions freeze autostart background	приложения удалить разрешения заморозить автозапуск фон кэш
+l_storage	Storage	Хранилище
+w_storage	space free disk clean cache memory	место диск свободно очистить кэш память накопитель
+w_speed	performance boost lag memory	производительность лаги тормозит ускорить озу режим
+w_life	wear broken screen corner cycles	износ разбитый экран угол ресурс циклы
+l_security	Security	Защита
+w_security	fingerprint pin password lock face device admin	отпечаток пальца пин пароль безопасность блокировка
+l_privacy	Privacy	Приватность
+w_privacy	permissions camera microphone access dashboard	разрешения камера микрофон доступ конфиденциальность
+l_place	Location	Место
+w_place	gps geolocation maps position	геолокация gps местоположение карты геоданные
+l_accounts	Accounts	Аккаунты
+w_accounts	google sync login mail profile	синхронизация гугл почта вход учётная запись
+l_google	Google services	Службы Google
+w_google	account play backup find device ads	гугл аккаунт play резервная копия найти устройство реклама
+l_language	Language	Язык
+w_language	locale translation region input	перевод регион локаль русский английский
+l_time	Date and time	Дата и время
+w_time	clock zone 24 hours	часы часовой пояс формат
+l_access	Accessibility	Особые возможности
+w_access	talkback magnifier contrast hearing services	лупа контраст слух зрение службы доступность
+l_rights	Special rights	Особые права
+w_rights	overlay default apps unknown sources installing	поверх окон по умолчанию неизвестные источники установка
+l_about	About the phone	О телефоне
+w_about	version model android kernel build information	версия модель ядро сборка сведения информация
+l_android	Android settings	Настройки Android
+w_android	stock all original	стандартные все обычные системные
+l_hotspot	Hotspot	Точка доступа
+w_hotspot	tethering share internet usb	раздать интернет модем
+l_traffic	Traffic	Трафик
+w_traffic	data usage limit saver	расход данных лимит экономия
+l_vpn	VPN	VPN
+w_vpn	tunnel proxy	впн туннель прокси
+l_plane	Airplane mode	Режим полёта
+w_plane	flight offline	самолёт авиарежим
+l_cast	Cast	Трансляция
+w_cast	tv chromecast wireless display	телевизор экран беспроводной дисплей
+l_print	Printing	Печать
+w_print	printer	принтер
+l_lock	Screen lock	Блокировка экрана
+w_lock	pin pattern password	пин графический ключ пароль код
+l_display	Screen in Android	Экран в Android
+w_display	size scale display colours	размер масштаб крупнее цвета
+l_dream	Screen saver	Заставка
+w_dream	dream dock	сон док
+l_quiet	Do not disturb	Не беспокоить
+w_quiet	dnd silence schedule	тишина беззвучный расписание
+l_sounds	Sound in Android	Звук в Android
+w_sounds	media output	вывод медиа
+l_equalizer	Equalizer	Эквалайзер
+w_equalizer	bass treble audio effects	басы эффекты частоты
+l_keyboard	Keyboards	Клавиатуры
+w_keyboard	input gboard typing	ввод раскладка gboard печать
+l_history	Notification history	История уведомлений
+w_history	missed lost dismissed	пропущенные смахнул
+l_app_notes	Notifications of every app	Уведомления каждой программы
+w_app_notes	turn off block	отключить запретить
+l_usage	Battery in Android	Батарея в Android
+w_usage	usage graph	расход график
+l_saver	Power saving	Экономия заряда
+w_saver	saver mode	энергосбережение режим
+l_default_apps	Default apps	Программы по умолчанию
+w_default_apps	browser phone sms launcher assistant	браузер телефон смс лаунчер помощник
+l_rights_over	Over other apps	Поверх других окон
+w_rights_over	overlay draw floating	наложение плавающие
+l_rights_install	Installing apps	Установка программ
+w_rights_install	unknown sources apk	неизвестные источники apk апк
+l_rights_files	All files	Все файлы
+w_rights_files	storage access manager	доступ память
+l_rights_notes	Reading notifications	Чтение уведомлений
+w_rights_notes	listener access	доступ
+l_rights_quiet	Changing do not disturb	Управление тишиной
+w_rights_quiet	dnd access	не беспокоить доступ
+l_rights_usage	Usage of apps	История использования
+w_rights_usage	statistics access	статистика доступ
+l_rights_settings	Changing settings	Правка настроек
+w_rights_settings	write system	изменение системных
+l_rights_alarm	Exact alarms	Точные будильники
+w_rights_alarm	reminders	напоминания
+l_rights_battery	Free of battery limits	Без ограничений батареи
+w_rights_battery	optimization doze whitelist	оптимизация белый список
+l_developer	For developers	Для разработчиков
+w_developer	adb usb debugging options	отладка usb adb режим разработчика
+w_load	processor task manager cpu memory hot	процессор диспетчер задач греется память нагрузка
+v_music	Music and films	Музыка и фильмы
+v_ring	Ring	Звонок
+v_note	Notifications	Уведомления
+v_alarm	Alarms	Будильник
+v_call	Calls	Разговор
+tone_ring	Ringtone	Мелодия звонка
+tone_note	Sound of notifications	Звук уведомлений
+tone_alarm	Sound of alarms	Звук будильника
+tone_none	Silence	Тишина
+m_sound	Sound	Звук
+m_vibrate	Vibration	Вибрация
+m_silent	Silent	Тихо
+brightness	Brightness	Яркость
+who_eats	Who takes the battery	Кто ест батарею
+measuring_long	Counting, a few seconds	Считаю, несколько секунд
+system_part	Android, %s	Android, %s
+milliampere_hours	%1$d mAh  ·  %2$d%%	%1$d мА·ч  ·  %2$d%%
+f_all	All	Все
+f_heavy	Largest	Тяжёлые
+f_forgotten	Not needed for a month	Не нужны месяц
+f_frozen	Frozen	Замороженные
+f_hidden	Without an icon	Без значка
+search_apps	Search apps	Поиск программы
+freeze	Freeze	Заморозить
+freeze_about	The app disappears from the phone and does not run, but it keeps its data. It can be thawed at any time.	Программа исчезнет с экрана и не будет работать, но данные останутся. Разморозить можно в любой миг.
+thaw	Thaw	Разморозить
+clear_cache	Clear the cache	Очистить кэш
+remove	Delete	Удалить
+of_it_cache	cache %s	кэш %s
+is_frozen	Frozen	Заморожена
+needed	The phone needs this one	Без неё телефон не сможет
+done	Done	Готово
+never_open	Never open, as far as Android knows	Не открывалась, насколько знает Android
+was_open	Open %s	Открывалась %s
+in_android	In Android	В Android
+open_app	Open	Открыть
+takes	Takes	Занимает
+app_size	The app	Сама программа
+app_data	Its data	Её данные
+clear_data	Erase the data	Стереть данные
+clear_data_about	Everything in the app is lost: accounts, chats, settings. It will be as if just installed.	Пропадёт всё внутри программы: входы, переписка, настройки. Она станет как только что установленная.
+app_cache	Cache	Кэш
+cache_about	A tap clears it, nothing is lost	Касание очистит, ничего не пропадёт
+week	On the screen this week	На экране за неделю
+less_minute	under a minute	меньше минуты
+in_background	In the background	В фоне
+b_free	Free	Свободно
+b_normal	As usual	Обычно
+b_strict	Not at all	Никак
+background_about	"Free" is for messengers that come late. "Not at all" saves battery, but the app will be silent while it is closed.	«Свободно» для мессенджеров, что приходят с опозданием. «Никак» бережёт заряд, но закрытая программа будет молчать.
+l_app_rights	May use	Ей можно
+no_rights	The app asks for nothing	Программа ничего не просит
+its_notes	Its notifications	Её уведомления
+r_notes	Notifications	Уведомления
+r_camera	Camera	Камера
+r_microphone	Microphone	Микрофон
+r_place	Location	Место
+r_pictures	Photos and videos	Фото и видео
+r_music	Music	Музыка
+r_contacts	Contacts	Контакты
+r_calendar	Calendar	Календарь
+r_phone	Phone	Телефон
+r_calls	Call history	История звонков
+r_sms	SMS	SMS
+r_nearby	Devices nearby	Устройства рядом
+r_motion	Steps and body sensors	Шаги и датчики тела
+look_again	Look again	Искать снова
+connected	Connected	Подключено
+dbm	%d dBm	%d дБм
+mbps	%d Mbit/s	%d Мбит/с
+ghz2	2.4 GHz	2,4 ГГц
+ghz5	5 GHz	5 ГГц
+ghz6	6 GHz	6 ГГц
+around	Around	Вокруг
+nothing_around	No other network is in the air	Других сетей не слышно
+wifi_more	Wi-Fi in Android	Wi-Fi в Android
+wifi_more_about	Hidden networks, QR codes, work networks	Скрытые сети, QR-коды, рабочие сети
+connecting	Connecting	Подключаюсь
+is_known	Known	Знакомая
+no_password	no password	без пароля
+with_password	with a password	с паролем
+for_work	needs a login	нужен логин
+password	Password	Пароль
+connect	Connect	Подключить
+short_password	A password has at least 8 characters	В пароле не меньше 8 знаков
+forget_about	The phone is connected to this network. If you forget it, the password is needed again.	Телефон подключён к этой сети. Забудешь её: пароль понадобится снова.
+known_about	The phone knows the password of this network.	Пароль этой сети телефон знает.
+forget	Forget	Забыть
+s_video	Videos	Видео
+s_pictures	Pictures	Картинки
+s_music	Music and sound	Музыка и звук
+s_other	Other files	Прочие файлы
+s_system	System	Система
+s_free	Free	Свободно
+free_of	%1$s of %2$s free	Свободно %1$s из %2$s
+trim	Clear the cache of all apps	Очистить кэш всех программ
+trim_about	Only files that the apps make anew. Accounts and chats stay	Только то, что программы создадут заново. Входы и переписка останутся
+trimming	Clearing	Очищаю
+android_version	Android	Android
+patch	Security update	Обновление защиты
+kernel	Kernel	Ядро
+chip	Chip	Процессор
+*cores	%d core|%d cores	%d ядро|%d ядра|%d ядер|%d ядра
+gigahertz	%s GHz	%s ГГц
+ram	Memory	Оперативная память
+gigabytes	%s GB	%s ГБ
+display	Screen	Экран
+hertz	%d Hz	%d Гц
+uptime	Running for	Работает без перезапуска
+source	How CentumOS is made	Как устроен CentumOS
+source_about	The code of everything that is our own	Код всего нашего
+stays	Android keeps this right as it is	Android не даёт менять это право

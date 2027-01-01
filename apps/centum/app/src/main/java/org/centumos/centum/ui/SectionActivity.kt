@@ -5,6 +5,7 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.widget.HorizontalScrollView
@@ -16,6 +17,7 @@ import android.widget.Toast
 import org.centumos.centum.R
 import org.centumos.centum.centum
 import org.centumos.centum.core.Catalog
+import org.centumos.centum.core.Programs
 import org.centumos.centum.core.Wear
 import org.centumos.kit.ButtonRole
 import org.centumos.kit.button
@@ -31,6 +33,8 @@ import org.centumos.kit.wide
 /** All settings of one section on one page. */
 class SectionActivity : Activity() {
     private val rows by lazy { SettingRows(this) }
+    private var volumes: Volumes? = null
+    private var battery: BatteryNow? = null
     private val section by lazy { Catalog.section(intent.getStringExtra(SECTION) ?: Catalog.sections.first().id) }
 
     override fun onCreate(state: Bundle?) {
@@ -42,9 +46,11 @@ class SectionActivity : Activity() {
             minHeight = dp(64)
             isAccessibilityHeading = true
         }, wide())
-        if (section.id == "home") {
-            page.addView(heading(R.string.g_walls))
-            page.addView(walls(), wide())
+        when (section.id) {
+            "home" -> { page.addView(heading(R.string.g_walls)); page.addView(walls(), wide()) }
+            "screen" -> page.addView(Brightness.view(this), wide())
+            "sound" -> page.addView(Volumes(this).also { volumes = it }.view, wide())
+            "power" -> page.addView(BatteryNow(this).also { battery = it }.view, wide())
         }
         section.groups.forEach { group ->
             page.addView(heading(group.title))
@@ -58,7 +64,12 @@ class SectionActivity : Activity() {
             page.addView(heading(R.string.g_wear))
             page.addView(wear(), wide())
         }
-        root.addView(ScrollView(this).apply { id = R.id.page; addView(page) }, wide(0).apply { weight = 1f })
+        val beside = Places.beside(section.id).filter { it.exists(this) }
+        if (beside.isNotEmpty()) {
+            page.addView(heading(R.string.g_beside_android))
+            page.addView(card(*beside.map { place -> link(place.icon, getString(place.title)) { open(place) }.view }.toTypedArray()), wide())
+        }
+        root.addView(ScrollView(this).apply { id = R.id.page; addView(page); isVerticalScrollBarEnabled = false }, wide(0).apply { weight = 1f })
 
         // The buttons are at the bottom: a thumb reaches them, and a damaged top corner does not matter.
         val bottom = line().apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
@@ -72,6 +83,19 @@ class SectionActivity : Activity() {
     override fun onResume() {
         super.onResume()
         centum.change({}) { rows.bind() }
+        battery?.start()
+        // Once: the sliders above need two rights that only a root shell gives.
+        if ((volumes != null || section.id == "screen") && !Settings.System.canWrite(this)) centum.background({ Programs.grants(this) })
+    }
+
+    override fun onPause() {
+        battery?.stop()
+        super.onPause()
+    }
+
+    @Deprecated("The replacement needs a library, and this app has none")
+    override fun onActivityResult(request: Int, result: Int, data: Intent?) {
+        if (result == RESULT_OK && data != null) volumes?.picked(request, data)
     }
 
     private fun heading(title: Int) = text(getString(title), 13f, R.color.muted, bold = true).apply {

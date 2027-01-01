@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Centum</string>
     <string name="s_look">Look</string>
     <string name="s_look_sum">Theme, colour, corners, motion</string>
     <string name="s_bar">Status bar</string>
