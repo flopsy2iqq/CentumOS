@@ -10,6 +10,7 @@
 No module uses a library at run time, except the camera, which reads QR codes with ZXing. No app asks for the network.
 The texts of the ten apps are in `<module>/strings.tsv`, those of the newer pages of the settings in `app/front.tsv`.
 `python scripts/tools/strings.py <module> [table]` turns them into resources and finds missing and unused ones.
+The line drawings that the home screen shows for the apps are in `scripts/tools/logos.tsv`. `python scripts/tools/logos.py` writes them into the apps.
 Every app has `scripts/<name>-test.sh`, which runs it on an Android 15 emulator and takes screenshots.
 
 ## Settings
