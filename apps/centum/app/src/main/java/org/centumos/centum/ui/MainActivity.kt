@@ -78,7 +78,6 @@ class MainActivity : Activity() {
         search = searchField(R.string.search) { fill(it.trim()) }.apply { id = R.id.search }
         root.addView(search, wide().apply { setMargins(dp(16), dp(8), dp(16), dp(10)) })
         show(root)
-        centum.background({ Programs.read(this) }) { programs = it; tellApps() }
     }
 
     override fun onResume() {
@@ -91,6 +90,12 @@ class MainActivity : Activity() {
             tell()
         }
         centum.background({ Wifi.read() }) { air -> links["wifi"]?.tell(if (!air.on) getString(R.string.is_off) else air.name ?: getString(R.string.not_connected)) }
+        // The names of all apps take the longest, so they come last.
+        if (programs.isEmpty()) centum.background({ Programs.read(this) }) {
+            programs = it
+            tellApps()
+            if (search.text.isNotEmpty()) fill(search.text.toString().trim())
+        }
     }
 
     override fun onPause() {
@@ -140,6 +145,13 @@ class MainActivity : Activity() {
 
     // The search
 
+    /** The name of a group only counts [withGroups]: it speaks for all of its settings, also for those that were not meant. */
+    private fun settings(query: String, withGroups: Boolean): List<Triple<Int, Section, Item>> = Catalog.sections.flatMap { section ->
+        section.groups.flatMap { group ->
+            group.items.map { Triple(Find.score(query, getString(it.title), listOfNotNull(it.summary, group.title.takeIf { withGroups }).joinToString(" ") { text -> getString(text) }), section, it) }
+        }
+    }.filter { it.first > 0 }
+
     private fun fill(query: String) {
         front.visibility = if (query.isEmpty()) View.VISIBLE else View.GONE
         found.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
@@ -147,11 +159,9 @@ class MainActivity : Activity() {
         rows.clear()
         if (query.isEmpty()) return
         scroll.scrollTo(0, 0)
-        val items: List<Triple<Int, Section, Item>> = Catalog.sections.flatMap { section ->
-            section.groups.flatMap { group -> group.items.map { Triple(Find.score(query, getString(it.title), listOfNotNull(it.summary, group.title).joinToString(" ") { text -> getString(text) }), section, it) } }
-        }.filter { it.first > 0 }
+        val items = settings(query, false).ifEmpty { settings(query, true) }
         val places = Places.all.map { Find.score(query, getString(it.title), getString(it.words)) to it }.filter { it.first > 0 && it.second.exists(this) }
-        val apps = programs.filter { it.visible }.map { Find.score(query, it.label) to it }.filter { it.first > 0 }
+        val apps = programs.filter { it.visible }.map { Find.score(query, it.label, Find.telling(it.name)) to it }.filter { it.first > 0 }
         // Each kind has its card, and the one with the best answer comes first.
         val cards = ArrayList<Pair<Int, () -> Unit>>()
         if (places.isNotEmpty()) cards += places.maxOf { it.first } + 1 to {

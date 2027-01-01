@@ -78,24 +78,27 @@ object Programs {
     )
 
     /** What people understand as one right, and the permissions of Android behind it. */
-    enum class Right(vararg val parts: String) {
+    enum class Right(private vararg val parts: String) {
         NOTES("POST_NOTIFICATIONS"), CAMERA("CAMERA"), MICROPHONE("RECORD_AUDIO"), PLACE("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION"),
         PICTURES("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_MEDIA_VISUAL_USER_SELECTED", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"), MUSIC("READ_MEDIA_AUDIO"),
         CONTACTS("READ_CONTACTS", "WRITE_CONTACTS", "GET_ACCOUNTS"), CALENDAR("READ_CALENDAR", "WRITE_CALENDAR"), PHONE("READ_PHONE_STATE", "CALL_PHONE", "READ_PHONE_NUMBERS", "ANSWER_PHONE_CALLS"),
         CALLS("READ_CALL_LOG", "WRITE_CALL_LOG", "PROCESS_OUTGOING_CALLS"), SMS("SEND_SMS", "RECEIVE_SMS", "READ_SMS", "RECEIVE_MMS"),
-        NEARBY("BLUETOOTH_CONNECT", "BLUETOOTH_SCAN", "BLUETOOTH_ADVERTISE", "NEARBY_WIFI_DEVICES"), MOTION("ACTIVITY_RECOGNITION", "BODY_SENSORS"),
+        NEARBY("BLUETOOTH_CONNECT", "BLUETOOTH_SCAN", "BLUETOOTH_ADVERTISE", "NEARBY_WIFI_DEVICES"), MOTION("ACTIVITY_RECOGNITION", "BODY_SENSORS");
+
+        val names = parts.map { "android.permission.$it" }
     }
 
     /** The rights an app asks for, and whether it has them. */
     fun rights(info: PackageInfo): Map<Right, Boolean> {
-        val names = info.requestedPermissions.orEmpty().map { it.substringAfterLast('.') }
-        return Right.entries.filter { right -> right.parts.any { it in names } }.associateWith { right ->
-            names.indices.any { names[it] in right.parts && info.requestedPermissionsFlags!![it] and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0 }
+        val names = info.requestedPermissions.orEmpty()
+        return Right.entries.filter { right -> right.names.any { it in names } }.associateWith { right ->
+            names.indices.any { names[it] in right.names && info.requestedPermissionsFlags!![it] and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0 }
         }
     }
 
     fun right(info: PackageInfo, right: Right, on: Boolean): RootOutput {
-        val asked = info.requestedPermissions.orEmpty().filter { it.startsWith("android.permission.") && it.substringAfterLast('.') in right.parts }
+        // The names reach a root shell, so they come from the list above and never from the app.
+        val asked = right.names.filter { it in info.requestedPermissions.orEmpty() }
             // Nobody asked here for the place of the phone while the app is closed.
             .filter { !on || !it.endsWith("BACKGROUND_LOCATION") }
         // Not every part exists for every app, so one that fails does not stop the others.

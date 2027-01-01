@@ -5,7 +5,7 @@
 CentumOS is Android for the OnePlus Nord N100 (`billie2`), a 2020 budget phone that official ROMs left behind.
 *Centum* is Latin for one hundred. The goal is a phone that feels faster, lasts longer on a tired battery, and stays usable for a few more years.
 
-> **Status: early work. There is nothing to install yet.** This repository builds the kernel, the Centum settings app and a test image. None of them has run on a phone yet. The app and the look were checked on an emulator.
+> **Status: early work. There is nothing to install yet.** This repository builds the kernel, the settings, ten apps and a test image. None of them has run on a phone yet. The apps and the look were checked on an emulator.
 
 ## Plan
 
@@ -15,10 +15,14 @@ CentumOS is Android for the OnePlus Nord N100 (`billie2`), a 2020 budget phone t
 - Google Play and Play services included in the image you build
 - **Long Life**, a mode for phones with worn batteries, worn storage and damaged screens
 
-## Centum, the settings app
+## Settings
 
-One place for more than a hundred settings: look, status bar, shade, lock screen, gestures, sound, battery, speed, ad blocking. You choose everything on the phone, there are no fixed presets.
+The settings of the phone, and more than a hundred that Android does not have: look, status bar, shade, lock screen, gestures, sound, battery, speed, ad blocking. You choose everything on the phone, there are no fixed presets.
 
+- The first page shows the state of the phone and what is set where. The gear in the shade opens it.
+- **The search** forgives slips and the wrong keyboard layout, and a setting can be changed right in the result.
+- **Apps** on one page: size, last use, permissions, background. Several can be frozen at once.
+- **Wi-Fi** that does not need the location switched on, **storage** as a hundred lines, **battery** with the current as a live curve.
 - Every setting can be undone, and all of them can be saved to a file.
 - Settings do nothing in the background. The few that use some battery say so and are off by default.
 - **Charge limit** and a pause when the battery is hot
@@ -26,6 +30,23 @@ One place for more than a hundred settings: look, status bar, shade, lock screen
 - **What loads the phone**: who uses the processor and memory now, and who wears out the storage
 
 More in [apps/centum](apps/centum/README.md).
+
+## Apps
+
+Ten small apps in one look take the place of those of LineageOS. None of them may use the network, none has ads or accounts, and most are smaller than a photo. The apps of LineageOS stay in the image, frozen, and come back with one tap.
+
+| App | What it adds |
+|---|---|
+| Camera | Manual exposure and focus, RAW, a sum of pictures for the night, QR codes |
+| Sound | Equalizer for the whole phone or for one pair of headphones |
+| Recorder | Marks, cutting, lossless files, recording from the shade |
+| Notes | Lists, drawings, pictures, locked notes, a widget |
+| Clock | Alarms that are hard to miss, world clock, stopwatch, timers |
+| Calculator | The answer while you type, units, history |
+| Music | Gapless, lyrics, equal loudness, a queue that can be changed |
+| Gallery | Editor, similar pictures, a page for tidying up |
+| Files | Archives, text, PDF, what takes space, a bin |
+| Calendar | Understands "dentist tomorrow at 15:30", works with the Google calendar |
 
 ## Home screen
 

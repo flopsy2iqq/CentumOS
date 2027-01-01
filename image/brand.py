@@ -19,7 +19,10 @@ OURS = "CentumOS"
 KEEP = re.compile(r"legal|licen[sc]e|copyright|contributor|privacy|url|uri")
 MARK_NAMES = {"logo_lineage", "platlogo_lineage", "ic_launcher_lineageos", "logo"}
 EMPTY_NAMES = {"octo_bg_lineage"}
-FIXED = {"lineageos_app_name": "Centum Home"}
+# The double press of the power key opens the camera that SystemUI names here.
+FIXED = {"lineageos_app_name": "Centum Home", "config_cameraGesturePackage": "org.centumos.camera"}
+# The settings of Android stay, but under a name that tells them from ours.
+SETTINGS = {"": "Android settings", "ru": "Настройки Android"}
 MARK = (
     '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" '
     'android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FF9BA0A8" '
@@ -27,23 +30,24 @@ MARK = (
 )
 EMPTY = '<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/></shape>'
 LAUNCHER = "http://schemas.android.com/apk/res-auto/com.android.launcher3"
+OWN = "#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=org.centumos.{};end"
 DOCK = [
     "#Intent;action=android.intent.action.DIAL;end",
     "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MESSAGING;end",
     "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CONTACTS;end",
     "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_BROWSER;end",
-    "#Intent;action=android.media.action.STILL_IMAGE_CAMERA;end",
+    OWN.format("camera"),
 ]
 CATEGORY = "#Intent;action=android.intent.action.MAIN;category=android.intent.category.{};end"
 ROW = [
-    [CATEGORY.format("APP_GALLERY")],
-    [CATEGORY.format("APP_CALENDAR")],
-    ["#Intent;action=android.settings.SETTINGS;end"],
+    [OWN.format("gallery"), CATEGORY.format("APP_GALLERY")],
+    [OWN.format("calendar"), CATEGORY.format("APP_CALENDAR")],
+    [OWN.format("centum"), "#Intent;action=android.settings.SETTINGS;end"],
     ["#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.vending;end",
      CATEGORY.format("APP_CONTACTS")],
 ]
 # Five columns have room for one more app.
-CLOCK = ["#Intent;action=android.intent.action.SHOW_ALARMS;end"]
+CLOCK = [OWN.format("clock"), "#Intent;action=android.intent.action.SHOW_ALARMS;end"]
 # Icons are cut along this path in a square of 100.
 SHAPE = "M50,0C84,0 100,16 100,50C100,84 84,100 50,100C16,100 0,84 0,50C0,16 16,0 50,0Z"
 FONT = "centum-onest"
@@ -53,7 +57,7 @@ LOCK_FONT = "centum-time"
 HEADINGS = "settingslib_config_headlineFontFamily"
 COLORS = {"themed_icon_background_color": "#00000000", "themed_icon_color": "#FFE6E8EC"}
 # Takes the place of an app that is missing.
-SPARE = CLOCK[0]
+SPARE = CLOCK[1]
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.centumos.brand.{id}">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28"/>
     <application android:hasCode="false"/>
@@ -123,6 +127,9 @@ def build(aapt2, framework, apk, out, wallpaper, icons):
     for kind, name, values in read(run(aapt2, "dump", "resources", apk)):
         if kind == "string" and name in FIXED:
             texts.setdefault("", {})[name] = FIXED[name]
+        elif kind == "string" and target == "com.android.settings" and name in ("settings_label", "settings_label_launcher"):
+            for config, text in SETTINGS.items():
+                texts.setdefault(config, {})[name] = text
         elif kind == "string" and name == HEADINGS:
             for config in values:
                 texts.setdefault(config, {})[name] = "@*android:string/config_headlineFontFamily"

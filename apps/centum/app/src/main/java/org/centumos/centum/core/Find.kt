@@ -5,6 +5,8 @@ object Find {
     private const val LATIN = "qwertyuiop[]asdfghjkl;'zxcvbnm,."
     private const val CYRILLIC = "йцукенгшщзхъфывапролджэячсмитьбю"
 
+    private val BETWEEN = Regex("[^\\p{L}\\p{N}\\[\\];',.]+")
+
     /** 0 means that [title] and the [other] words about it do not answer the [query]. */
     fun score(query: String, title: String, other: String = ""): Int {
         val (names, more) = words(title) to words(other)
@@ -31,7 +33,10 @@ object Find {
         }
     } ?: 0
 
-    fun words(text: String) = text.lowercase().replace('ё', 'е').replace("wi-fi", "wifi").replace("wi‑fi", "wifi").split(Regex("[^\\p{L}\\p{N}\\[\\];',.]+")).map { it.trim('.', ',', ';', '\'', '[', ']') }.filter { it.isNotEmpty() }
+    fun words(text: String) = text.lowercase().replace('ё', 'е').replace("wi-fi", "wifi").replace("wi‑fi", "wifi").split(BETWEEN).map { it.trim('.', ',', ';', '\'', '[', ']') }.filter { it.isNotEmpty() }
+
+    /** The words in the name of a package that say something: an app named "Контакты" also answers to "contacts". */
+    fun telling(name: String) = name.split('.').drop(1).filter { it !in setOf("android", "google", "app", "apps") }.joinToString(" ")
 
     fun otherLayout(text: String) = text.lowercase().map { char ->
         LATIN.indexOf(char).takeIf { it >= 0 }?.let { CYRILLIC[it] } ?: CYRILLIC.indexOf(char).takeIf { it >= 0 }?.let { LATIN[it] } ?: char

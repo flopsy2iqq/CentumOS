@@ -210,8 +210,8 @@ class WeekView(context: Context, private val start: DayOfWeek) : Sliding(context
     private val left = 44 * density
     private var y = 7.5f * 52 * density
     private val scroller = android.widget.OverScroller(context)
-    private val small = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = muted; textSize = 12 * density; fontFeatureSettings = "tnum" }
-    private val words = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 13 * density; typeface = font("sans-serif-medium") }
+    private val small = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = muted; textSize = 12 * this@WeekView.density; fontFeatureSettings = "tnum" }
+    private val words = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 13 * this@WeekView.density; typeface = font("sans-serif-medium") }
     private val number = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; textSize = 18 * density; typeface = font("sans-serif-medium"); fontFeatureSettings = "tnum" }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }

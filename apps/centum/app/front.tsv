@@ -177,7 +177,7 @@ of_it_cache	cache %s	кэш %s
 is_frozen	Frozen	Заморожена
 needed	The phone needs this one	Без неё телефон не сможет
 done	Done	Готово
-never_open	Never open, as far as Android knows	Не открывалась, насколько знает Android
+never_open	Not opened yet, as far as Android knows	Не открывалась, насколько знает Android
 was_open	Open %s	Открывалась %s
 in_android	In Android	В Android
 open_app	Open	Открыть

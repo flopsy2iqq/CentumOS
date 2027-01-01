@@ -54,7 +54,7 @@ over() {
 }
 launcher=$(adb shell pm path com.android.launcher3 | sed 's/package://' | tr -d '\r' | head -n 1)
 adb pull -q "$launcher" Launcher.apk
-python3 "$here/brand.py" "$tools/aapt2" framework-res.apk brand/wallpaper.png icons overlays framework-res.apk Settings.apk Launcher.apk
+python3 "$here/brand.py" "$tools/aapt2" framework-res.apk brand/wallpaper.png icons overlays framework-res.apk Settings.apk Launcher.apk SystemUI.apk
 adb shell 'mkdir -p /mnt/centum && mount -t tmpfs tmpfs /mnt/centum'
 over "$(dirname "$(dirname "$ui")")"
 over /product/overlay
@@ -67,17 +67,21 @@ over /system_ext/etc/permissions
 [ "$(dirname "$(dirname "$ui")")" = /system_ext/priv-app ] || over /system_ext/priv-app
 
 adb push -q SystemUI-new.apk "$ui"
-for pair in Centum:app-release-unsigned CentumBar:bar-release-unsigned; do
-    sign "$apks/${pair#*:}.apk" signed.apk
-    adb shell mkdir -p "/system_ext/priv-app/${pair%%:*}"
-    adb push -q signed.apk "/system_ext/priv-app/${pair%%:*}/${pair%%:*}.apk"
-done
+adb shell '[ -d /system_ext/app ]' && over /system_ext/app
+: > resting.txt
+while read -r name file place others <&3; do
+    case "$name" in "" | "#"*) continue ;; esac
+    sign "$apks/$file-release-unsigned.apk" signed.apk
+    adb shell mkdir -p "/system_ext/$place/$name"
+    adb push -q signed.apk "/system_ext/$place/$name/$name.apk"
+    for other in $others; do echo "$other" >> resting.txt; done
+done 3< "$here/apps.txt"
 adb push -q "$here/privapp-centum.xml" /system_ext/etc/permissions/privapp-centum.xml
 for overlay in overlays/*.apk; do
     sign "$overlay" signed.apk
     adb push -q signed.apk "/product/overlay/$(basename "$overlay")"
 done
-adb shell 'chmod -R a+rX /product/fonts /product/etc/fonts_customization.xml /system_ext/priv-app/Centum /system_ext/priv-app/CentumBar /product/overlay /system_ext/etc/permissions'
+adb shell 'chmod -R a+rX /product/fonts /product/etc/fonts_customization.xml /system_ext/priv-app/Centum /system_ext/priv-app/CentumBar /system_ext/app /product/overlay /system_ext/etc/permissions'
 # The launcher of the emulator is built with a fixed search bar, the one of CentumOS is not. The launcher only reads its
 # layout when it has no data.
 mkdir -p search/res/layout
@@ -123,7 +127,10 @@ adb shell dumpsys battery set ac 0
 adb shell wm dismiss-keyguard
 shot() { sleep "${2:-6}"; adb exec-out screencap -p > "$shots/$1.png"; }
 adb push -q "$here/first.sh" /data/local/tmp/first.sh
-adb shell sh /data/local/tmp/first.sh
+# The emulator has other apps than LineageOS, which rest here too.
+printf "%s\n" com.android.camera2 com.android.calendar com.android.music com.android.soundrecorder >> resting.txt
+adb push -q resting.txt /data/local/tmp/resting.txt
+adb shell sh /data/local/tmp/first.sh /data/local/tmp/resting.txt
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell input keyevent HOME
 shot home-scale 8
@@ -158,6 +165,20 @@ shot all-apps 3
 adb shell am start -W -a android.settings.SETTINGS > /dev/null
 sleep 4
 adb exec-out screencap -p > "$shots/system-settings.png"
+adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity.*org.centumos.centum/' || { echo "FAILED: the gear leads somewhere else"; failed=1; }
+echo "== Own apps in the place of the others"
+for name in camera sound recorder notes clock calculator music gallery files calendar; do
+    adb shell pm path "org.centumos.$name" | grep -q /system_ext/app/ || { echo "FAILED: $name is not in the system"; failed=1; }
+done
+only() { # what the arguments of am name has to lead to one app and to no question
+    local found
+    found=$(adb shell cmd package resolve-activity --brief "${@:2}" | tail -n 1 | tr -d '\r')
+    case "$found" in org.centumos.$1/*) echo "$1: $found" ;; *) echo "FAILED: $1 is not the one for ${*:2}, but $found"; failed=1 ;; esac
+}
+only camera -a android.media.action.STILL_IMAGE_CAMERA
+only clock -a android.intent.action.SHOW_ALARMS
+only calendar -a android.intent.action.MAIN -c android.intent.category.APP_CALENDAR
+only gallery -a android.intent.action.MAIN -c android.intent.category.APP_GALLERY
 echo "== Readings and SIM card"
 adb shell dumpsys package org.centumos.centum | grep -m1 'ACCESS_FPS_COUNTER: granted=true' || { echo "FAILED: no frame counter"; failed=1; }
 adb shell settings put secure enabled_accessibility_services org.centumos.centum/org.centumos.centum.InfoService

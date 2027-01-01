@@ -110,7 +110,7 @@ class AppsActivity : Activity() {
 
     private fun fill() {
         chips.show(Sight.entries.map { getString(it.title) }, sight.ordinal)
-        val some = all.filter(::fits).filter { words.isEmpty() || Find.score(words, it.label, it.name) > 0 }
+        val some = all.filter(::fits).filter { words.isEmpty() || Find.score(words, it.label, Find.telling(it.name)) > 0 }
         adapter.show(if (sight == Sight.HEAVY) some.sortedByDescending { it.size } else if (sight == Sight.FORGOTTEN) some.sortedBy { it.last } else some)
         val (size, cache) = some.sumOf { it.size } to some.sumOf { it.cache }
         sum.text = listOf(resources.getQuantityString(R.plurals.apps_count, some.size, some.size), if (size > 0) Formatter.formatShortFileSize(this, size) else "", if (cache > 0) getString(R.string.of_it_cache, Formatter.formatShortFileSize(this, cache)) else "").filter { it.isNotEmpty() }.joinToString("  ·  ")

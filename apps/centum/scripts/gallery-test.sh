@@ -23,7 +23,7 @@ def scene(n, shift=0):
         d.polygon(points + [(w, h), (0, h)], fill=tuple(int(c * (1.3 - 0.35 * k)) for c in land))
     return p.filter(ImageFilter.GaussianBlur(1))
 days = ["20270101", "20270101", "20270101", "20261231", "20261231", "20261230", "20261224", "20261224", "20261020", "20261020", "20260705", "20260705", "20260705", "20250814", "20250814"]
-for i, day in enumerate(days): scene(i).save(f"{out}/IMG_{day}_{10 + i}0000.jpg", quality=92)
+for i, day in enumerate(days): scene(i).save(f"{out}/IMG_{day}_{8 + i:02d}0000.jpg", quality=92)
 for k in range(3): scene(21, k * 6).save(f"{out}/IMG_20261110_1200{k}0.jpg", quality=90 - 6 * k)
 for k in range(4):
     p = Image.new("RGB", (720, 1600), (245, 245, 245)); d = ImageDraw.Draw(p)

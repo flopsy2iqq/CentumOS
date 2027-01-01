@@ -20,7 +20,7 @@ object Wifi {
     )
 
     fun parse(text: String): Air {
-        val (status, air, known) = (text.split(MARK) + listOf("", "")).take(3)
+        val (status, air, known) = (text.split(Regex("(?m)^$MARK$")) + listOf("", "")).take(3)
         val saved = Regex("""(?m)^(\d+)\s+(.*?)\s+\S+\s*$""").findAll(known).associate { it.groupValues[2] to it.groupValues[1].toInt() }
         val name = Regex("""Wifi is connected to "(.*)"""").find(status)?.groupValues?.get(1)
         fun number(key: String) = Regex("""\b$key: (-?\d+)""").find(status)?.groupValues?.get(1)?.toIntOrNull().takeIf { name != null }

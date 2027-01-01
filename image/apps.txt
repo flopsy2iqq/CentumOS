@@ -1,0 +1,14 @@
+# The own apps of the image: name, built file, folder below system_ext, and the apps of LineageOS that rest from then on.
+# Resting apps stay in the image. The settings show them under "Apps, Frozen" and wake them with one tap.
+Centum app priv-app
+CentumBar bar priv-app
+CentumCamera camera app org.lineageos.aperture com.google.android.apps.googlecamera.fishfood
+CentumSound sound app org.lineageos.audiofx
+CentumRecorder recorder app org.lineageos.recorder
+CentumNotes notes app
+CentumClock clock app com.android.deskclock
+CentumCalculator calculator app com.android.calculator2
+CentumMusic music app org.lineageos.twelve
+CentumGallery gallery app com.android.gallery3d org.lineageos.glimpse
+CentumFiles files app org.lineageos.camelot
+CentumCalendar calendar app org.lineageos.etar

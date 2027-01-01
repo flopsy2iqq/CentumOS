@@ -130,7 +130,7 @@ jobs:
           name: centum-apks
           path: apks
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends p7zip-full android-sdk-libsparse-utils attr python3-numpy python3-pil python3-fonttools
-      - run: bash image/build.sh "$RUNNER_TEMP/image" apks/app-release-unsigned.apk apks/bar-release-unsigned.apk
+      - run: bash image/build.sh "$RUNNER_TEMP/image" apks
       - name: Use the patch like a phone owner, with another key
         working-directory: ${{ runner.temp }}/image
         run: |
@@ -142,8 +142,8 @@ jobs:
           bash "$GITHUB_WORKSPACE/image/sign.sh" base.img . other/another-name.pk8 other/cert.pem signed.img
           mkdir -p root && sudo mount -o loop,ro signed.img root
           wanted=$(openssl x509 -in other/cert.pem -outform DER | sha256sum | cut -d' ' -f1)
-          for name in Centum CentumBar; do
-            java -jar apksigner.jar verify --min-sdk-version 34 --print-certs "root/system/system_ext/priv-app/$name/$name.apk" | grep "$wanted"
+          grep -v '^#' "$GITHUB_WORKSPACE/image/apps.txt" | while read -r name _ place _; do
+            java -jar apksigner.jar verify --min-sdk-version 34 --print-certs "root/system/system_ext/$place/$name/$name.apk" < /dev/null | grep "$wanted"
           done
           sudo umount root
           e2fsck -fn signed.img
@@ -153,7 +153,6 @@ jobs:
           path: |
             ${{ runner.temp }}/image/centum.patch
             ${{ runner.temp }}/image/SHA256SUMS
-            ${{ runner.temp }}/image/Centum.apk
-            ${{ runner.temp }}/image/CentumBar.apk
+            ${{ runner.temp }}/image/Centum*.apk
             ${{ runner.temp }}/image/apksigner.jar
           if-no-files-found: error

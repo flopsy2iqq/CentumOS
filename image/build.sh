@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Turns the base image into CentumOS. Usage: bash image/build.sh <work dir> <Centum.apk> <CentumBar.apk>
+# Turns the base image into CentumOS. Usage: bash image/build.sh <work dir> <folder with the built APKs>
 # Needs Linux, sudo, 7z, Python with NumPy and Pillow, and the Android build tools.
 #
 # CENTUM_KEY and CENTUM_CERT point to the signing key (PK8 and PEM, RSA 4096). Without them a new key is made for this
@@ -9,8 +9,7 @@
 # The patch only holds what the base image does not have. Together with the base image it gives the same system.img.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-app=$(realpath "$2")
-bar=$(realpath "$3")
+apks=$(realpath "$2")
 version=$(cat "$here/VERSION")
 mkdir -p "$1"
 cd "$1"
@@ -73,7 +72,7 @@ for name in bootanimation.zip bootanimation-dark.zip; do
     put brand/bootanimation.zip "$s/product/media/$name" "$s/product/media/bootanimation.zip"
 done
 mapfile -t branded < <(for name in framework-res org.lineageos.platform-res Settings LineageParts LineageSetupWizard \
-    LineageSettingsProvider TrebuchetQuickStep; do find_apk "$name.apk"; done)
+    LineageSettingsProvider TrebuchetQuickStep SystemUI; do find_apk "$name.apk"; done)
 python3 "$here/brand.py" "$tools/aapt2" "$(find_apk framework-res.apk)" brand/wallpaper.png icons overlays "${branded[@]}"
 for overlay in overlays/*.apk; do
     sign "$overlay" signed.apk
@@ -84,19 +83,24 @@ sudo sed -i -E "s/^ro.lineage.display.version=.*/ro.lineage.display.version=Cent
 
 echo "== Centum"
 pattern=$(find_apk SystemUI.apk)
-for pair in "Centum:$app" "CentumBar:$bar"; do
-    name=${pair%%:*}
-    sign "${pair#*:}" signed.apk
-    put_dir "$s/system_ext/priv-app/$name" "$(dirname "$pattern")"
-    put signed.apk "$s/system_ext/priv-app/$name/$name.apk" "$pattern"
+: > resting.txt
+files=()
+while read -r name file place others; do
+    case "$name" in "" | "#"*) continue ;; esac
+    sign "$apks/$file-release-unsigned.apk" signed.apk
+    put_dir "$s/system_ext/$place/$name" "$(dirname "$pattern")"
+    put signed.apk "$s/system_ext/$place/$name/$name.apk" "$pattern"
     mv signed.apk "$name.apk"
-done
+    files+=("$name=$name.apk")
+    for other in $others; do echo "$other" >> resting.txt; done
+done < "$here/apps.txt"
 permissions=$(sudo find "$s/system_ext/etc/permissions" -maxdepth 1 -name 'privapp*.xml' -print -quit)
 put "$here/privapp-centum.xml" "$s/system_ext/etc/permissions/privapp-centum.xml" "$permissions"
 rc=$(sudo find "$s/system_ext/etc/init" -maxdepth 1 -name '*.rc' -print -quit)
 put "$here/centum.rc" "$s/system_ext/etc/init/centum.rc" "$rc"
 put_dir "$s/system_ext/etc/centum" "$(dirname "$rc")"
 put "$here/first.sh" "$s/system_ext/etc/centum/first.sh" "$rc"
+put resting.txt "$s/system_ext/etc/centum/resting.txt" "$rc"
 sudo cp "$pattern" SystemUI.apk
 sudo chown "$(id -u)" SystemUI.apk
 python3 "$here/allow_plugin.py" SystemUI.apk SystemUI-new.apk
@@ -115,5 +119,5 @@ mv "$image" system.img
 ls -l system.img
 
 echo "== Patch"
-python3 "$here/patch.py" make base.img system.img centum.patch Centum=Centum.apk CentumBar=CentumBar.apk
+python3 "$here/patch.py" make base.img system.img centum.patch "${files[@]}"
 sha256sum system.img centum.patch | tee SHA256SUMS

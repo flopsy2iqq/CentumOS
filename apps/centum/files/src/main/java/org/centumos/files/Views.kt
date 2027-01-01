@@ -55,7 +55,7 @@ class Room(context: Context, private val name: String, all: Long, private val fr
 class Bar(context: Context, private val name: String, private val size: String, private val part: Float) : View(context) {
     private val density = resources.displayMetrics.density
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.text); strokeCap = Paint.Cap.ROUND; strokeWidth = 2 * density }
-    private val words = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.text); textSize = 16 * density }
+    private val words = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.text); textSize = 16 * this@Bar.density }
     private val end = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.muted); textSize = 14 * density; textAlign = Paint.Align.RIGHT; fontFeatureSettings = "tnum" }
 
     init {

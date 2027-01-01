@@ -3,6 +3,7 @@ package org.centumos.centum
 import org.centumos.centum.core.Drain
 import org.centumos.centum.core.Lock
 import org.centumos.centum.core.Phone
+import org.centumos.centum.core.Programs
 import org.centumos.centum.core.Wifi
 import org.centumos.centum.ui.Brightness
 import org.junit.Assert.assertEquals
@@ -66,6 +67,12 @@ class ReadingsTest {
         val off = Wifi.parse("Wifi is disabled\ncentum-part\ncentum-part\nNo networks\n")
         assertEquals(listOf(false, null, 0), listOf(off.on, off.name, off.networks.size))
         assertEquals(0, Wifi.parse("").networks.size)
+    }
+
+    @Test fun namesOfRightsAreOurs() = Programs.Right.entries.flatMap { it.names }.let { names ->
+        // They go to a root shell.
+        assertTrue(names.all { Regex("android\\.permission\\.[A-Z_]+").matches(it) })
+        assertEquals(names.size, names.toSet().size)
     }
 
     @Test fun brightnessThereAndBack() {

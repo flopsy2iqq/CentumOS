@@ -182,7 +182,7 @@
     <string name="is_frozen">Frozen</string>
     <string name="needed">The phone needs this one</string>
     <string name="done">Done</string>
-    <string name="never_open">Never open, as far as Android knows</string>
+    <string name="never_open">Not opened yet, as far as Android knows</string>
     <string name="was_open">Open %s</string>
     <string name="in_android">In Android</string>
     <string name="open_app">Open</string>

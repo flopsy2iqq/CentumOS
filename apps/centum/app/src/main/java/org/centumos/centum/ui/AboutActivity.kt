@@ -48,7 +48,7 @@ class AboutActivity : Activity() {
             kernel.view,
         ), wide())
         page.addView(card(
-            link(0, getString(R.string.chip), end = listOfNotNull(Build.SOC_MODEL.takeIf { it != Build.UNKNOWN }, resources.getQuantityString(R.plurals.cores, cores, cores), fastest?.let { getString(R.string.gigahertz, "%.1f".format(it / 1_000_000f)) }).joinToString("  ·  ")).view,
+            link(0, getString(R.string.chip), end = listOfNotNull(Build.SOC_MODEL.takeIf { it != Build.UNKNOWN }, resources.getQuantityString(R.plurals.cores, cores, cores), fastest?.takeIf { it > 0 }?.let { getString(R.string.gigahertz, "%.1f".format(it / 1_000_000f)) }).joinToString("  ·  ")).view,
             link(0, getString(R.string.ram), end = getString(R.string.gigabytes, "%.1f".format(phone.memory / 1_073_741_824.0))).view,
             link(0, getString(R.string.display), end = resources.displayMetrics.let { "${it.widthPixels} × ${windowManager.currentWindowMetrics.bounds.height()}  ·  ${getString(R.string.hertz, display?.refreshRate?.roundToInt() ?: 60)}" }).view,
             link(0, getString(R.string.uptime), end = DateUtils.formatElapsedTime(SystemClock.elapsedRealtime() / 1000)).view,

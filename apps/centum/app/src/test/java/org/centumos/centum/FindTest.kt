@@ -37,6 +37,11 @@ class FindTest {
         assertEquals("батарея", Find.otherLayout(",fnfhtz"))
     }
 
+    @Test fun appsAnswerToTheirPackage() {
+        assertTrue(finds("contacts", "Контакты", Find.telling("com.android.contacts")))
+        assertTrue(!finds("android", "Контакты", Find.telling("com.android.contacts")))
+    }
+
     @Test fun theBestAnswerIsFirst() {
         fun order(query: String, vararg all: Pair<String, String>) = all.sortedByDescending { Find.score(query, it.first, it.second) }.first().first
         assertEquals("Звук", order("звук", "Звук в Android" to "", "Уведомления" to "звук", "Звук" to ""))

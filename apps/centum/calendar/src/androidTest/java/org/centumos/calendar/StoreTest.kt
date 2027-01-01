@@ -28,7 +28,7 @@ class StoreTest {
 
     @Before fun clean() {
         store.own()
-        context.contentResolver.delete(CalendarContract.Events.CONTENT_URI, null, null)
+        context.contentResolver.delete(CalendarContract.Events.CONTENT_URI, "1", null)
     }
 
     private fun new(title: String, rule: String = "", reminders: List<Int> = listOf(10)) =

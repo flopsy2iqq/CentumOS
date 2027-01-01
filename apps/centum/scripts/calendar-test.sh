@@ -14,7 +14,7 @@ result=$(adb shell am instrument -w $app.test/androidx.test.runner.AndroidJUnitR
 echo "$result"
 adb logcat -d -s CentumCalendar:I | tail -n 3
 grep -q "OK (" <<< "$result" || fail "store"
-adb shell content delete --uri content://com.android.calendar/events > /dev/null || true
+adb shell content delete --uri content://com.android.calendar/events --where 1 > /dev/null
 
 echo "== Events in words"
 adb shell am start -W -n $app/.CalendarActivity | grep -E 'TotalTime|Error' || true
@@ -43,7 +43,7 @@ adb shell input keyevent BACK; sleep 1
 tap "Remind"; shot calendar-remind 1
 adb shell input keyevent BACK; sleep 1
 adb shell input keyevent BACK; sleep 1
-tap "Team call"; sleep 2; tap "Delete"; shot calendar-delete 1
+tap "Swimming"; sleep 2; tap "Delete"; shot calendar-delete 1
 adb shell input keyevent BACK; adb shell input keyevent BACK; sleep 1
 adb shell cmd uimode night yes; sleep 2
 for page in Month Week List; do tap "$page"; shot "calendar-${page,,}-night" 2; done
