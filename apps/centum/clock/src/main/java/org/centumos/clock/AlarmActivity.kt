@@ -56,7 +56,7 @@ class AlarmActivity : Activity() {
         val page = column().apply { setPadding(dp(16), 0, dp(16), dp(12)) }
         digits = text("", 76f).apply {
             gravity = Gravity.CENTER
-            typeface = android.graphics.Typeface.create("sans-serif-thin", 0)
+            typeface = android.graphics.Typeface.create("sans-serif-thin", android.graphics.Typeface.NORMAL)
             fontFeatureSettings = "tnum"
             setPadding(0, dp(20), 0, 0)
             background = pressable(0, 24)

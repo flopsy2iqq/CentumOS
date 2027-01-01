@@ -9,7 +9,7 @@ plugins {
 }
 
 // What the apps of the set have in common. Centum itself and its part for SystemUI have their own files.
-val set = setOf("camera", "sound", "recorder", "notes", "clock", "calculator")
+val set = setOf("camera", "sound", "recorder", "notes", "clock", "calculator", "music")
 
 subprojects {
     if (name !in set) return@subprojects

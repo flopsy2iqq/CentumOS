@@ -317,7 +317,7 @@ class UnitsPage(private val home: Activity, private val settings: android.conten
         page
     }
 
-    private fun pick(new: Quantity) = home.run {
+    private fun pick(new: Quantity): Unit = home.run {
         quantity = new
         from = new.units[if (new == Quantity.HEAT || new == Quantity.FUEL) 0 else 1]
         settings.edit().putInt("quantity", new.ordinal).apply()
@@ -334,7 +334,7 @@ class UnitsPage(private val home: Activity, private val settings: android.conten
         rows()
     }
 
-    private fun rows() = home.run {
+    private fun rows(): Unit = home.run {
         list.removeAllViews()
         values.clear()
         unit.text = getString(from.name)

@@ -47,7 +47,7 @@ class RingActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val root = column().apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(24), dp(24), dp(24), dp(24)) }
         root.addView(View(this), wide(0).apply { weight = 1f })
-        clock = text("", 84f, R.color.silver).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-thin", 0); fontFeatureSettings = "tnum" }
+        clock = text("", 84f, R.color.silver).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-thin", android.graphics.Typeface.NORMAL); fontFeatureSettings = "tnum" }
         root.addView(clock, wide())
         title = text("", 20f, R.color.ash).apply { gravity = Gravity.CENTER }
         root.addView(title, wide())

@@ -28,7 +28,7 @@ class AlarmPage(private val home: ClockActivity) : ClockActivity.Page {
 
     override fun build(): View = home.run {
         val page = column().apply { setPadding(dp(16), 0, dp(16), 0) }
-        next = text("", 34f).apply { gravity = Gravity.CENTER; setPadding(0, dp(28), 0, 0); typeface = android.graphics.Typeface.create("sans-serif-light", 0); isAccessibilityHeading = true }
+        next = text("", 34f).apply { gravity = Gravity.CENTER; setPadding(0, dp(28), 0, 0); typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL); isAccessibilityHeading = true }
         page.addView(next, wide())
         note = text("", 14f, R.color.muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(20)) }
         page.addView(note, wide())
@@ -72,7 +72,7 @@ class AlarmPage(private val home: ClockActivity) : ClockActivity.Page {
         }
         val words = column()
         words.addView(text(ClockActivity.time(home, alarm.hour, alarm.minute), 40f, if (live) R.color.text else R.color.muted).apply {
-            typeface = android.graphics.Typeface.create("sans-serif-light", 0)
+            typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
             fontFeatureSettings = "tnum"
         })
         val about = listOfNotNull(alarm.name.ifEmpty { null }, days(home, alarm)).joinToString("  ·  ")

@@ -48,7 +48,7 @@ class WorldPage(private val home: ClockActivity) : ClockActivity.Page {
 
     override fun build(): View = home.run {
         val page = column().apply { setPadding(dp(16), 0, dp(16), 0) }
-        here = text("", 64f).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-thin", 0); fontFeatureSettings = "tnum"; setPadding(0, dp(20), 0, 0) }
+        here = text("", 64f).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-thin", android.graphics.Typeface.NORMAL); fontFeatureSettings = "tnum"; setPadding(0, dp(20), 0, 0) }
         page.addView(here, wide())
         date = text("", 14f, R.color.muted).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(12)) }
         page.addView(date, wide())
@@ -74,7 +74,7 @@ class WorldPage(private val home: ClockActivity) : ClockActivity.Page {
             val note = text("", 14f, R.color.muted)
             words.addView(note)
             row.addView(words, share())
-            val time = text("", 32f).apply { typeface = android.graphics.Typeface.create("sans-serif-light", 0); fontFeatureSettings = "tnum" }
+            val time = text("", 32f).apply { typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL); fontFeatureSettings = "tnum" }
             row.addView(time, ClockActivity.small())
             row.setOnLongClickListener {
                 AlertDialog.Builder(home).setTitle(name(id)).setItems(arrayOf(getString(R.string.up), getString(R.string.delete))) { _, i ->
@@ -158,7 +158,7 @@ class TimerPage(private val home: ClockActivity) : ClockActivity.Page {
 
     override fun build(): View = home.run {
         val page = column().apply { setPadding(dp(16), 0, dp(16), dp(12)) }
-        digits = text("", 64f).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-thin", 0); fontFeatureSettings = "tnum"; setPadding(0, dp(20), 0, dp(6)) }
+        digits = text("", 64f).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-thin", android.graphics.Typeface.NORMAL); fontFeatureSettings = "tnum"; setPadding(0, dp(20), 0, dp(6)) }
         page.addView(digits, wide())
         val scales = column().apply { background = shape(getColor(R.color.card), 22); setPadding(dp(8), dp(8), dp(8), dp(8)) }
         minutes = Dial(home, getColor(R.color.text)).apply { contentDescription = getString(R.string.minutes); onPick = { m = it; write() } }
@@ -210,7 +210,7 @@ class TimerPage(private val home: ClockActivity) : ClockActivity.Page {
         for (timer in home.store.timers.asReversed()) home.run {
             val row = line().apply { background = shape(getColor(R.color.card), 22); setPadding(dp(20), dp(8), dp(8), dp(8)) }
             val words = column()
-            val rest = text("", 34f).apply { typeface = android.graphics.Typeface.create("sans-serif-light", 0); fontFeatureSettings = "tnum" }
+            val rest = text("", 34f).apply { typeface = android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL); fontFeatureSettings = "tnum" }
             words.addView(rest)
             words.addView(text(listOf(timer.name, ClockActivity.length(timer.length)).filter { it.isNotEmpty() }.joinToString("  ·  "), 14f, R.color.muted))
             words.setOnClickListener { rename(timer) }
@@ -271,7 +271,7 @@ class WatchPage(private val home: ClockActivity) : ClockActivity.Page {
     override fun build(): View = home.run {
         val page = column().apply { setPadding(dp(16), 0, dp(16), 0); gravity = Gravity.CENTER_HORIZONTAL }
         page.addView(heading(getString(R.string.watch)), wide())
-        digits = text("", 60f).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-thin", 0); fontFeatureSettings = "tnum"; setPadding(0, dp(8), 0, dp(20)) }
+        digits = text("", 60f).apply { gravity = Gravity.CENTER; typeface = android.graphics.Typeface.create("sans-serif-thin", android.graphics.Typeface.NORMAL); fontFeatureSettings = "tnum"; setPadding(0, dp(8), 0, dp(20)) }
         page.addView(digits, wide())
         ring = Ring(home, getColor(R.color.text)).apply {
             setOnClickListener {

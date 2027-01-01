@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  SET: camera sound recorder notes clock calculator
+  SET: camera sound recorder notes clock calculator music
 
 concurrency:
   group: centum-app-${{ github.ref }}
@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: ${{ fromJSON(inputs.tests || '["settings", "bar", "system", "camera", "sound", "recorder", "notes", "clock", "calculator"]') }}
+        test: ${{ fromJSON(inputs.tests || '["settings", "bar", "system", "camera", "sound", "recorder", "notes", "clock", "calculator", "music"]') }}
     env:
       APKS: ${{ github.workspace }}/apks
     steps:
@@ -95,7 +95,7 @@ jobs:
           name: centum-apks
           path: apks
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-pil python3-fonttools ffmpeg
-        if: matrix.test == 'system' || matrix.test == 'camera'
+        if: contains(fromJSON('["system", "camera", "music", "gallery", "files"]'), matrix.test)
       - name: Allow hardware acceleration for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

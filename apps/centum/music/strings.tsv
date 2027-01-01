@@ -1,0 +1,61 @@
+app_name	Music	Музыка
+songs	Songs	Песни
+albums	Albums	Альбомы
+artists	Artists	Артисты
+folders	Folders	Папки
+lists	Lists	Списки
+unknown	Unknown	Неизвестно
+empty	There is no music on this phone	На телефоне нет музыки
+nothing_found	Nothing found	Ничего не найдено
+no_permission	The app may not see the music. Allow it in the settings of the phone	Программе не видно музыку. Разреши это в настройках телефона
+search	Search	Поиск
+settings	Settings	Настройки
+play	Play	Слушать
+pause	Pause	Пауза
+next	Next	Дальше
+previous	Previous	Назад
+mix	Mixed	Вперемешку
+repeat	Repeat	Повтор
+repeat_off	Repeat: off	Повтор: нет
+repeat_all	Repeat: all	Повтор: всё
+repeat_one	Repeat: this song	Повтор: одна песня
+loved	Loved	Любимые
+fresh	New ones	Новые
+love	Love	Любимая
+not_love	Not loved any more	Больше не любимая
+*songs_long	One song, %2$s|%1$d songs, %2$s	%1$d песня, %2$s|%1$d песни, %2$s|%1$d песен, %2$s|%1$d песни, %2$s
+*songs_count	One song|%d songs	%d песня|%d песни|%d песен|%d песни
+hours_minutes	%1$d h %2$d min	%1$d ч %2$d мин
+minutes	%d min	%d мин
+play_next	Play next	Сыграть следующей
+play_last	To the end of the queue	В конец очереди
+to_list	To a list	В список
+new_list	New list	Новый список
+from_list	Take out of the list	Убрать из списка
+delete_list	Delete the list	Удалить список
+name	Name	Название
+save	Save	Сохранить
+send	Send	Отправить
+delete	Delete	Удалить
+hide	Hide the folder	Скрыть папку
+hidden	Hidden. The settings bring it back	Скрыта. Вернуть можно в настройках
+hidden_folders	Hidden folders	Скрытые папки
+show_again	Show again	Показать снова
+place	Place in the song	Место в песне
+words	Words	Слова
+no_words	There are no words in this file	В этом файле нет слов
+coming	What comes next	Что дальше
+up	Play next	Следующей
+from_queue	Take out of the queue	Убрать из очереди
+sleep	Fall asleep	Засыпание
+sleeps_in	Ends in %d min	Закончит через %d мин
+after_song	After this song	После этой песни
+no_sleep	Do not end	Не заканчивать
+speed	Speed	Скорость
+sound	Sound	Звук
+no_sound	There is no equalizer app	Нет программы эквалайзера
+even	Even loudness	Ровная громкость
+even_note	Loud songs get quieter, when their files say how loud they are (ReplayGain)	Громкие песни тише, если в файле указана их громкость (ReplayGain)
+short_songs	Leave out short ones, seconds	Не показывать короткие, секунд
+short_note	Hides voice messages and sounds	Прячет голосовые и звуки
+all	None	Нет
