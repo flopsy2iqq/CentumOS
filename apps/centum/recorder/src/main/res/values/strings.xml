@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Recorder</string>
+    <string name="empty">Nothing is recorded yet. The round button starts.</string>
+    <string name="settings">Settings</string>
+    <string name="record">Record</string>
+    <string name="recording">Recording</string>
+    <string name="stop">Stop</string>
+    <string name="pause">Pause</string>
+    <string name="paused">Paused</string>
+    <string name="go_on">Go on</string>
+    <string name="play">Play</string>
+    <string name="mark">Mark</string>
+    <string name="marked">Mark at %s</string>
+    <string name="silence">Silence, waiting for a sound</string>
+    <string name="mono">Mono</string>
+    <string name="stereo">Stereo</string>
+    <string name="kilohertz">%s kHz</string>
+    <string name="problem">It did not work: %s</string>
+    <string name="no_permission">Without the microphone there is no recording</string>
+    <plurals name="rescued">
+        <item quantity="one">One recording is saved after a sudden end</item>
+        <item quantity="other">%d recordings are saved after a sudden end</item>
+    </plurals>
+    <string name="place">Place in the recording</string>
+    <string name="back">Ten seconds back</string>
+    <string name="forward">Ten seconds forward</string>
+    <string name="of" translatable="false">%1$s  /  %2$s</string>
+    <string name="speed">Speed</string>
+    <string name="speed_is" translatable="false">%s ×</string>
+    <string name="cut">Cut</string>
+    <string name="cut_how">Move the sound under the line and choose both ends. The original stays.</string>
+    <string name="cut_from">From here</string>
+    <string name="cut_to">To here</string>
+    <string name="cut_save">Save</string>
+    <string name="part_of">%s, part</string>
+    <string name="part_saved">The part is saved as a new recording</string>
+    <string name="send">Send</string>
+    <string name="rename">Rename</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="in_trash">In the trash for 30 days</string>
+    <string name="name_taken">This name does not work</string>
+    <string name="broken">This file cannot be played</string>
+    <string name="file">File</string>
+    <string name="format">Format</string>
+    <string name="format_note">FLAC loses nothing and takes half the space of WAV. AAC is the smallest.</string>
+    <string name="rate">Sample rate, kHz</string>
+    <string name="channels">Channels</string>
+    <string name="bitrate">AAC quality, kbit/s</string>
+    <string name="microphone">Microphone</string>
+    <string name="source">Processing</string>
+    <string name="source_note">Speech is louder from far away. Raw has no help from the phone.</string>
+    <string name="source_usual">Usual</string>
+    <string name="source_speech">Speech</string>
+    <string name="source_raw">Raw</string>
+    <string name="gain">Louder, dB</string>
+    <string name="gain_note">For a quiet lecture. Loud parts bend softly and do not crackle.</string>
+    <string name="gate">Leave out silence</string>
+    <string name="gate_note">Pauses longer than a second are not written</string>
+    <string name="off">Off</string>
+    <string name="gate_soft">A little</string>
+    <string name="gate_middle">Medium</string>
+    <string name="gate_strong">A lot</string>
+</resources>

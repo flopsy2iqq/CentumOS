@@ -1,4 +1,4 @@
-package org.centumos.camera
+package org.centumos.kit
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -7,24 +7,24 @@ import android.graphics.Paint
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.PathInterpolator
-import org.centumos.kit.ButtonRole
-import org.centumos.kit.R
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * The shutter button: a disc inside a hundred thin lines. At rest the lines draw the mark of CentumOS. While something is
- * going on they fill up: with the seconds of the timer, with the pictures of a series, with the seconds of a film.
+ * The main button of the camera and the recorder: a disc inside a hundred thin lines. At rest the lines draw the mark of
+ * CentumOS. While something is going on they fill up: with the seconds of a timer, with the pictures of a series, with the
+ * seconds of a film.
  */
-class Shutter(context: Context) : View(context) {
-    enum class Look { PHOTO, FILM, FILMING }
+class Ring(context: Context, private val ink: Int = context.getColor(R.color.silver)) : View(context) {
+    /** Take a picture, start to record, stop recording. */
+    enum class Look { TAKE, RECORD, STOP }
 
-    var look = Look.PHOTO
+    var look = Look.TAKE
         set(value) {
             if (field == value) return
             field = value
-            animate(if (value == Look.FILMING) 1f else 0f)
+            animate(if (value == Look.STOP) 1f else 0f)
         }
 
     /** From 0 to 1. Null is rest. */
@@ -35,7 +35,6 @@ class Shutter(context: Context) : View(context) {
             invalidate()
         }
 
-    private val silver = context.getColor(R.color.silver)
     private val red = context.getColor(R.color.red)
     private val disc = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
@@ -74,14 +73,14 @@ class Shutter(context: Context) : View(context) {
             val angle = Math.toRadians(if (progress == null) 3.6 * (10.5 + i) else 3.6 * i - 90)
             val x = cos(angle).toFloat()
             val y = sin(angle).toFloat()
-            line.color = if (look == Look.FILMING) red else silver
+            line.color = if (look == Look.STOP) red else ink
             line.alpha = if (i < lit) (if (major) 0xF2 else 0xB0) else 0x2E
             line.strokeWidth = density * if (major) 1.5f else 1.1f
             val from = radius * if (major) 0.85f else 0.89f
             val to = radius * 0.97f
             canvas.drawLine(centre + x * from, middle + y * from, centre + x * to, middle + y * to, line)
         }
-        disc.color = if (look == Look.PHOTO) silver else red
+        disc.color = if (look == Look.TAKE) ink else red
         disc.alpha = if (isEnabled) 255 else 110
         val side = radius * (0.72f - 0.38f * square) * if (isPressed) 0.93f else 1f
         val corner = side * (1 - 0.72f * square)

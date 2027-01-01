@@ -1,0 +1,59 @@
+app_name	Recorder	Диктофон
+empty	Nothing is recorded yet. The round button starts.	Записей пока нет. Круглая кнопка начнёт первую.
+settings	Settings	Настройки
+record	Record	Записать
+recording	Recording	Идёт запись
+stop	Stop	Остановить
+pause	Pause	Пауза
+paused	Paused	Пауза
+go_on	Go on	Продолжить
+play	Play	Слушать
+mark	Mark	Метка
+marked	Mark at %s	Метка на %s
+silence	Silence, waiting for a sound	Тишина, жду звука
+mono	Mono	Моно
+stereo	Stereo	Стерео
+kilohertz	%s kHz	%s кГц
+problem	It did not work: %s	Не получилось: %s
+no_permission	Without the microphone there is no recording	Без микрофона записи не будет
+*rescued	One recording is saved after a sudden end|%d recordings are saved after a sudden end	Спасена %d запись после внезапного конца|Спасены %d записи после внезапного конца|Спасено %d записей после внезапного конца|Спасено %d записи после внезапного конца
+place	Place in the recording	Место в записи
+back	Ten seconds back	Назад на десять секунд
+forward	Ten seconds forward	Вперёд на десять секунд
+of	%1$s  /  %2$s	%1$s  /  %2$s
+speed	Speed	Скорость
+speed_is	%s ×	%s ×
+cut	Cut	Вырезать
+cut_how	Move the sound under the line and choose both ends. The original stays.	Подвинь звук под черту и выбери оба края. Исходная запись останется.
+cut_from	From here	Отсюда
+cut_to	To here	Досюда
+cut_save	Save	Сохранить
+part_of	%s, part	%s, часть
+part_saved	The part is saved as a new recording	Часть сохранена новой записью
+send	Send	Отправить
+rename	Rename	Имя
+save	Save	Сохранить
+delete	Delete	Удалить
+in_trash	In the trash for 30 days	В корзине на 30 дней
+name_taken	This name does not work	Такое имя не подходит
+broken	This file cannot be played	Этот файл не играет
+file	File	Файл
+format	Format	Формат
+format_note	FLAC loses nothing and takes half the space of WAV. AAC is the smallest.	FLAC не теряет ничего и вдвое меньше WAV. AAC самый маленький.
+rate	Sample rate, kHz	Частота, кГц
+channels	Channels	Каналы
+bitrate	AAC quality, kbit/s	Качество AAC, кбит/с
+microphone	Microphone	Микрофон
+source	Processing	Обработка
+source_note	Speech is louder from far away. Raw has no help from the phone.	«Речь» громче издалека. «Сырой» без помощи телефона.
+source_usual	Usual	Обычная
+source_speech	Speech	Речь
+source_raw	Raw	Сырой
+gain	Louder, dB	Громче, дБ
+gain_note	For a quiet lecture. Loud parts bend softly and do not crackle.	Для тихой лекции. Громкое сгибается мягко, без хрипа.
+gate	Leave out silence	Пропускать тишину
+gate_note	Pauses longer than a second are not written	Паузы длиннее секунды не пишутся
+off	Off	Нет
+gate_soft	A little	Слегка
+gate_middle	Medium	Средне
+gate_strong	A lot	Сильно

@@ -1,9 +1,11 @@
 package org.centumos.sound
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -143,6 +145,10 @@ class SoundActivity : Activity() {
             setOnCheckedChangeListener { _, on ->
                 if (on == store.on) return@setOnCheckedChangeListener
                 store.on = on
+                // The sound works without an answer. Only the line in the shade needs it.
+                if (on && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2)
+                }
                 SoundService.update(this@SoundActivity)
                 curve.live = on
                 check()

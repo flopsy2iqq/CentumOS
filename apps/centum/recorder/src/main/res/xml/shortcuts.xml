@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/ic_mic"
+        android:shortcutId="record"
+        android:shortcutShortLabel="@string/record">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="org.centumos.recorder.Start"
+            android:targetPackage="org.centumos.recorder" />
+    </shortcut>
+</shortcuts>

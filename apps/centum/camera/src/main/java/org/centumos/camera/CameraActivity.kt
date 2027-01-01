@@ -45,6 +45,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import org.centumos.kit.ButtonRole
 import org.centumos.kit.Dial
+import org.centumos.kit.Ring
 import org.centumos.kit.column
 import org.centumos.kit.dp
 import org.centumos.kit.icon
@@ -79,7 +80,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
     private lateinit var manual: ImageView
     private lateinit var auto: TextView
     private lateinit var modes: LinearLayout
-    private lateinit var shutter: Shutter
+    private lateinit var shutter: Ring
     private lateinit var backButton: ImageView
     private lateinit var turnButton: ImageView
     private lateinit var bubble: TextView
@@ -233,7 +234,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
 
         val row = line()
         backButton = side(R.string.last) { leftPressed() }
-        shutter = Shutter(this).apply {
+        shutter = Ring(this).apply {
             contentDescription = getString(R.string.shutter)
             setOnClickListener { press() }
             setOnLongClickListener { hold() }
@@ -323,7 +324,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
             background = pressable(if (selected) getColor(R.color.raised) else Color.TRANSPARENT, 20)
         }
         modes.visibility = if (wanted) View.INVISIBLE else View.VISIBLE
-        shutter.look = if (new == Mode.VIDEO || new == Mode.LAPSE) Shutter.Look.FILM else Shutter.Look.PHOTO
+        shutter.look = if (new == Mode.VIDEO || new == Mode.LAPSE) Ring.Look.RECORD else Ring.Look.TAKE
         shutter.isEnabled = new != Mode.CODE
         shutter.visibility = if (new == Mode.CODE) View.INVISIBLE else View.VISIBLE
         shutter.progress = null
@@ -685,7 +686,7 @@ class CameraActivity : Activity(), Engine.Events, SurfaceHolder.Callback, Sensor
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             if (options.click) sound.play(MediaActionSound.STOP_VIDEO_RECORDING)
         }
-        shutter.look = if (on) Shutter.Look.FILMING else Shutter.Look.FILM
+        shutter.look = if (on) Ring.Look.STOP else Ring.Look.RECORD
         if (!on) shutter.progress = null
         shutter.contentDescription = getString(if (on) R.string.stop else R.string.shutter)
         clock.visibility = if (on) View.VISIBLE else View.GONE

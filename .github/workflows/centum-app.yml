@@ -7,12 +7,16 @@ on:
   pull_request:
     paths: ["apps/centum/**", "brand/**", "image/**", ".github/workflows/centum-app.yml"]
   workflow_dispatch:
+    inputs:
+      tests:
+        description: 'Only these tests on the emulator, like ["camera"], and no image'
+        default: ""
 
 permissions:
   contents: read
 
 env:
-  SET: camera sound
+  SET: camera sound recorder
 
 concurrency:
   group: centum-app-${{ github.ref }}
@@ -79,18 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [settings, bar, system, camera, sound]
-        include:
-          - test: settings
-            script: apps/centum/scripts/emulator-test.sh
-          - test: bar
-            script: apps/centum/scripts/bar-test.sh
-          - test: system
-            script: image/emulator-test.sh
-          - test: camera
-            script: apps/centum/scripts/camera-test.sh
-          - test: sound
-            script: apps/centum/scripts/sound-test.sh
+        test: ${{ fromJSON(inputs.tests || '["settings", "bar", "system", "camera", "sound", "recorder"]') }}
     env:
       APKS: ${{ github.workspace }}/apks
     steps:
@@ -115,7 +108,7 @@ jobs:
           target: default
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: bash ${{ matrix.script }} "$RUNNER_TEMP/shots"
+          script: bash ${{ matrix.test == 'settings' && 'apps/centum/scripts/emulator-test.sh' || matrix.test == 'system' && 'image/emulator-test.sh' || format('apps/centum/scripts/{0}-test.sh', matrix.test) }} "$RUNNER_TEMP/shots"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -125,6 +118,7 @@ jobs:
   # Builds the whole image. It has Google apps inside, so only the patch is uploaded, which does not.
   image:
     needs: build
+    if: "!inputs.tests"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
