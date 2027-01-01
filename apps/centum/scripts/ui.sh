@@ -1,15 +1,14 @@
 # Sourced by the tests of the apps, after emulator-prepare.sh.
 failed=0
 fail() { echo "FAILED: $1"; failed=1; }
-# Writes what is on the screen into ui.xml on the emulator. Now and then Android kills the program that does it, and adb
-# hands its code 137 on. That says nothing about the app, so it gets another try, but the log has to tell who did it.
+# Writes what is on the screen into ui.xml on the emulator. On a page that never stands still uiautomator sometimes gets one
+# more event while it closes, crashes with "Bad file descriptor" and kills itself with code 137. Then it gets another try.
 read_screen() {
     local code
-    for _ in 1 2 3; do
+    for _ in 1 2 3 4 5; do
         adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null && return
         code=$?
         echo "Reading the screen ended with $code"
-        adb logcat -d -b all | grep -iE "lowmemorykiller|lmkd|am_kill|uiautomator|Killing|Watchdog" | tail -n 12 || true
         sleep 1
     done
     fail "the screen cannot be read"
@@ -37,6 +36,7 @@ PY
 finish() { # log tag
     echo "== Log"
     adb logcat -d -s "$1:V" AndroidRuntime:E | tail -n 60
-    adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" && fail "errors in the log"
+    # The thread UiAutomation belongs to the program that reads the screen, never to an app.
+    adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" | grep -v "FATAL EXCEPTION: UiAutomation" && fail "errors in the log"
     exit "$failed"
 }
