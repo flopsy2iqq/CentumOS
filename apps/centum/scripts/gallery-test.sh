@@ -116,7 +116,7 @@ tap "Play"; sleep 1
 shot gallery-film-plays 0
 sleep 3
 shot gallery-film-alone 0
-adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null; adb shell cat /data/local/tmp/ui.xml | grep -q 'content-desc="Edit"' && fail "the bars stay over the film"
+read_screen; adb shell cat /data/local/tmp/ui.xml | grep -q 'content-desc="Edit"' && fail "the bars stay over the film"
 adb shell cmd uimode night yes
 adb shell am force-stop $app
 adb shell am start -n $app/.GalleryActivity > /dev/null

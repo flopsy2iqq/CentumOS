@@ -40,11 +40,11 @@ adb shell am start -W -n $app/.FilesActivity | grep -E 'TotalTime|Error' || true
 shot files-home 3
 tap "Documents"
 shot files-folder 2
-adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null
+read_screen
 adb shell cat /data/local/tmp/ui.xml | tr '>' '\n' | grep -o 'text="list [0-9]*.txt"' | tr '\n' ' ' | grep -q 'list 2.txt.*list 10.txt' || fail "2 does not stand before 10"
 
 echo "== Take a file to another folder"
-hold() { adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null; adb pull -q /data/local/tmp/ui.xml "$shots/ui.xml"; local at; at=$(python3 -c "
+hold() { read_screen; adb pull -q /data/local/tmp/ui.xml "$shots/ui.xml"; local at; at=$(python3 -c "
 import re,sys,xml.etree.ElementTree as E
 for n in E.parse(sys.argv[1]).iter('node'):
     if n.get('text')==sys.argv[2]:
@@ -83,7 +83,7 @@ adb shell input keyevent BACK; sleep 1
 adb shell input keyevent BACK; sleep 1
 tap "old letter.txt"
 shot files-text 3
-adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null; adb shell cat /data/local/tmp/ui.xml | grep -q "старое письмо" || fail "old Russian letters are not recognised"
+read_screen; adb shell cat /data/local/tmp/ui.xml | grep -q "старое письмо" || fail "old Russian letters are not recognised"
 adb shell input tap 600 1100; sleep 1; adb shell input text "ABC"; sleep 1
 tap "Save"; sleep 1
 [ "$(adb shell "tail -c 3 '/sdcard/Documents/old letter.txt'")" = ABC ] || fail "the text is not saved"

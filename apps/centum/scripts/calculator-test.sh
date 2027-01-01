@@ -9,7 +9,7 @@ adb logcat -c
 adb shell am start -W -n $app/.CalculatorActivity | grep -E 'TotalTime|Error' || true
 sleep 2
 press() { for key in "$@"; do tap "$key"; done; }
-shown() { adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null; adb exec-out cat /data/local/tmp/ui.xml | grep -q "text=\"$1\"" || fail "$1 is not there"; }
+shown() { read_screen; adb exec-out cat /data/local/tmp/ui.xml | grep -q "text=\"$1\"" || fail "$1 is not there"; }
 press 2 0 0 + 1 0 %
 shot calculator-soon 1
 shown "= 220"
