@@ -79,7 +79,8 @@ private class Drawer(private val context: Context, private val width: Int, priva
 
     fun views(look: String): RemoteViews = when (look) {
         "stack" -> make(R.layout.clock_stack) {
-            val size = min(width * 0.36f, height * 0.47f)
+            // A line of this font is 1.24 times as high as its size, and two of them have to fit.
+            val size = min(width * 0.36f, height * 0.39f)
             setTextViewTextSize(R.id.time, COMPLEX_UNIT_DIP, size)
             setTextViewTextSize(R.id.minutes, COMPLEX_UNIT_DIP, size)
             if (light) {
