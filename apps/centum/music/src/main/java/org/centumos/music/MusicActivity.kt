@@ -248,7 +248,15 @@ class MusicActivity : Activity() {
             notifyDataSetChanged()
         }
 
-        fun mark() = notifyDataSetChanged()
+        private var marked: Long? = null
+
+        /** Only another song changes the list. A list that is drawn again forgets the finger that is on it. */
+        fun mark() {
+            val now = player.queue.now?.id
+            if (now == marked) return
+            marked = now
+            notifyDataSetChanged()
+        }
 
         private fun long(time: Long): String {
             val minutes = time / 60_000
@@ -293,7 +301,12 @@ class MusicActivity : Activity() {
                     second.text = listOf(one.artist, one.album).filter { it.isNotEmpty() }.joinToString("  ·  ")
                     end.text = PlayerActivity.clock(one.length)
                     pictures.into(picture, "s${one.id}", R.drawable.ic_note) { library.cover(one, 160) }
-                    row.setOnClickListener { if (now) startActivity(Intent(this@MusicActivity, PlayerActivity::class.java)) else start(i, null) }
+                    // A song that plays shows its page, one that waits goes on.
+                    row.setOnClickListener {
+                        if (player.queue.now?.id != one.id) start(i, null)
+                        else if (player.playing) startActivity(Intent(this@MusicActivity, PlayerActivity::class.java))
+                        else player.play()
+                    }
                     row.setOnLongClickListener { options(one); true }
                 }
                 is Group -> {

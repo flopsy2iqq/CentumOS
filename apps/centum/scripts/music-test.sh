@@ -90,6 +90,10 @@ tap "Pause"; sleep 1
 adb shell input keyevent BACK; sleep 1
 tap "Long Way Home Along The Old Coast Road"; sleep 2
 expect PLAYING "Long Way" "a tap on a song that waits does not play it"
+adb shell input tap 300 1310; sleep 2
+adb shell input tap 655 1160; sleep 1
+adb shell input keyevent HOME; sleep 7
+expect PLAYING "Low Tide" "the song after the sleep is the last one"
 adb shell input keyevent MEDIA_PAUSE; sleep 1
 adb shell cmd uimode night yes
 adb shell am start -n $app/.PlayerActivity > /dev/null
