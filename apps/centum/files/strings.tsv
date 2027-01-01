@@ -1,0 +1,87 @@
+app_name	Files	Файлы
+home	Start	Начало
+folders	Folders	Папки
+space	Room	Место
+this_phone	This phone	Телефон
+free_of	free of %s	свободно из %s
+no_permission	The app needs access to all files	Программе нужен доступ ко всем файлам
+allow	Allow	Разрешить
+pinned	Pinned	Закреплённые
+recent	Recently changed	Недавно изменённые
+nothing_new	Nothing new	Нового нет
+now_pinned	%s is pinned on the start page	%s закреплена в начале
+not_pinned	%s is not pinned any more	%s больше не закреплена
+pin	Pin on the start page	Закрепить в начале
+unpin	Unpin	Открепить
+new_one	New folder or text	Новая папка или текст
+new_folder	New folder	Новая папка
+new_text	New text	Новый текст
+note	Note	Заметка
+order	Order	Порядок
+by_name	By name	По имени
+by_date	By date	По дате
+by_size	By size	По размеру
+by_kind	By kind	По виду
+backwards	Turn the order around	Обратный порядок
+forwards	The usual order	Обычный порядок
+show_hidden	Show hidden files	Показать скрытые
+hide_hidden	Do not show hidden files	Не показывать скрытые
+search	Search in this folder	Поиск в этой папке
+empty	This folder is empty	Папка пуста
+closed	Android does not let anybody in here	Android сюда не пускает
+looking	Looking	Ищу
+nothing_found	Nothing found	Ничего не найдено
+chosen	Chosen: %d	Выбрано: %d
+choose_all	Choose all	Выбрать все
+take	Take along	Взять с собой
+in_basket	Taken: %d. Go to a folder and put them there	Взято: %d. Открой папку и положи
+copy_here	Copy here	Копию сюда
+move_here	Move here	Сюда
+empty_basket	Let go	Отпустить
+send	Send	Отправить
+delete	Delete	Удалить
+more	More	Ещё
+cancel	Cancel	Отмена
+stop	Stop	Стоп
+ready	Done	Готово
+rename	Rename	Переименовать
+rename_many	The files get numbers after this name	К имени добавятся номера
+pack	Pack into ZIP	Упаковать в ZIP
+packing	Packing	Упаковываю
+unpack	Unpack	Распаковать
+unpack_here	Unpack everything	Распаковать всё
+unpacking	Unpacking	Распаковываю
+unpacked	Unpacked into %s	Распаковано в %s
+bad_archive	This archive does not open	Этот архив не открылся
+open_with	Open with	Открыть в
+about	About	Сведения
+copying	Copying	Копирую
+moving	Moving	Переношу
+deleting	Deleting	Удаляю
+in_bin	In the bin for 30 days. It stands on the page Room	В корзине на 30 дней. Она на странице «Место»
+one_at_a_time	Something else is still going on	Ещё не кончено прежнее дело
+stopped	Stopped	Остановлено
+did_not_work	It did not work	Не вышло
+no_app	There is no app for this	Для этого нет программы
+counting	Counting	Считаю
+*files_inside	One file|%d files	%d файл|%d файла|%d файлов|%d файла
+bytes	%s bytes	%s байт
+apps_take	Apps and Android take %s	Программы и Android занимают %s
+bin	Bin	Корзина
+bin_note	Deleted files wait here for %d days	Удалённое ждёт здесь %d дней
+bin_empty	The bin is empty	Корзина пуста
+count_again	Count again	Пересчитать
+put_back	Put back	Вернуть
+is_back	It is back in its place	Вернулось на место
+erase	Erase	Стереть
+erase_all	Erase all	Стереть всё
+erase_really	Erase %d things for ever?	Стереть навсегда, штук: %d?
+save	Save	Сохранить
+saved	Saved	Сохранено
+not_saved	It was not saved	Не сохранилось
+save_question	Save the changes?	Сохранить правки?
+leave	Do not save	Не сохранять
+long_text	This text is very long. Here is its beginning, only for reading	Текст очень длинный. Здесь его начало, только для чтения
+has_password	This PDF is locked with a password	Этот PDF закрыт паролем
+dark_pages	Dark pages	Тёмные страницы
+page_of	%1$d of %2$d	%1$d из %2$d

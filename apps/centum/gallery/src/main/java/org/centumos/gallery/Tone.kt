@@ -18,12 +18,16 @@ data class Tone(val light: Float = 0f, val contrast: Float = 0f, val shadows: Fl
         x = x.pow(2.0.pow(-light * 1.1))
         // Dark and bright parts are moved without the other ones.
         x += shadows * 0.28 * x.pow(0.5) * exp(-(x * x) / 0.09)
+        x = x.coerceIn(0.0, 1.0)
         x += highlights * 0.28 * (1 - x).pow(0.5) * exp(-((1 - x) * (1 - x)) / 0.09)
         if (contrast != 0f) {
             val s = x * x * (3 - 2 * x)
             x = if (contrast > 0) x + (s - x) * contrast * 1.2 else x + (0.5 - x) * -contrast * 0.55
         }
         (x * 255 + 0.5).toInt().coerceIn(0, 255)
+    }.also { curve ->
+        // With strong values a darker point could overtake a brighter one, and smooth walls would get rings.
+        for (i in 1..255) curve[i] = max(curve[i], curve[i - 1])
     }
 
     /** The same work for the small copy on the screen and for the large file, so both look alike. */

@@ -65,7 +65,7 @@ class GalleryTest {
         assertTrue(y(Tone(highlights = -1f), 230) < 215)
         assertTrue(y(Tone(contrast = 1f), 60) < 50 && y(Tone(contrast = 1f), 200) > 210)
         // A brighter point never gets darker than its neighbour.
-        for (tone in listOf(Tone(1f, 1f, 1f, 1f), Tone(-1f, -1f, -1f, -1f), Tone(0f, 1f, 1f, -1f))) tone.curve().toList().zipWithNext { a, b -> assertTrue("$tone: $a $b", b >= a - 2) }
+        for (tone in listOf(Tone(1f, 1f, 1f, 1f), Tone(-1f, -1f, -1f, -1f), Tone(0f, 1f, 1f, -1f))) tone.curve().toList().zipWithNext { a, b -> assertTrue("$tone: $a $b", b >= a) }
         val one = intArrayOf(0xFF8C7864.toInt())
         Tone(colour = -1f).apply(one)
         assertTrue(abs((one[0] shr 16 and 255) - (one[0] and 255)) <= 1)
