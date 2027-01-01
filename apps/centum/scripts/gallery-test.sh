@@ -56,8 +56,8 @@ shot gallery-feed 4
 adb shell input swipe 360 1100 360 400 300
 shot gallery-feed-older 2
 adb shell input swipe 360 400 360 1300 200; sleep 1
-adb shell input swipe 120 420 120 420 900; sleep 1
-adb shell input tap 360 420; adb shell input tap 600 420
+adb shell input swipe 120 250 120 250 900; sleep 1
+adb shell input tap 360 250; adb shell input tap 600 250
 shot gallery-chosen 1
 tap "Cancel"; sleep 1
 tap "Albums"
@@ -83,7 +83,7 @@ adb shell input keyevent BACK; sleep 1
 echo "== One picture"
 tap "Pictures"; sleep 1
 adb shell input swipe 360 400 360 1300 200; sleep 1
-adb shell input tap 120 420
+adb shell input tap 120 250
 shot gallery-view 3
 adb shell input swipe 600 800 100 800 200
 shot gallery-view-next 2
@@ -114,6 +114,7 @@ tap "Play"; sleep 1
 shot gallery-film-plays 0
 sleep 3
 shot gallery-film-alone 0
+adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null; adb shell cat /data/local/tmp/ui.xml | grep -q 'content-desc="Edit"' && fail "the bars stay over the film"
 adb shell cmd uimode night yes
 adb shell am start -n $app/.GalleryActivity > /dev/null
 shot gallery-night 3

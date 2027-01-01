@@ -340,7 +340,8 @@ class ViewActivity : Activity() {
                         length = it.duration.toLong().coerceAtLeast(1)
                         if (muted) it.setVolume(0f, 0f)
                         fit(it.videoWidth, it.videoHeight)
-                        if (wanted) start()
+                        // The player has a start of its own, which would leave the button and the time behind.
+                        if (wanted) this@Film.start()
                     }
                     setOnInfoListener { _, what, _ -> if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) picture.visibility = View.GONE; false }
                     setOnCompletionListener { it.seekTo(0); window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); turn(true) }

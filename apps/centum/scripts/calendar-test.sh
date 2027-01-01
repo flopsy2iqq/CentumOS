@@ -19,7 +19,7 @@ adb shell content delete --uri content://com.android.calendar/events --where 1 >
 echo "== Events in words"
 adb shell am start -W -n $app/.CalendarActivity | grep -E 'TotalTime|Error' || true
 shot calendar-empty 2
-add() { tap "Dentist tomorrow at 15:30"; sleep 1; adb shell input text "${1// /%s}"; sleep 1; [ -n "${2:-}" ] && shot "$2" 0; adb shell input keyevent ENTER; sleep 2; }
+add() { tap "Dentist tomorrow at 15:30"; sleep 2; adb shell input text "${1// /%s}"; sleep 1; [ -n "${2:-}" ] && shot "$2" 0; adb shell input keyevent ENTER; sleep 2; }
 add "Dentist tomorrow at 15:30" calendar-words
 add "Swimming every monday from 19 to 20:30"
 add "Report tomorrow 15-17"

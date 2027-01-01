@@ -305,6 +305,9 @@ class WeekView(context: Context, private val start: DayOfWeek) : Sliding(context
                 words.alpha = if (one.event.declined) 110 else 255
                 // As many lines as there is room for.
                 val room = box.width() - 13 * density
+                // A word that is a little too long gets smaller and does not break.
+                val longest = one.event.title.split(' ').maxOf { words.measureText(it) }
+                words.textSize *= (room / longest.coerceAtLeast(1f)).coerceIn(0.75f, 1f)
                 var rest: CharSequence = one.event.title
                 var at = box.top + 15 * density
                 while (rest.isNotEmpty() && room > 8 * density) {
@@ -315,6 +318,7 @@ class WeekView(context: Context, private val start: DayOfWeek) : Sliding(context
                     rest = rest.substring(n).trim()
                     at += 16 * density
                 }
+                words.textSize = 13 * density
                 canvas.restore()
             }
             if (day == LocalDate.now()) {

@@ -381,11 +381,16 @@ class Pages(activity: Activity, private val pdf: PdfRenderer, private val tell: 
         x = x.coerceIn(0f, width * (scale - 1).coerceAtLeast(0f))
         y = y.coerceIn(0f, (whole * scale - height).coerceAtLeast(0f))
         val now = sheets.indexOfLast { it.top * scale <= y + height / 3f }.coerceAtLeast(0)
-        if (now != page && sheets.isNotEmpty()) { page = now; tell(now, sheets.size) }
+        if (now != page && sheets.isNotEmpty()) {
+            page = now
+            // The first time this runs in the middle of the layout, which would forget the new text.
+            post { tell(now, sheets.size) }
+        }
         invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (dark) canvas.drawColor(0xFF0E0F11.toInt())
         // Two steps of sharpness are enough: the whole page, and close to the eye.
         val sharp = if (scale > 1.4f) 2 else 1
         for ((i, sheet) in sheets.withIndex()) {
