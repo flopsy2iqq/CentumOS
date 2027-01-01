@@ -1,4 +1,4 @@
-"""Writes the line drawings that the launcher shows for the apps, from logos.tsv: python scripts/tools/logos.py
+"""Writes the line drawings that stand for the apps everywhere, from logos.tsv: python scripts/tools/logos.py
 
 They are as thin and as large as the line icons of brand/icons.py, so that all apps on the home screen look like one set.
 """
@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[2]
 ICON = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/icon_back" />
-    <foreground android:drawable="@drawable/ic_launcher_front" />
+    <foreground android:drawable="@drawable/ic_launcher_line" />
     <monochrome android:drawable="@drawable/ic_launcher_line" />
 </adaptive-icon>
 """

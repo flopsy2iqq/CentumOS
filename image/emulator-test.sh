@@ -190,6 +190,10 @@ only() { # what the arguments of am name has to lead to one app and to no questi
     found=$(adb shell cmd package resolve-activity --brief "${@:2}" | tail -n 1 | tr -d '\r')
     case "$found" in org.centumos.$1/*) echo "$1: $found" ;; *) echo "FAILED: $1 is not the one for ${*:2}, but $found"; failed=1 ;; esac
 }
+tiles=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER)
+if grep documentsui <<< "$tiles"; then echo "FAILED: two apps are called Files"; failed=1; fi
+found=$(adb shell cmd package resolve-activity --brief -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t "'*/*'" | tail -n 1)
+case "$found" in com.android.documentsui/*) echo "choosing a file: $found" ;; *) echo "FAILED: nobody lets other apps choose a file, but $found"; failed=1 ;; esac
 only centum -a android.settings.SETTINGS
 only camera -a android.media.action.STILL_IMAGE_CAMERA
 only clock -a android.intent.action.SHOW_ALARMS

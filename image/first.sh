@@ -5,7 +5,13 @@ launcher=com.android.launcher3
 file=/data/user/0/$launcher/shared_prefs/$launcher.prefs.xml
 # The apps that CentumOS brings take the place of these. They only rest, and the settings can wake them.
 if [ -f "${1:-/system_ext/etc/centum/resting.txt}" ]; then
-    while read -r name; do pm disable-user --user 0 "$name" < /dev/null > /dev/null 2>&1; done < "${1:-/system_ext/etc/centum/resting.txt}"
+    while read -r name; do
+        # A name with a slash is only the tile of an app that goes on working for others.
+        case "$name" in
+            */*) pm disable --user 0 "$name" ;;
+            *) pm disable-user --user 0 "$name" ;;
+        esac < /dev/null > /dev/null 2>&1
+    done < "${1:-/system_ext/etc/centum/resting.txt}"
 fi
 content update --uri content://$launcher.grid_control/icon_themed --bind boolean_value:b:true
 sleep 2
