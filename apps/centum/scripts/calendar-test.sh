@@ -14,12 +14,16 @@ result=$(adb shell am instrument -w $app.test/androidx.test.runner.AndroidJUnitR
 echo "$result"
 adb logcat -d -s CentumCalendar:I | tail -n 3
 grep -q "OK (" <<< "$result" || fail "store"
+adb shell cmd statusbar expand-notifications; shot calendar-shade 2; adb shell cmd statusbar collapse
+# A reminder that is still on the screen would take the first tap.
+adb shell am force-stop $app; sleep 1
 adb shell content delete --uri content://com.android.calendar/events --where 1 > /dev/null
 
 echo "== Events in words"
 adb shell am start -W -n $app/.CalendarActivity | grep -E 'TotalTime|Error' || true
 shot calendar-empty 2
-add() { tap "Dentist tomorrow at 15:30"; sleep 2; adb shell input text "${1// /%s}"; sleep 1; [ -n "${2:-}" ] && shot "$2" 0; adb shell input keyevent ENTER; sleep 2; }
+field() { for _ in 1 2 3; do tap "Dentist tomorrow at 15:30"; sleep 2; adb shell dumpsys input_method | grep -c "mInputShown=true" > /dev/null && return; done; fail "the field does not open"; }
+add() { field; adb shell input text "${1// /%s}"; sleep 1; [ -n "${2:-}" ] && shot "$2" 0; adb shell input keyevent ENTER; sleep 2; }
 add "Dentist tomorrow at 15:30" calendar-words
 add "Swimming every monday from 19 to 20:30"
 add "Report tomorrow 15-17"

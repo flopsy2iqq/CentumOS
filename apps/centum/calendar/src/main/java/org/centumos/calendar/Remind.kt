@@ -66,8 +66,9 @@ class Remind : BroadcastReceiver() {
         )
         val day = event.first(java.time.ZoneId.systemDefault())
         val text = listOf(if (day == LocalDate.now()) "" else EventActivity.day(context, day), EventActivity.time(context, event), place).filter { it.isNotEmpty() }.joinToString("  ·  ")
+        // Android writes "in 10m" for a time to come. A running count like 09:56 would look like a time of day.
         val note = Notification.Builder(context, "remind").setSmallIcon(R.drawable.ic_month).setContentTitle(title.ifEmpty { context.getString(R.string.no_title) }).setContentText(text).setCategory(Notification.CATEGORY_EVENT)
-            .setWhen(begin).setShowWhen(!whole).setUsesChronometer(!whole && begin > System.currentTimeMillis() && begin - System.currentTimeMillis() < 3600_000).setChronometerCountDown(true).setAutoCancel(true)
+            .setWhen(begin).setShowWhen(!whole).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(context, code, EventActivity.of(context, id, begin, end), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .addAction(Notification.Action.Builder(null, context.getString(R.string.later), order(LATER)).build())
         if (place.isNotBlank()) note.addAction(Notification.Action.Builder(null, context.getString(R.string.on_map), PendingIntent.getActivity(context, code, Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(place))), PendingIntent.FLAG_IMMUTABLE)).build())
