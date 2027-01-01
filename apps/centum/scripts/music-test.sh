@@ -43,7 +43,7 @@ tap "Next"; sleep 2
 state | grep -q "Long Way\|Low Tide\|Morning\|Short Walk" || fail "the next song does not come"
 tap "Fall asleep"; sleep 1
 shot music-sleep 0
-tap "After this song"; sleep 1
+tap "Do not end"; sleep 1
 adb shell input keyevent BACK; sleep 1
 for page in Albums Artists Folders Lists; do tap "$page"; shot "music-${page,,}" 2; done
 tap "Albums"; sleep 1
@@ -54,17 +54,43 @@ adb shell cmd statusbar expand-notifications
 shot music-shade 2
 adb shell cmd statusbar collapse
 
+# What has to play or wait now, and what is wrong otherwise.
+expect() { local now; now=$(state || true); echo "$now"; case "$now" in *"$1"*"$2"*) ;; *) fail "$3" ;; esac; }
+# Starts a song from the list and opens its page. A song that plays by chance already would only open its page.
+page_of() {
+    adb shell am force-stop $app
+    adb shell am start -n $app/.MusicActivity > /dev/null; sleep 3
+    tap "Songs"; sleep 1
+    tap "$1"; sleep 2
+    expect PLAYING "$1" "a song from the list does not play"
+    adb shell input tap 300 1310; sleep 2
+}
+
 echo "== The last seconds of a song, and the next one without a page"
-adb shell am start -n $app/.MusicActivity > /dev/null; sleep 1
-tap "Songs"; sleep 1
-tap "Low Tide"; sleep 2
-adb shell input tap 300 1310; sleep 2
+page_of "Low Tide"
 adb shell input tap 655 1160; sleep 1
 adb shell input keyevent HOME
 sleep 6
-state; state | grep -q "PLAYING.*Morning\|Morning" || fail "the music stops between two songs"
+expect PLAYING Morning "the music stops between two songs"
+
+echo "== The keys of the headphones, far from the page"
+adb shell input keyevent MEDIA_PAUSE; sleep 8
+expect PAUSED Morning "the key for a pause does not work"
+adb shell input keyevent MEDIA_PLAY; sleep 2
+expect PLAYING Morning "the music does not go on from the background"
+
+echo "== Asleep after a song, and awake again"
+page_of "Graphite"
+tap "Fall asleep"; sleep 1; tap "After this song"; sleep 1
+adb shell input tap 655 1160; sleep 6
+expect PAUSED "Long Way" "it does not fall asleep after the song"
+tap "Play"; sleep 2
+expect PLAYING "Long Way" "the page does not play after the sleep"
+tap "Pause"; sleep 1
+adb shell input keyevent BACK; sleep 1
+tap "Long Way Home Along The Old Coast Road"; sleep 2
+expect PLAYING "Long Way" "a tap on a song that waits does not play it"
 adb shell input keyevent MEDIA_PAUSE; sleep 1
-state | grep -q "PAUSED" || fail "the key of the headphones does not work"
 adb shell cmd uimode night yes
 adb shell am start -n $app/.PlayerActivity > /dev/null
 shot music-night 3
