@@ -2,7 +2,7 @@
 # Records, listens, cuts and looks at every page of the recorder.
 # Usage: APKS=<folder with the APKs> bash scripts/recorder-test.sh <folder for screenshots>
 . "$(dirname "$0")/emulator-prepare.sh"
-. "$(dirname "$0")/ui.sh"
+. scripts/ui.sh
 app=org.centumos.recorder
 adb install -r -g "$APKS/recorder-debug.apk"
 adb install -r -g "$APKS/recorder-debug-androidTest.apk"

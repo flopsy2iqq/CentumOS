@@ -1,0 +1,71 @@
+app_name	Notes	Заметки
+empty	Nothing is written yet. The plus begins a note.	Пока пусто. Плюс начнёт заметку.
+nothing_found	Nothing found	Ничего не найдено
+search	Search	Поиск
+new_note	New note	Новая заметка
+no_title	Without a title	Без названия
+voice_note	Voice	Голос
+more	More	Ещё
+one_column	One column	Один столбец
+two_columns	Two columns	Два столбца
+trash	Trash	Корзина
+trash_empty	The trash is empty	Корзина пуста
+trash_note	The note lies in the trash and goes away after 30 days	Заметка лежит в корзине и исчезнет через 30 дней
+bring_back	Bring back	Вернуть
+delete_for_good	Delete for good	Удалить насовсем
+back_to_notes	Back to the notes	К заметкам
+empty_trash	Empty the trash	Очистить корзину
+empty_trash_sure	All notes in the trash go away for good, with their pictures and voices	Все заметки из корзины исчезнут насовсем, с картинками и голосом
+in_trash	In the trash for 30 days	В корзине на 30 дней
+write_all	Save all to a file	Сохранить всё в файл
+read_all	Take from a file	Взять из файла
+*written	One note is saved|%d notes are saved	Сохранена %d заметка|Сохранены %d заметки|Сохранено %d заметок|Сохранено %d заметки
+*taken	One note is taken|%d notes are taken	Взята %d заметка|Взяты %d заметки|Взято %d заметок|Взято %d заметки
+no_text	this file is no text	этот файл не текст
+problem	It did not work: %s	Не получилось: %s
+tasks	%1$d of %2$d done	сделано %1$d из %2$d
+remind_at	Reminder %s	Напомнит %s
+changed	Changed %s	Изменено %s
+write_here	Title	Название
+pin	Pin	Закрепить
+unpin	Unpin	Открепить
+remind	Remind	Напомнить
+reminders	Reminders	Напоминания
+in_an_hour	In an hour	Через час
+in_the_evening	Today at 20:00	Сегодня в 20:00
+tomorrow	Tomorrow at 9:00	Завтра в 9:00
+choose_time	Choose the time	Выбрать время
+no_reminder	Do not remind	Не напоминать
+how_often	How often	Как часто
+time_over	This time is over	Это время уже прошло
+once	Once	Один раз
+every_day	Every day	Каждый день
+every_week	Every week	Каждую неделю
+every_month	Every month	Каждый месяц
+task	Task	Дело
+point	Point	Пункт
+photo	Picture	Картинка
+drawing	Drawing	Рисунок
+voice	Voice	Голос
+stop	Stop	Остановить
+speaking	Recording %s	Запись %s
+undo	Undo	Отменить
+redo	Redo	Повторить
+take_photo	Take a photo	Снять фото
+choose_photos	Choose pictures	Выбрать картинки
+no_camera	There is no camera app	Нет программы камеры
+no_viewer	No app shows pictures	Нет программы для картинок
+take_away	Take this away from the note?	Убрать это из заметки?
+send	Send	Отправить
+lock	Lock	Запереть
+unlock	Unlock	Отпереть
+locked_note	Locked note	Запертая заметка
+lock_note	The note opens with a finger or the code of the phone. Its first line stays visible in the list.	Заметка откроется пальцем или кодом телефона. Первая строка останется видна в списке.
+no_phone_lock	First set a code for the phone	Сначала задай код телефона
+sort_tasks	Done tasks down	Сделанное вниз
+clear_tasks	Remove done tasks	Убрать сделанное
+delete	Delete	Удалить
+sheet	Sheet for drawing	Лист для рисунка
+ink	Ink	Цвет
+rubber	Rubber	Ластик
+pen_width	Width	Толщина

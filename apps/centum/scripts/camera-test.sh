@@ -2,7 +2,7 @@
 # Takes pictures and films with the cameras of the emulator and checks the files.
 # Usage: APKS=<folder with the APKs> bash scripts/camera-test.sh <folder for screenshots>
 . "$(dirname "$0")/emulator-prepare.sh"
-. "$(dirname "$0")/ui.sh"
+. scripts/ui.sh
 app=org.centumos.camera
 dir=/sdcard/DCIM/Camera
 count() { adb shell "ls $dir 2> /dev/null | grep -c '$1'" | tr -d '\r' || true; }

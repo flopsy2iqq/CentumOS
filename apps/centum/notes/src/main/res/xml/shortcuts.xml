@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/ic_plus"
+        android:shortcutId="new"
+        android:shortcutShortLabel="@string/new_note">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="org.centumos.notes.EditActivity"
+            android:targetPackage="org.centumos.notes" />
+    </shortcut>
+    <shortcut
+        android:icon="@drawable/ic_mic"
+        android:shortcutId="voice"
+        android:shortcutShortLabel="@string/voice_note">
+        <intent
+            android:action="org.centumos.notes.VOICE"
+            android:targetClass="org.centumos.notes.EditActivity"
+            android:targetPackage="org.centumos.notes" />
+    </shortcut>
+</shortcuts>

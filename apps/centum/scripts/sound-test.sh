@@ -2,7 +2,7 @@
 # Measures what the equalizer does to a tone and looks at its page.
 # Usage: APKS=<folder with the APKs> bash scripts/sound-test.sh <folder for screenshots>
 . "$(dirname "$0")/emulator-prepare.sh"
-. "$(dirname "$0")/ui.sh"
+. scripts/ui.sh
 app=org.centumos.sound
 adb install -r -g "$APKS/sound-debug.apk"
 adb install -r -g "$APKS/sound-debug-androidTest.apk"

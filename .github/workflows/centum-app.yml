@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  SET: camera sound recorder
+  SET: camera sound recorder notes
 
 concurrency:
   group: centum-app-${{ github.ref }}
@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: ${{ fromJSON(inputs.tests || '["settings", "bar", "system", "camera", "sound", "recorder"]') }}
+        test: ${{ fromJSON(inputs.tests || '["settings", "bar", "system", "camera", "sound", "recorder", "notes"]') }}
     env:
       APKS: ${{ github.workspace }}/apks
     steps:

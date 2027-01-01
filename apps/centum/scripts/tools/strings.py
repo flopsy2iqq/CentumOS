@@ -30,6 +30,6 @@ for folder, lines in out.items():
         file.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' + "\n".join(lines) + "\n</resources>\n")
 code = "".join(open(f, encoding="utf-8").read() for f in glob.glob(f"{module}/src/main/**/*.kt", recursive=True))
 code += "".join(open(f, encoding="utf-8").read() for f in glob.glob(f"{module}/src/main/**/*.xml", recursive=True) if "strings.xml" not in f)
-used = set(re.findall(r"R\.(?:string|plurals)\.(\w+)", code)) | set(re.findall(r"@string/(\w+)", code))
+used = set(re.findall(r"(?<!android\.)R\.(?:string|plurals)\.(\w+)", code)) | set(re.findall(r"@string/(\w+)", code))
 known = {row[0].lstrip("*") for row in rows}
 print(module, "missing", sorted(used - known), "unused", sorted(known - used))
