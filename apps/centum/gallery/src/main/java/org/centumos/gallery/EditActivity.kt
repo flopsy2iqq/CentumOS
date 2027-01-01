@@ -36,6 +36,10 @@ import org.centumos.kit.share
 import org.centumos.kit.show
 import org.centumos.kit.text
 import org.centumos.kit.wide
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 import kotlin.math.abs
@@ -488,7 +492,7 @@ class EditActivity : Activity() {
             val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw java.io.IOException("There is no place for the picture")
             try {
                 resolver.openOutputStream(uri)!!.use { check(picture.compress(Bitmap.CompressFormat.JPEG, 95, it)) }
-                if (from != null) notes(context, from, uri)
+                notes(context, from, uri, date)
                 resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
             } catch (e: Exception) {
                 resolver.delete(uri, null, null)
@@ -496,12 +500,18 @@ class EditActivity : Activity() {
             }
         }
 
-        private fun notes(context: Context, from: Uri, to: Uri) = runCatching {
-            val old = context.contentResolver.openInputStream(from)!!.use(::ExifInterface)
+        /** Android takes the day of a picture from these notes and from nowhere else. */
+        private fun notes(context: Context, from: Uri?, to: Uri, date: Long) = runCatching {
+            val old = from?.let { runCatching { context.contentResolver.openInputStream(it)!!.use(::ExifInterface) }.getOrNull() }
             context.contentResolver.openFileDescriptor(to, "rw")!!.use { file ->
                 val new = ExifInterface(file.fileDescriptor)
                 for (tag in listOf(ExifInterface.TAG_DATETIME, ExifInterface.TAG_DATETIME_ORIGINAL, ExifInterface.TAG_OFFSET_TIME_ORIGINAL, ExifInterface.TAG_MAKE, ExifInterface.TAG_MODEL, ExifInterface.TAG_F_NUMBER, ExifInterface.TAG_EXPOSURE_TIME, ExifInterface.TAG_ISO_SPEED_RATINGS, ExifInterface.TAG_FOCAL_LENGTH))
-                    old.getAttribute(tag)?.let { new.setAttribute(tag, it) }
+                    old?.getAttribute(tag)?.let { new.setAttribute(tag, it) }
+                if (date > 0 && new.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL) == null) {
+                    val moment = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault())
+                    new.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss", Locale.ROOT).format(moment))
+                    new.setAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL, DateTimeFormatter.ofPattern("xxx", Locale.ROOT).format(moment))
+                }
                 new.saveAttributes()
             }
         }.onFailure { Log.i("CentumGallery", "The notes of the camera did not come along", it) }

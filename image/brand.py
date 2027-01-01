@@ -30,24 +30,27 @@ MARK = (
 )
 EMPTY = '<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/></shape>'
 LAUNCHER = "http://schemas.android.com/apk/res-auto/com.android.launcher3"
-OWN = "#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=org.centumos.{};end"
+# An app is named as package/class. Words of an intent would also fit the apps that go to rest after the first start, and the
+# launcher looks at them before that.
+CAMERA, GALLERY, CALENDAR, CLOCK_APP = (f"org.centumos.{name}/org.centumos.{name}.{name.title()}Activity" for name in ("camera", "gallery", "calendar", "clock"))
+SETTINGS_APP = "org.centumos.centum/org.centumos.centum.ui.MainActivity"
+STORE = "com.android.vending/com.android.vending.AssetBrowserActivity"
 DOCK = [
     "#Intent;action=android.intent.action.DIAL;end",
     "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MESSAGING;end",
     "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CONTACTS;end",
     "#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_BROWSER;end",
-    OWN.format("camera"),
+    CAMERA,
 ]
 CATEGORY = "#Intent;action=android.intent.action.MAIN;category=android.intent.category.{};end"
 ROW = [
-    [OWN.format("gallery"), CATEGORY.format("APP_GALLERY")],
-    [OWN.format("calendar"), CATEGORY.format("APP_CALENDAR")],
-    [OWN.format("centum"), "#Intent;action=android.settings.SETTINGS;end"],
-    ["#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.vending;end",
-     CATEGORY.format("APP_CONTACTS")],
+    [GALLERY, CATEGORY.format("APP_GALLERY")],
+    [CALENDAR, CATEGORY.format("APP_CALENDAR")],
+    [SETTINGS_APP, "#Intent;action=android.settings.SETTINGS;end"],
+    [STORE, CATEGORY.format("APP_CONTACTS")],
 ]
 # Five columns have room for one more app.
-CLOCK = [OWN.format("clock"), "#Intent;action=android.intent.action.SHOW_ALARMS;end"]
+CLOCK = [CLOCK_APP, "#Intent;action=android.intent.action.SHOW_ALARMS;end"]
 # Icons are cut along this path in a square of 100.
 SHAPE = "M50,0C84,0 100,16 100,50C100,84 84,100 50,100C16,100 0,84 0,50C0,16 16,0 50,0Z"
 FONT = "centum-onest"
@@ -57,7 +60,7 @@ LOCK_FONT = "centum-time"
 HEADINGS = "settingslib_config_headlineFontFamily"
 COLORS = {"themed_icon_background_color": "#00000000", "themed_icon_color": "#FFE6E8EC"}
 # Takes the place of an app that is missing.
-SPARE = CLOCK[1]
+SPARE = CLOCK_APP
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.centumos.brand.{id}">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28"/>
     <application android:hasCode="false"/>
@@ -70,6 +73,11 @@ def run(*command):
     return subprocess.run(command, check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
 
+def favorite(app):
+    package, _, name = app.partition("/")
+    return f'<favorite l:uri="{app}"/>' if app.startswith("#") else f'<favorite l:packageName="{package}" l:className="{name}"/>'
+
+
 def home(columns, top):
     """The first home screen: the clock, one row of apps and the dock. The rest belongs to the wallpaper.
 
@@ -78,12 +86,12 @@ def home(columns, top):
     dock = DOCK if columns >= 5 else [DOCK[0], DOCK[1], DOCK[3], DOCK[4]][:columns]
     row = ROW[:2] + [CLOCK] + ROW[2:] if columns >= 5 else ROW[:columns]
     items = [
-        f'<resolve l:container="-101" l:screen="{i}" l:x="{i}" l:y="0"><favorite l:uri="{uri}"/><favorite l:uri="{SPARE}"/></resolve>'
-        for i, uri in enumerate(dock)
+        f'<resolve l:container="-101" l:screen="{i}" l:x="{i}" l:y="0">{favorite(app)}{favorite(SPARE)}</resolve>'
+        for i, app in enumerate(dock)
     ]
     items += [
-        f'<resolve l:screen="0" l:x="{i}" l:y="-1">' + "".join(f'<favorite l:uri="{uri}"/>' for uri in uris) + "</resolve>"
-        for i, uris in enumerate(row)
+        f'<resolve l:screen="0" l:x="{i}" l:y="-1">' + "".join(map(favorite, apps)) + "</resolve>"
+        for i, apps in enumerate(row)
     ]
     items.append(
         '<appwidget l:packageName="org.centumos.centum" l:className="org.centumos.centum.ClockWidget" '

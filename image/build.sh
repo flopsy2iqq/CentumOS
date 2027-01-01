@@ -25,7 +25,9 @@ fi
 # Without the old JAR signature (v1), which Android 14 does not need. It would store the name of the key file and the
 # certificate as files inside the APK, and then its size would change with the key.
 sign() { # source target
-    "$tools/zipalign" -f 4 "$1" aligned.apk
+    # Code for the processor is read straight out of the APK, so it has to start at a page of memory (-p).
+    "$tools/zipalign" -p -f 4 "$1" aligned.apk
+    "$tools/zipalign" -c -p 4 aligned.apk
     "$tools/apksigner" sign --min-sdk-version 34 --v1-signing-enabled false --key "$CENTUM_KEY" --cert "$CENTUM_CERT" --out "$2" aligned.apk
 }
 

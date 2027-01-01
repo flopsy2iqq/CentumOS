@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -67,7 +68,14 @@ class AppActivity : Activity() {
         body.addView(text(listOf(known.info.versionName.orEmpty(), one.name).filter { it.isNotEmpty() }.joinToString("\n"), 13f, R.color.muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0); setTextIsSelectable(true) }, wide())
 
         val acts = line()
-        fun act(title: Int, on: Boolean = true, work: () -> Unit) = acts.addView(button(title, work).apply { isEnabled = on; alpha = if (on) 1f else 0.4f; setPadding(dp(4), 0, dp(4), 0); textSize = 14f }, share(if (acts.childCount > 0) dp(8) else 0))
+        fun act(title: Int, on: Boolean = true, work: () -> Unit) = acts.addView(button(title, work).apply {
+            isEnabled = on
+            alpha = if (on) 1f else 0.4f
+            setPadding(dp(4), 0, dp(4), 0)
+            // Four words in a row: a long one gets smaller and does not break.
+            maxLines = 1
+            setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, TypedValue.COMPLEX_UNIT_SP)
+        }, share(if (acts.childCount > 0) dp(8) else 0))
         act(R.string.open_app, one.visible && !one.frozen) { packageManager.getLaunchIntentForPackage(name)?.let { open(it) } }
         act(R.string.stop, !fixed && !one.frozen) { change { Programs.stop(name) } }
         act(if (one.frozen) R.string.thaw else R.string.freeze, !fixed) {

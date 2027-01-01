@@ -209,7 +209,7 @@ class ViewActivity : Activity() {
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val out = runCatching { contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)!! }.getOrNull()
-            val good = out != null && runCatching { contentResolver.openFileDescriptor(out, "rw")!!.use { Cutter.cut(this, one.uri, it, from, to, silent) } }.onFailure { Log.w("CentumGallery", "The film was not cut", it) }.isSuccess
+            val good = out != null && runCatching { contentResolver.openFileDescriptor(out, "rw")!!.use { Cutter.cut(this, one.uri, it, from, to, silent, one.date + from) } }.onFailure { Log.w("CentumGallery", "The film was not cut", it) }.isSuccess
             if (good) contentResolver.update(out!!, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) else if (out != null) contentResolver.delete(out, null, null)
             main.post { actions.say(if (good) R.string.part_saved else R.string.not_saved) }
         }
@@ -287,6 +287,16 @@ class ViewActivity : Activity() {
         private var length = one.length
 
         val at: Int get() = if (ready) player!!.currentPosition else 0
+
+        // Stands before the start below, which already uses it.
+        private val follow = object : Runnable {
+            override fun run() {
+                main.removeCallbacks(this)
+                lines.place = (at.toFloat() / length.coerceAtLeast(1)).coerceIn(0f, 1f)
+                time.text = Cell.clock(at.toLong()) + " / " + Cell.clock(length)
+                if (ready && player!!.isPlaying && bars) main.postDelayed(this, 200)
+            }
+        }
 
         init {
             screen.surfaceTextureListener = this
@@ -394,15 +404,6 @@ class ViewActivity : Activity() {
             sound.contentDescription = getString(if (muted) R.string.sound_on else R.string.sound_off)
             lines.song(one.id)
             follow.run()
-        }
-
-        private val follow = object : Runnable {
-            override fun run() {
-                main.removeCallbacks(this)
-                lines.place = (at.toFloat() / length.coerceAtLeast(1)).coerceIn(0f, 1f)
-                time.text = Cell.clock(at.toLong()) + " / " + Cell.clock(length)
-                if (ready && player!!.isPlaying && bars) main.postDelayed(this, 200)
-            }
         }
 
         fun close() {

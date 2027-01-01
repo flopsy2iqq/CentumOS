@@ -79,13 +79,14 @@ class PicturesTest {
         val film = Library(context).items().first { it.film }
         val out = File(context.cacheDir, "part.mp4")
         for ((from, to, silent) in listOf(Triple(3000L, 6000L, false), Triple(0L, 4000L, true))) {
-            ParcelFileDescriptor.open(out, ParcelFileDescriptor.parseMode("rwt")).use { Cutter.cut(context, film.uri, it, from, to, silent) }
+            ParcelFileDescriptor.open(out, ParcelFileDescriptor.parseMode("rwt")).use { Cutter.cut(context, film.uri, it, from, to, silent, 1_600_000_000_000) }
             MediaMetadataRetriever().use { about ->
                 about.setDataSource(out.path)
                 val length = about.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toLong()
                 assertTrue("$length", length in (to - from - 200)..(to - from + 1300))
                 assertEquals(if (silent) null else "yes", about.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))
                 assertTrue(about.getFrameAtTime(1_000_000) != null)
+                assertEquals("20200913T122640", about.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE)?.take(15))
             }
         }
     }

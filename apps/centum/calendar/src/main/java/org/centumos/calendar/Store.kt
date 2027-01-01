@@ -17,6 +17,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.TimeZone
+import java.util.UUID
 
 data class Book(val id: Long, val name: String, val account: String, val color: Int, val visible: Boolean, val writable: Boolean, val local: Boolean)
 
@@ -50,7 +51,7 @@ class Store(private val context: Context) {
         return books.find { it.id == settings.getLong("usual", 0) } ?: books.firstOrNull { !it.local } ?: books.firstOrNull() ?: own()
     }
 
-    private fun Uri.asSync() = buildUpon().appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true").appendQueryParameter(Calendars.ACCOUNT_NAME, LOCAL).appendQueryParameter(Calendars.ACCOUNT_TYPE, CalendarContract.ACCOUNT_TYPE_LOCAL).build()
+    private fun Uri.asSync(account: String = LOCAL) = buildUpon().appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true").appendQueryParameter(Calendars.ACCOUNT_NAME, account).appendQueryParameter(Calendars.ACCOUNT_TYPE, CalendarContract.ACCOUNT_TYPE_LOCAL).build()
 
     /** A calendar without an account. Its events never leave the phone. */
     fun own(): Book {
@@ -154,6 +155,7 @@ class Store(private val context: Context) {
             return id
         }
         if (only) {
+            nameFor(draft)
             val one = values(draft.copy(rule = ""), draft.begin, draft.end).apply { put(Events.ORIGINAL_INSTANCE_TIME, draft.at); remove(Events.RRULE); remove(Events.DTEND); put(Events.DURATION, length(draft)) }
             val id = ContentUris.parseId(resolver.insert(ContentUris.withAppendedId(Events.CONTENT_EXCEPTION_URI, draft.id), one) ?: throw IllegalStateException("The calendar does not take it"))
             remind(id, draft.reminders)
@@ -168,14 +170,37 @@ class Store(private val context: Context) {
         return draft.id
     }
 
+    private fun localAccount(draft: Draft) = books().find { it.id == draft.calendar && it.local }?.account
+
+    /**
+     * Android finds the other appearances of an event by the name it has in the sync. A calendar that stays on the phone gives
+     * none, and then a change of one appearance hides all others. So the event gets a name here.
+     */
+    private fun nameFor(draft: Draft) {
+        val account = localAccount(draft) ?: return
+        val uri = ContentUris.withAppendedId(Events.CONTENT_URI, draft.id)
+        val named = resolver.query(uri, arrayOf(Events._SYNC_ID), null, null, null)?.use { it.moveToFirst() && !it.getString(0).isNullOrEmpty() } ?: return
+        if (!named) resolver.update(uri.asSync(account), ContentValues().apply { put(Events._SYNC_ID, UUID.randomUUID().toString()) }, null, null)
+    }
+
     enum class Which { ONE, FOLLOWING, ALL }
 
     fun delete(draft: Draft, which: Which) {
         val uri = ContentUris.withAppendedId(Events.CONTENT_URI, draft.id)
         val zone = ZoneId.systemDefault()
         when (which) {
-            Which.ALL -> resolver.delete(uri, null, null)
-            Which.ONE -> resolver.insert(ContentUris.withAppendedId(Events.CONTENT_EXCEPTION_URI, draft.id), ContentValues().apply { put(Events.ORIGINAL_INSTANCE_TIME, draft.at); put(Events.STATUS, Events.STATUS_CANCELED) })
+            Which.ALL -> {
+                val account = localAccount(draft)
+                if (account == null) resolver.delete(uri, null, null) else {
+                    // Nobody would come to fetch a deleted event that has a name, so nothing may wait for that.
+                    resolver.delete(Events.CONTENT_URI.asSync(account), "${Events.ORIGINAL_ID} = ?", arrayOf(draft.id.toString()))
+                    resolver.delete(uri.asSync(account), null, null)
+                }
+            }
+            Which.ONE -> {
+                nameFor(draft)
+                resolver.insert(ContentUris.withAppendedId(Events.CONTENT_EXCEPTION_URI, draft.id), ContentValues().apply { put(Events.ORIGINAL_INSTANCE_TIME, draft.at); put(Events.STATUS, Events.STATUS_CANCELED) })
+            }
             Which.FOLLOWING -> {
                 val first = resolver.query(uri, arrayOf(Events.DTSTART, Events.DURATION), null, null, null)?.use { if (it.moveToFirst()) it.getLong(0) to it.getString(1) else null } ?: return
                 if (first.first >= draft.at) return delete(draft, Which.ALL)

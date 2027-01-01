@@ -70,6 +70,9 @@ class StoreTest {
         assertEquals(at(day.plusDays(2), 11), store.events(day.plusDays(2), day.plusDays(2)).single().begin)
         store.delete(nth(5), Store.Which.FOLLOWING)
         assertEquals(listOf(0L, 1L, 2L, 4L), titles(days = 15).map { it.first })
+        store.delete(nth(0), Store.Which.ALL)
+        assertEquals(emptyList<Any>(), titles(days = 15))
+        assertEquals(0, context.contentResolver.query(CalendarContract.Events.CONTENT_URI, null, null, null, null)!!.use { it.count })
     }
 
     @Test fun allOfMany() {

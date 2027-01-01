@@ -48,9 +48,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- The gear in the shade and every app that asks for the settings come here. Only the system image may ask for a
-                 priority, so an installed copy lets Android ask which settings to open. -->
-            <intent-filter android:priority="1">
+            <!-- The gear in the shade and every app that asks for the settings come here. Android's own settings
+                 have priority 1. Only the system image may ask for one, so an installed copy lets Android ask which to open. -->
+            <intent-filter android:priority="2">
                 <action android:name="android.settings.SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>

@@ -17,7 +17,7 @@ started() {
 openssl req -x509 -newkey rsa:2048 -nodes -days 100 -subj /CN=Test -keyout key.pem -out cert.pem 2> /dev/null
 openssl pkcs8 -topk8 -nocrypt -in key.pem -outform DER -out key.pk8
 sign() {
-    "$tools/zipalign" -f 4 "$1" aligned.apk
+    "$tools/zipalign" -p -f 4 "$1" aligned.apk
     "$tools/apksigner" sign --min-sdk-version 34 --key key.pk8 --cert cert.pem --out "$2" aligned.apk
 }
 
@@ -71,7 +71,10 @@ adb shell '[ -d /system_ext/app ]' && over /system_ext/app
 : > resting.txt
 while read -r name file place others <&3; do
     case "$name" in "" | "#"*) continue ;; esac
-    sign "$apks/$file-release-unsigned.apk" signed.apk
+    built=$apks/$file-release-unsigned.apk
+    # What the phone gets has code for its processor only. The emulator has another one, and the build for tests has both.
+    if grep -q 'lib/arm64-v8a/' <<< "$(unzip -l "$built")"; then built=$apks/$file-debug.apk; fi
+    sign "$built" signed.apk
     adb shell mkdir -p "/system_ext/$place/$name"
     adb push -q signed.apk "/system_ext/$place/$name/$name.apk"
     for other in $others; do echo "$other" >> resting.txt; done
@@ -175,6 +178,7 @@ only() { # what the arguments of am name has to lead to one app and to no questi
     found=$(adb shell cmd package resolve-activity --brief "${@:2}" | tail -n 1 | tr -d '\r')
     case "$found" in org.centumos.$1/*) echo "$1: $found" ;; *) echo "FAILED: $1 is not the one for ${*:2}, but $found"; failed=1 ;; esac
 }
+only centum -a android.settings.SETTINGS
 only camera -a android.media.action.STILL_IMAGE_CAMERA
 only clock -a android.intent.action.SHOW_ALARMS
 only calendar -a android.intent.action.MAIN -c android.intent.category.APP_CALENDAR

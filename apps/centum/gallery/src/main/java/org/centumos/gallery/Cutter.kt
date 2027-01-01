@@ -8,13 +8,15 @@ import android.media.MediaMetadataRetriever
 import android.media.MediaMuxer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.system.Os
+import java.io.FileDescriptor
 import java.io.IOException
 import java.nio.ByteBuffer
 
 /** Takes a part out of a film without making the picture anew. So it takes seconds and loses nothing. */
 object Cutter {
     /** [from] and [to] are milliseconds. The start moves back to the nearest full picture, which is a second away at most in films of a phone. */
-    fun cut(context: Context, film: Uri, out: ParcelFileDescriptor, from: Long, to: Long, silent: Boolean = false) {
+    fun cut(context: Context, film: Uri, out: ParcelFileDescriptor, from: Long, to: Long, silent: Boolean = false, date: Long = 0) {
         val extractor = MediaExtractor()
         val muxer = MediaMuxer(out.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         try {
@@ -60,6 +62,32 @@ object Cutter {
         } finally {
             extractor.release()
             muxer.release()
+        }
+        if (date > 0) stamp(out.fileDescriptor, date)
+    }
+
+    /** Writes the moment into the head of an MP4 file. Android takes the day of a film from there and from nowhere else. */
+    fun stamp(file: FileDescriptor, date: Long) {
+        val head = ByteBuffer.allocate(16)
+        var at = 0L
+        var end = Os.fstat(file).st_size
+        while (at + 16 <= end) {
+            head.clear()
+            if (Os.pread(file, head, at) < 16) return
+            val size = when (val short = head.getInt(0).toLong() and 0xffffffffL) { 0L -> end - at; 1L -> head.getLong(8); else -> short }
+            if (size < 8) return
+            when (String(head.array(), 4, 4, Charsets.ISO_8859_1)) {
+                "moov" -> { end = at + size; at += 8 }
+                "mvhd" -> {
+                    // MP4 counts the seconds since 1904, in version 1 with eight bytes. First the birth, then the last change.
+                    val seconds = date / 1000 + 2_082_844_800
+                    val moment = if (head.get(8).toInt() == 1) ByteBuffer.allocate(16).putLong(seconds).putLong(seconds) else ByteBuffer.allocate(8).putInt(seconds.toInt()).putInt(seconds.toInt())
+                    moment.flip()
+                    Os.pwrite(file, moment, at + 12)
+                    return
+                }
+                else -> at += size
+            }
         }
     }
 }
